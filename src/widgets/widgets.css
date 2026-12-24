@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   gap: calc(var(--u) * 1.2);
-  font-size: var(--fs-widget-head);
+  font-size: var(--fs-head);
   font-weight: 500;
   line-height: 1.1;
   color: var(--ink);
@@ -14,8 +14,8 @@
 
 .w-head__mark {
   flex: none;
-  width: calc(var(--u) * 4.1);
-  height: calc(var(--u) * 4.1);
+  width: var(--glyph-md);
+  height: var(--glyph-md);
   display: grid;
   place-items: center;
   color: var(--gold);
@@ -33,13 +33,13 @@
 
 .w-head__btn {
   flex: none;
-  width: calc(var(--u) * 2.9);
-  height: calc(var(--u) * 2.9);
+  width: var(--glyph-sm);
+  height: var(--glyph-sm);
   color: var(--ink-3);
 }
 
 .w-body {
-  font-size: var(--fs-widget-body);
+  font-size: var(--fs-body);
   line-height: 1.32;
   color: var(--ink-2);
 }
@@ -67,7 +67,7 @@
 }
 
 .w-clock__mer {
-  font-size: var(--fs-clock-mer);
+  font-size: var(--fs-head);
   font-weight: 500;
   letter-spacing: 0.06em;
   color: var(--ink-2);
@@ -111,9 +111,9 @@
   align-items: baseline;
   justify-content: flex-end;
   gap: calc(var(--u) * 1.1);
-  padding: calc(var(--u) * 0.9) 0 calc(var(--u) * 0.7);
+  padding: calc(var(--u) * 1.6) 0 calc(var(--u) * 1.4);
   border-bottom: 1px solid var(--line);
-  font-size: var(--fs-widget-body);
+  font-size: var(--fs-body);
 }
 
 .w-eco__label {
@@ -128,7 +128,7 @@
 
 .w-eco__value i {
   font-style: normal;
-  font-size: 0.66em;
+  font-size: var(--fs-micro);
   letter-spacing: 0.06em;
   color: var(--ink-3);
   margin-left: calc(var(--u) * 0.45);
@@ -156,23 +156,23 @@
 }
 
 .w-phone__line {
-  font-size: var(--fs-widget-body);
+  font-size: var(--fs-body);
   color: var(--ink);
 }
 
 .w-phone__sub {
-  font-size: calc(var(--fs-widget-body) * 0.86);
+  font-size: var(--fs-caption);
   line-height: 1.34;
   color: var(--ink-3);
 }
 
 .w-pill {
   align-self: flex-start;
-  padding: calc(var(--u) * 1.05) calc(var(--u) * 2.4);
+  padding: calc(var(--u) * 1.2) calc(var(--u) * 2.8);
   border-radius: 0;
   background: linear-gradient(180deg, #7d90cc 0%, #5b6ca8 100%);
   color: #fff;
-  font-size: calc(var(--fs-widget-body) * 0.94);
+  font-size: var(--fs-body);
   font-weight: 500;
   letter-spacing: 0.01em;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset;
@@ -192,7 +192,7 @@
 
 .w-audio__state {
   margin: 0;
-  font-size: var(--fs-widget-body);
+  font-size: var(--fs-body);
   color: var(--ink-2);
 }
 
@@ -201,21 +201,21 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: calc(var(--u) * 3.6);
+  gap: calc(var(--u) * 4.4);
   color: var(--ink);
 }
 
 .w-ctl {
-  width: calc(var(--u) * 5);
-  height: calc(var(--u) * 5);
+  width: var(--glyph-lg);
+  height: var(--glyph-lg);
   display: grid;
   place-items: center;
   opacity: 0.92;
 }
 
 .w-ctl--main {
-  width: calc(var(--u) * 6.2);
-  height: calc(var(--u) * 6.2);
+  width: var(--glyph-xl);
+  height: var(--glyph-xl);
   opacity: 1;
 }
 
@@ -243,8 +243,8 @@
 }
 
 .w-weather__icon {
-  width: calc(var(--u) * 5.6);
-  height: calc(var(--u) * 5.6);
+  width: var(--glyph-lg);
+  height: var(--glyph-lg);
   color: #ebcb82;
 }
 
@@ -254,7 +254,7 @@
 }
 
 .w-weather__temp {
-  font-size: calc(var(--u) * 6.6);
+  font-size: var(--fs-display);
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1;
@@ -263,7 +263,7 @@
 
 .w-weather__sub {
   margin: calc(var(--u) * 0.8) 0 0;
-  font-size: calc(var(--fs-widget-body) * 0.84);
+  font-size: var(--fs-caption);
   color: var(--ink-3);
 }
 

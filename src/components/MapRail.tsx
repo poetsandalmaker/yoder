@@ -4,15 +4,14 @@ import './MapRail.css';
 
 type Props = {
   side: 'left' | 'right';
-  wide?: boolean;
 };
 
-export function MapRail({ side, wide = false }: Props) {
+export function MapRail({ side }: Props) {
   const controller = useMapController();
   const { compass } = useMapUi();
 
   return (
-    <div className={`rail rail--${side}${wide ? ' rail--wide' : ''}`}>
+    <div className={`rail rail--${side}`}>
       <div className="rail__pill">3D</div>
       <div className="rail__compass">{compass}</div>
       <div className="rail__rule" />

@@ -21,7 +21,7 @@
 
 .topbar__title {
   margin: 0;
-  font-size: var(--fs-bar-title);
+  font-size: var(--fs-display);
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1;
@@ -34,7 +34,7 @@
 }
 
 .topbar__time {
-  font-size: var(--fs-bar-time);
+  font-size: var(--fs-time);
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.015em;
@@ -52,12 +52,12 @@
 }
 
 .status svg {
-  width: calc(var(--u) * 3.4);
-  height: calc(var(--u) * 3.4);
+  width: var(--glyph-sm);
+  height: var(--glyph-sm);
 }
 
 .status__badge {
-  font-size: calc(var(--u) * 1.8);
+  font-size: var(--fs-micro);
   font-weight: 600;
   letter-spacing: 0.06em;
   padding: calc(var(--u) * 0.25) calc(var(--u) * 0.7);

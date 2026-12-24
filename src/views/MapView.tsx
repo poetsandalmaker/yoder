@@ -8,7 +8,7 @@ export function MapView({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="map-view view-fade">
-      <MapRail side="left" wide />
+      <MapRail side="left" />
       <div className="map-view__corner">
         <div className="chip chip--time">{time}</div>
         <button type="button" className="chip chip--btn" onClick={onBack} aria-label="Back to home">

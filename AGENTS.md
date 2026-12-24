@@ -97,6 +97,13 @@ URL params for reviewing states: `?layout=clock-eco|navi|phone`, `?view=home|map
   halves meet for 2x, so the centre gap is widest. At 1024x600: 12 / 12 / 24.
   Do not make the row gap 2x — it looks wrong against the reference.
 - No rounded corners on UI: `--radius: 0`, square chips/pills, square glass.
+- Type is a seven-step ladder in `--u` (micro 2.4 / caption 2.8 / body 3.9 /
+  head 5 / display 6.9 / time 10 / clock 14.4). Never set a raw font size in a
+  component and never scale a step with `em` or a multiplier — that is how 18 and
+  19px appeared side by side. Glyphs: `--glyph-sm/md/lg/xl` = 3.6/5/6.2/7.4u.
+- Reference calibration: card titles read ~0.8x the bar title (they were 0.57x
+  before the ladder), the clock is ~14u, the map rail is ~8% of width in the navi
+  tile and ~6.5% fullscreen, rail buttons ~6.2u. Rail is 12u everywhere.
 - Gaps are a translucent dark shade + backdrop blur over the map, not an opaque
   frame colour. `.page-shade` is ONE layer behind the tiles with a hole measured
   around any `cell--bare` tile (see `WidgetGrid.tsx`); do not go back to per-tile

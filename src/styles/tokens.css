@@ -43,13 +43,21 @@
 
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  --fs-bar-title: clamp(16px, calc(var(--u) * 6.9 * var(--k)), 76px);
-  --fs-bar-time: clamp(20px, calc(var(--u) * 10 * var(--k)), 110px);
+  /*
+    One type ladder. Everything on screen uses one of these seven steps; no
+    per-component sizes and no em multipliers, so nothing lands at 18 and 19.
+  */
+  --fs-micro: clamp(9px, calc(var(--u) * 2.4 * var(--k)), 30px);
+  --fs-caption: clamp(10px, calc(var(--u) * 2.8 * var(--k)), 34px);
+  --fs-body: clamp(11px, calc(var(--u) * 3.9 * var(--k)), 46px);
+  --fs-head: clamp(12px, calc(var(--u) * 5 * var(--k)), 58px);
+  --fs-display: clamp(16px, calc(var(--u) * 6.9 * var(--k)), 80px);
+  --fs-time: clamp(20px, calc(var(--u) * 10 * var(--k)), 116px);
+  --fs-clock: clamp(34px, calc(var(--u) * 14.4 * var(--k)), 190px);
 
-  --fs-widget-head: clamp(11px, calc(var(--u) * 3.9 * var(--k)), 40px);
-  --fs-widget-body: clamp(11px, calc(var(--u) * 3.6 * var(--k)), 38px);
-  --fs-clock: clamp(34px, calc(var(--u) * 15.4 * var(--k)), 190px);
-  --fs-clock-mer: clamp(14px, calc(var(--u) * 5.4 * var(--k)), 64px);
-  --fs-rail: clamp(9px, calc(var(--u) * 3 * var(--k)), 30px);
-  --fs-chip: clamp(13px, calc(var(--u) * 7 * var(--k)), 72px);
+  /* glyphs follow the same idea: four sizes, no one-offs */
+  --glyph-sm: calc(var(--u) * 3.6 * var(--k));
+  --glyph-md: calc(var(--u) * 5 * var(--k));
+  --glyph-lg: calc(var(--u) * 6.2 * var(--k));
+  --glyph-xl: calc(var(--u) * 7.4 * var(--k));
 }
