@@ -23,6 +23,7 @@ export class MapController {
   private frame = 0;
   private last = 0;
   private pausedUntil = 0;
+  private quality = 1;
 
   getUi = () => this.ui;
 
@@ -39,6 +40,11 @@ export class MapController {
     this.ctx = canvas ? canvas.getContext('2d') : null;
     if (canvas) this.start();
     else this.stop();
+  }
+
+  /** >1 renders the map at a higher backing-store resolution (scaled-up stage). */
+  setQuality(quality: number) {
+    this.quality = quality;
   }
 
   setPalette(name: 'day' | 'night') {
@@ -154,7 +160,7 @@ export class MapController {
     const { canvas: c, ctx } = this;
     if (!c || !ctx) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const dpr = Math.min(Math.max(0.5, (window.devicePixelRatio || 1) * this.quality), 3);
     const w = c.clientWidth;
     const h = c.clientHeight;
     if (!w || !h) return;

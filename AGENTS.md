@@ -72,7 +72,18 @@ inner edge.
     npm run typecheck
 
 URL params for reviewing states: `?layout=clock-eco|navi|phone`, `?view=home|map`,
-`?mode=day|night`, `?dev=0|1`. Keys: `d` dev bar, `m` view, `Esc` home.
+`?mode=day|night`, `?screen=fill|WxH`, `?dev=0|1`. Keys: `d` dev bar, `m` view, `Esc` home.
+
+## Screen fitting
+
+- Default `fill`: fluid, `--u: 1vh`, fills any window. This is the device behaviour.
+- `?screen=1280x480` (device mode): the stage is laid out at exactly WxH CSS px and
+  `scale()`d to fit, letterboxed. `--u` becomes `height/100 px`.
+
+**Gotcha:** `--u` must be overridden on `document.documentElement`, not on `.stage`.
+`--bar-h`, `--gutter`, `--radius` and every `--fs-*` are declared in `:root` with
+`var(--u)` inside them; a custom property's computed value is substituted where it is
+declared, so overriding `--u` further down the tree does not recompute them.
 See `README.md` for the file map.
 
 ## Status

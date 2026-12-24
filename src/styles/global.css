@@ -41,6 +41,23 @@ button {
   isolation: isolate;
 }
 
+/*
+  Device mode: the launcher is laid out at the exact target size (so the whole
+  design keeps its proportions) and scaled to fit the window, letterboxed.
+*/
+.stage[data-fit='device'] {
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  width: var(--stage-w);
+  height: var(--stage-h);
+  transform: translate(-50%, -50%) scale(var(--stage-scale));
+  transform-origin: center center;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.09),
+    0 30px 80px rgba(0, 0, 0, 0.65);
+}
+
 .map-layer {
   position: absolute;
   inset: 0;

@@ -1,5 +1,6 @@
 import type { View } from '../App';
 import { layoutIds, layouts, type LayoutId } from '../widgets/layouts';
+import { screenPresets, type ScreenFit } from './screen';
 import './DevBar.css';
 
 type Props = {
@@ -11,18 +12,38 @@ type Props = {
   onMode: (mode: 'day' | 'night') => void;
   following: boolean;
   onRecenter: () => void;
+  screen: ScreenFit;
+  onScreen: (screen: ScreenFit) => void;
 };
 
-export function DevBar({ view, onView, layout, onLayout, mode, onMode, following, onRecenter }: Props) {
+const fitValue = (fit: ScreenFit) => (fit.mode === 'fill' ? 'fill' : `${fit.w}x${fit.h}`);
+
+const parseValue = (value: string): ScreenFit => {
+  if (value === 'fill') return { mode: 'fill' };
+  const [w, h] = value.split('x').map(Number);
+  return w > 0 && h > 0 ? { mode: 'device', w, h } : { mode: 'fill' };
+};
+
+export function DevBar({
+  view,
+  onView,
+  layout,
+  onLayout,
+  mode,
+  onMode,
+  following,
+  onRecenter,
+  screen,
+  onScreen,
+}: Props) {
+  const screenValue = fitValue(screen);
+  const isPreset = screenPresets.some((preset) => fitValue(preset.fit) === screenValue);
+
   return (
     <div className="devbar">
       <div className="devbar__group">
         <span className="devbar__label">view</span>
-        <button
-          type="button"
-          className={view === 'home' ? 'is-on' : ''}
-          onClick={() => onView('home')}
-        >
+        <button type="button" className={view === 'home' ? 'is-on' : ''} onClick={() => onView('home')}>
           home
         </button>
         <button type="button" className={view === 'map' ? 'is-on' : ''} onClick={() => onView('map')}>
@@ -32,17 +53,13 @@ export function DevBar({ view, onView, layout, onLayout, mode, onMode, following
 
       <div className="devbar__group">
         <span className="devbar__label">widgets</span>
-        {layoutIds.map((id) => (
-          <button
-            key={id}
-            type="button"
-            className={layout === id ? 'is-on' : ''}
-            onClick={() => onLayout(id)}
-            title={layouts[id].label}
-          >
-            {id}
-          </button>
-        ))}
+        <select value={layout} onChange={(e) => onLayout(e.target.value as LayoutId)}>
+          {layoutIds.map((id) => (
+            <option key={id} value={id}>
+              {layouts[id].label}
+            </option>
+          ))}
+        </select>
       </div>
 
       <div className="devbar__group">
@@ -50,16 +67,27 @@ export function DevBar({ view, onView, layout, onLayout, mode, onMode, following
         <button type="button" className={mode === 'day' ? 'is-on' : ''} onClick={() => onMode('day')}>
           day
         </button>
-        <button
-          type="button"
-          className={mode === 'night' ? 'is-on' : ''}
-          onClick={() => onMode('night')}
-        >
+        <button type="button" className={mode === 'night' ? 'is-on' : ''} onClick={() => onMode('night')}>
           night
         </button>
         <button type="button" onClick={onRecenter} title="Resume following the vehicle">
           {following ? 'following' : 'recenter'}
         </button>
+      </div>
+
+      <div className="devbar__group">
+        <span className="devbar__label">screen</span>
+        <select value={screenValue} onChange={(e) => onScreen(parseValue(e.target.value))}>
+          {!isPreset && <option value={screenValue}>{screenValue.replace('x', ' × ')}</option>}
+          {screenPresets.map((preset) => {
+            const value = fitValue(preset.fit);
+            return (
+              <option key={value} value={value}>
+                {preset.label}
+              </option>
+            );
+          })}
+        </select>
       </div>
     </div>
   );

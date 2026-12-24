@@ -29,7 +29,23 @@ Keys: `d` toggles it, `m` switches view, `Esc` returns home.
 | `layout` | `clock-eco` \| `navi` \| `phone` |
 | `view` | `home` \| `map` |
 | `mode` | `day` \| `night` (map style only; the UI theme is dark) |
+| `screen` | `fill` (default) \| `1024x600` \| `1280x480` \| any `WxH` |
 | `dev` | `1` \| `0` |
+
+## Fitting the screen
+
+Two modes, chosen with `?screen=` or the dev bar:
+
+- **fill** (default) — the launcher fills whatever window it is given. This is what
+  runs on the head unit, where the window *is* the screen.
+- **device** — `?screen=1280x480` lays the launcher out at exactly that many CSS
+  pixels and scales it to fit the window, letterboxed, so you see the true
+  proportions of a specific head unit on any monitor. The design unit becomes
+  `--u = height / 100 px`, and the map canvas is rendered at a matching backing
+  resolution so it stays crisp when scaled up.
+
+Presets in the dev bar: 1024x600, 1280x720, 1920x720, 2400x1080. Anything else via
+the URL, e.g. `?screen=1280x480`.
 
 ## Structure
 

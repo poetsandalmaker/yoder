@@ -2,7 +2,7 @@
   position: absolute;
   left: calc(var(--u) * 1.2);
   bottom: calc(var(--u) * 1.2);
-  max-width: calc(47%);
+  max-width: calc(60%);
   z-index: 90;
   display: flex;
   flex-wrap: nowrap;
@@ -42,6 +42,21 @@
   background: #7e8ecb;
   color: #0b0d14;
   font-weight: 600;
+}
+
+.devbar select {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 3px;
+  padding: 2px 3px;
+  max-width: 132px;
+}
+
+.devbar select option {
+  background: #14171d;
+  color: #e8e8ee;
 }
 
 .devbar button:hover {
