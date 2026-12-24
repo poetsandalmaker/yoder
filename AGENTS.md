@@ -219,3 +219,21 @@ See `README.md` for the file map.
 3. **Fullscreen map: ignore the address/coords panel and the "Enter" button** in
    `05-map-fullscreen-address.png`. They only appear in that capture and are NOT part of the
    default fullscreen map view. The floating time chip and the compass/zoom rail ARE in scope.
+
+## Android target (first pass)
+
+The device is an **ATOTO A5L running Android 9 (API 28)**, 1024x600 landscape. Its SoC, RAM
+and WebView version are not yet confirmed — everything below is provisional until the adb
+dump lands.
+
+The mockup's CSS needs roughly **Chrome/WebView 105+**: container-query units (`cqw`),
+`inset`, flex `gap`, `aspect-ratio`, `backdrop-filter`. An Android 9 head unit typically
+ships WebView 66-74 and often has no Play Store to update it, which is the main argument
+against shipping the mockup inside a WebView shell. Check before assuming either way.
+
+Decisions still open for v1 (see the planning message, not yet resolved): native vs WebView
+shell; Compose vs classic Views; what backs the map (own canvas renderer, MapLibre, or an
+external nav app); whether the unit will accept a third-party HOME app; what the eco widget
+can actually show with no CAN bus; how deep the phone widget goes (a normal app cannot read
+PBAP contacts without `BLUETOOTH_PRIVILEGED`); whether to chase system-app signing; which
+Setup rows are real; the install/update path; and boot/sleep behaviour.
