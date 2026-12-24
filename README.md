@@ -1,9 +1,19 @@
-# Launcher mockup (Toyota-style)
+# Yoder
 
-A web mockup of the launcher UI for an Android head unit, modelled on OEM Toyota
-multimedia systems (Entune / Touch 2 era) and modernised for a higher-resolution
-display. The Android implementation will be a native rewrite, so this project is
-also the executable spec for that work.
+A launcher for an Android head unit, built to look and behave like the OEM Toyota
+multimedia system. The unit it runs on is an ATOTO A5L: 1024x600, 32-bit MT8163, Android 9.
+
+The mockup comes first. It is a web build of the launcher, and because the Android app is a
+native rewrite, the mockup is also the executable spec for that work.
+
+| Path | What |
+| --- | --- |
+| `src/`, `design/`, `package.json` | the mockup, at the root for now |
+| `android/` | the app — not yet |
+| `AGENTS.md` | constraints, measurements, and the decisions behind them |
+
+Releases are published here as GitHub Releases, one universal APK each, named
+`alpha-YYYY.MM.DD`. The launcher's updater will read them.
 
 ## Run
 

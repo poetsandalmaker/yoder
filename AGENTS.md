@@ -3,6 +3,29 @@
 Web-based mockup first, Android launcher later. Target display 1024x600, but layout must be
 resolution independent (testing later on a phone with a much wider aspect ratio).
 
+## Repository and releases
+
+The repo is `poetsandalmaker/yoder`, default branch `main`. Work lands by PR — nothing is
+pushed straight to `main`.
+
+The mockup sits at the repo root for now (`src/`, `design/`, `package.json`); the Android
+project will be `android/`. If that ordering gets awkward once the app exists, the mockup can
+move to `mockup/` in one commit.
+
+**Releases are how the unit gets the app.** No adb, so GitHub Releases on this repo are the
+distribution and update channel: one universal APK per release, published as an asset.
+
+- Version scheme: **`alpha-YYYY.MM.DD`**, date based. `versionCode` is the same date as an
+  integer (`20261224`), which is monotonic and fits in an int. A second build on the same day
+  appends a counter (`2026122401`) so the code still increases.
+- The updater reads `releases/latest`, compares `versionCode`, downloads the APK and hands it
+  to the package installer. `latest` ignores drafts and pre-releases, so those are safe to use
+  while a build is being checked.
+- Unauthenticated GitHub API allows 60 requests an hour per IP; a manual check is fine, a
+  polling loop is not.
+- **Every release must be signed with the same key** or Android refuses to install over the
+  old one. The keystore never enters the repo.
+
 ## Reference materials (IMPORTANT)
 
 The user's Google Drive folder for reference material (screenshots, videos, mockups):
