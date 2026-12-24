@@ -269,12 +269,25 @@ with a filled triangular head on the upper stroke. It is not a chevron on a bent
 
 No row is bold in the reference, including Clock. `strong` was an invention and is gone.
 
+Rows are **12.6u** tall, not 13.4u. Inside a row the label sits 3.7u from the panel's left
+edge and the value or switch 2.7u from its right edge; the rule under each row starts 2.4u
+in and runs to the panel's right edge.
+
+**There are no vertical rules in the split view.** The list|panel boundary is a change of
+surface, not a line, and the panel|column boundary has no surface change at all: the scroll
+furniture sits directly on the panel. `--col-bg` is gone.
+
+**The panel fades.** Navy (33,39,78) at the top to (11,13,16) at the bottom, confirmed in
+both 06 and 07. White text is the same brightness top and bottom, so it is a gradient in the
+design and not camera vignetting. `--panel-bg` is a linear-gradient per theme.
+
 ## Reusable split view (requirement, 2026-12-24)
 
 The Setup split view is not Setup's. The Audio page reached from the Menu uses the same
 view, so the category list + rows panel + scroll column + page transitions must be one
 component driven by data, not Setup-specific code. Anything that differs between Setup and
-Audio must be a data difference, not a branch inside the view.
+Audio must be a data difference, not a branch inside the view. Confirmed: Audio keeps the
+same furniture rules as Setup.
 
 ## Firmware analysis (2026-12-24)
 

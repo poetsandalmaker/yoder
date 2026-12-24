@@ -7,7 +7,7 @@
   screenful, and the chevrons take a row slot exactly like an item does.
 */
 .setup {
-  --row-h: calc(var(--u) * 13.4 * var(--k));
+  --row-h: calc(var(--u) * 12.6 * var(--k));
 
   position: absolute;
   inset: 0;
@@ -216,7 +216,7 @@
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding-top: calc(var(--u) * 3.4);
+  padding-top: calc(var(--u) * 0.6);
   background: var(--panel-bg);
   scrollbar-width: none;
 }
@@ -227,14 +227,14 @@
 }
 
 .setup-row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: calc(var(--u) * 2);
   width: 100%;
   height: var(--row-h);
-  padding: 0 calc(var(--u) * 5);
+  padding: 0 calc(var(--u) * 2.7) 0 calc(var(--u) * 3.7);
   border: 0;
-  border-bottom: 1px solid var(--rule);
   background: none;
   color: var(--ink);
   font-family: inherit;
@@ -254,6 +254,21 @@
 
 .setup-row--tap:active {
   background: rgba(255, 255, 255, 0.05);
+}
+
+.setup-row::after,
+.setup-opt::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--u) * 2.4);
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--rule);
+}
+
+.setup-opt::after {
+  background: var(--opts-rule);
 }
 
 .setup-row--header {
@@ -306,14 +321,14 @@
 }
 
 .setup-opt {
+  position: relative;
   display: flex;
   align-items: center;
   gap: calc(var(--u) * 2.6);
   width: 100%;
   height: var(--row-h);
-  padding: 0 calc(var(--u) * 5);
+  padding: 0 calc(var(--u) * 2.7) 0 calc(var(--u) * 3.7);
   border: 0;
-  border-bottom: 1px solid var(--opts-rule);
   background: none;
   color: var(--opts-ink);
   font-family: inherit;
@@ -463,8 +478,6 @@
   flex-direction: column;
   align-items: center;
   padding: calc(var(--u) * 1.4) 0;
-  background: var(--col-bg);
-  box-shadow: inset 1px 0 0 var(--rule);
 }
 
 .setup__chip {

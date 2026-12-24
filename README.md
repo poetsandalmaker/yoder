@@ -88,6 +88,11 @@ below, radios on the left and each choice taking an ordinary row slot so the
 panel keeps its rhythm. The open row is filled and its chevron turns up. Picking
 one collapses the choices again.
 
+The panel itself fades from its theme's surface colour at the top to near black at the
+bottom, and the rows' rules start short of the panel's left edge. There are no vertical
+rules: the category list differs from the panel by its surface, and the scroll column has no
+surface of its own.
+
 A switch toggles in place.
 
 Except on Permissions, where the switch only mirrors what Android says. Yoder
