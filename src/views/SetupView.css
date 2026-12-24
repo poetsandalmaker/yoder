@@ -261,9 +261,10 @@
   font-weight: 700;
 }
 
-/* the picker row while its choices are out: filled, chevron turned up */
+/* the picker row while its choices are out: filled solid, chevron turned up */
 .setup-row.is-open {
-  background: var(--accent-wash);
+  background: var(--accent-deep);
+  color: #fff;
 }
 
 .setup-row.is-open .setup-row__chev svg {
@@ -279,6 +280,7 @@
 .setup-opts {
   height: var(--opts-h);
   overflow: hidden;
+  background: var(--opts-bg);
   animation: setup-opts-open 240ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
@@ -312,9 +314,9 @@
   height: var(--row-h);
   padding: 0 calc(var(--u) * 5);
   border: 0;
-  border-bottom: 1px solid var(--rule);
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--ink);
+  border-bottom: 1px solid var(--opts-rule);
+  background: none;
+  color: var(--opts-ink);
   font-family: inherit;
   font-size: var(--fs-head);
   line-height: 1;
@@ -324,7 +326,7 @@
 }
 
 .setup-opt:active {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.08);
 }
 
 .setup-opt__radio {
@@ -333,7 +335,7 @@
   width: var(--glyph-lg);
   height: var(--glyph-lg);
   border-radius: 50%;
-  background: rgba(226, 230, 250, 0.22);
+  background: var(--opts-radio);
 }
 
 .setup-opt[data-on='true'] .setup-opt__radio {
@@ -529,7 +531,7 @@
   bottom: 0;
   width: 2px;
   transform: translateX(-50%);
-  background: rgba(226, 230, 250, 0.22);
+  background: var(--opts-radio);
 }
 
 .setup__thumb {

@@ -65,13 +65,20 @@ inner edge.
 - Theming: four hues (`blue` default, `amber`, `red`, `green`) and they live in
   `styles/themes.css` as `[data-theme='…']` token blocks, keyed off the attribute
   App puts on `.stage`. Never write a hue into a component stylesheet — it goes in
-  as a token or the theme will half-apply. The themed tokens are `--accent`,
+  as a token or the theme will half-apply. The themed tokens are `--title-ink`
+  (the bar title is tinted — see the OEM red screenshot), `--accent`,
   `--accent-ink`, `--accent-lit` (switch fills, scroll thumb), `--accent-deep`
-  (gradient bottoms), `--accent-wash` / `--accent-chip`, the settings surfaces
-  (`--panel-bg`, `--col-bg`, `--list-bg`, `--list-sel`, `--list-sel-ink`,
-  `--rule`), and the card (`--card-mid`, `--card-bottom`, `--card-glow`,
-  `--card-inner`, `--dot`). `--gold` and the inks are deliberately fixed: house
-  colours, and white on dark reads the same in all four themes.
+  (the open picker row, gradient bottoms), `--accent-chip`, the settings
+  surfaces (`--panel-bg`, `--col-bg`, `--list-bg`, `--list-sel`,
+  `--list-sel-ink`, `--rule`), and the card (`--card-mid`, `--card-bottom`,
+  `--card-glow`, `--card-inner`, `--dot`). `--gold` and the inks are
+  deliberately fixed: house colours, and white on dark reads the same in all
+  four themes.
+- The expanded picker list sits on its own light plane (`--opts-bg` /
+  `--opts-ink` / `--opts-rule` / `--opts-radio`), as it does in the OEM: the
+  choices lift off the panel in every theme, so those four are on `:root`, not
+  per-theme. The open row above it is a solid `--accent-deep` fill with white
+  ink, also per the reference.
 - Modernised, not pixel-faithful: same language and proportions, crisper type, finer halftone.
 
 ## Run

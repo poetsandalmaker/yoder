@@ -97,10 +97,12 @@ Clock page also carries a live readout in the bottom right that follows its
 24-hour switch.
 
 Theme Setting is live: the four themes retint the whole launcher, not just this
-screen — the settings surfaces, the accent that fills selections, switches and
+screen — including the title in the top bar — the settings surfaces, the accent that fills selections, switches and
 the scroll thumb, and the Home and Menu cards' gradient, glow and halftone. The
 picker shows each theme's own colours with its name beside them, and the choice
-survives in the URL as `?theme=`.
+survives in the URL as `?theme=`. Red is matched to the OEM red screenshot
+(crimson title, maroon category column, crimson fills and thumb); amber and
+green follow the same relationship.
 
 Only the first category is reference-matched: Clock, Language, Theme Setting,
 Beep and Units of Measurement come straight off the screenshot. The rest are
