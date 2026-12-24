@@ -34,6 +34,9 @@ class TopBarView(context: Context) : View(context) {
     private val timePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = Typeface.create("sans-serif", Typeface.BOLD)
         color = 0xFFF4F4F6.toInt()
+        // Tabular figures: every digit the same advance, so the clock does not shimmer as
+        // the digits change and the colon stays put.
+        fontFeatureSettings = "'tnum' 1"
     }
     private val badgePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
@@ -99,9 +102,15 @@ class TopBarView(context: Context) : View(context) {
         // Right to left: the status cluster sits against the edge, the clock to its left.
         val clusterLeft = drawStatus(canvas, width - Scale.px(2.4f), mid)
 
+        /*
+          The clock is right aligned against the cluster, the way the reference does it, so
+          its right edge is pinned. With tabular figures every digit has the same advance, so
+          going from 12:59 to 1:00 opens exactly one digit's worth of space on the left and
+          moves nothing else. The gap to the cluster never changes either.
+        */
         timePaint.textSize = Scale.time()
-        val timeWidth = timePaint.measureText(timeText)
-        val timeX = clusterLeft - Scale.px(2.6f) - timeWidth
+        val timeRight = clusterLeft - Scale.px(2.6f)
+        val timeX = timeRight - timePaint.measureText(timeText)
         canvas.drawText(timeText, timeX, mid - (timePaint.ascent() + timePaint.descent()) / 2f, timePaint)
     }
 
