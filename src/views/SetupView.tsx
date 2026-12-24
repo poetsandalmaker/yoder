@@ -10,7 +10,9 @@ import {
   type RefObject,
 } from 'react';
 import { splitTime, useNow } from '../components/useNow';
+import { SystemSheet, type SheetSpec } from '../components/SystemSheet';
 import { themes, type ThemeId } from '../themes';
+import { createPortal } from 'react-dom';
 import {
   BluetoothIcon,
   ChevronIcon,
@@ -34,12 +36,17 @@ import './SetupView.css';
   - a switch means the row toggles in place;
   - neither means the row opens a full page of its own, the top bar taking that
     page's title and a return chip taking the scroll column's top slot.
+
+  A permission is a switch too, but we only mirror it: the switch shows what
+  Android currently says, and tapping it hands off to whichever system screen
+  owns the grant. Nothing here can be granted from inside the launcher.
 */
 type Row =
   | { kind: 'header'; label: string }
   | { kind: 'nav'; label: string; strong?: boolean; page: string }
   | { kind: 'pick'; label: string; values: string[]; value: number; preview?: 'theme' }
-  | { kind: 'toggle'; label: string; on: boolean };
+  | { kind: 'toggle'; label: string; on: boolean }
+  | { kind: 'grant'; label: string; on: boolean; system: 'home' | 'location' | 'install' };
 
 type Panel = { title: string; rows: Row[]; footer?: 'clock' };
 type Category = { id: string; label: string; icon: ReactNode; panel: Panel };
@@ -47,6 +54,14 @@ type Category = { id: string; label: string; icon: ReactNode; panel: Panel };
 const themeNames = themes.map((theme) => theme.name);
 
 const pages: Record<string, Panel> = {
+  permissions: {
+    title: 'Permissions',
+    rows: [
+      { kind: 'grant', label: 'Default Home App', on: false, system: 'home' },
+      { kind: 'grant', label: 'Location', on: false, system: 'location' },
+      { kind: 'grant', label: 'Install Apps', on: false, system: 'install' },
+    ],
+  },
   clock: {
     title: 'Clock',
     footer: 'clock',
@@ -148,6 +163,7 @@ const categories: Category[] = [
         { kind: 'pick', label: 'Language', values: ['English', 'Español', 'Français'], value: 0 },
         { kind: 'nav', label: 'Customize Home Screen', page: 'customize' },
         { kind: 'pick', label: 'Theme Setting', values: themeNames, value: 0, preview: 'theme' },
+        { kind: 'nav', label: 'Permissions', page: 'permissions' },
         { kind: 'toggle', label: 'Beep', on: true },
         { kind: 'pick', label: 'Units of Measurement', values: ['mi', 'km'], value: 0 },
         { kind: 'pick', label: 'Date Format', values: ['MM/DD/YYYY', 'DD/MM/YYYY'], value: 0 },
@@ -311,6 +327,8 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
   const [closingPage, setClosingPage] = useState<string | null>(null);
   const [pick, setPick] = useState<number | null>(null);
   const [closingPick, setClosingPick] = useState<number | null>(null);
+  /* which permission row is currently handed off to the system */
+  const [sheet, setSheet] = useState<number | null>(null);
 
   const [offset, setOffset] = useState(0);
   const [slots, setSlots] = useState(6);
@@ -482,6 +500,8 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
       }
     } else if (row.kind === 'toggle') {
       editRow(index, (r) => (r.kind === 'toggle' ? { ...r, on: !r.on } : r));
+    } else if (row.kind === 'grant') {
+      setSheet(index);
     }
   };
 
@@ -497,6 +517,7 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
 
   const goBack = () => {
     if (!pageId) return;
+    setSheet(null);
     setClosingPick(null);
     setPick(null);
     setClosingPage(pageId);
@@ -596,6 +617,9 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
       );
     });
 
+  const sheetRow = sheet != null ? visibleRows[sheet] : undefined;
+  const sheetSpec = sheetRow?.kind === 'grant' ? sheetFor(sheetRow) : null;
+
   const clockFormat24 = (subPanel?.rows ?? []).some(
     (row) => row.kind === 'toggle' && row.label === '24-Hour Time Format' && row.on,
   );
@@ -675,8 +699,52 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
           </div>
         </div>
       )}
+
+      {/* a system screen covers the bar too, so it has to leave the view layer */}
+      {sheetSpec &&
+        sheet != null &&
+        createPortal(
+          <SystemSheet
+            spec={sheetSpec}
+            onChange={(on) => editRow(sheet, (r) => (r.kind === 'grant' ? { ...r, on } : r))}
+            onClose={() => setSheet(null)}
+          />,
+          document.querySelector('.stage') ?? document.body,
+        )}
     </div>
   );
+}
+
+/*
+  What the system asks, per permission. These are Android's words, not ours: the
+  home app is a radio list, location is a runtime dialog, and install permission
+  is a page with one switch. The mockup shows the three shapes we have to cope
+  with rather than pretending they are uniform.
+*/
+function sheetFor(row: Extract<Row, { kind: 'grant' }>): SheetSpec {
+  if (row.system === 'home') {
+    return {
+      kind: 'choice',
+      title: 'Home app',
+      options: ['Car Launcher', 'Yoder'],
+      selected: row.on ? 1 : 0,
+      grant: 1,
+    };
+  }
+  if (row.system === 'location') {
+    return {
+      kind: 'dialog',
+      title: 'Allow Yoder to access this device\u2019s location?',
+      body: 'While the app is in use',
+    };
+  }
+  return {
+    kind: 'toggle',
+    title: 'Install unknown apps',
+    row: 'Yoder',
+    note: 'Allow from this source',
+    on: row.on,
+  };
 }
 
 function ScrollColumn({
@@ -789,7 +857,7 @@ function RowView({
         </span>
       )}
 
-      {row.kind === 'toggle' && (
+      {(row.kind === 'toggle' || row.kind === 'grant') && (
         <span className="setup-row__switch" data-on={row.on}>
           <span className="setup-row__switch-fill" />
           <span className="setup-row__switch-label">{row.on ? 'On' : 'Off'}</span>

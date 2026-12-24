@@ -290,6 +290,19 @@ What it says:
   not achievable from this file — that idea is dead.
 - RAM is not recorded in the image. Still needs confirming from the unit's About screen.
 
-Still open: Compose vs classic Views; how deep the phone widget goes (a normal app cannot
-read PBAP contacts without `BLUETOOTH_PRIVILEGED`); which Setup rows are real; install and
-update path; boot and sleep behaviour.
+Answered since (2026-12-24):
+
+- **RAM is 2GB.** The 256m dalvik heap in build.prop was misleading.
+- **Classic Views, not Compose.** The user asked for whichever is more native; Views is the
+  leaner of the two and suits an absolutely-positioned, percentage-based layout.
+- **Package `yoder`, app name "Yoder".** Avoid "Toyota" in either.
+- **Permissions is a page, not a wizard** — a wizard may come later. It is three switches
+  (Default Home App, Location, Install Apps) that only mirror Android; tapping hands off to
+  the system screen that owns the grant. Mocked up, with the system screens drawn as
+  labelled stand-ins (`src/components/SystemSheet.tsx`).
+- **No CAN decoder box.** Eco will eventually read a Bluetooth OBD-II dongle. Not now.
+- **Map: MapLibre against their weekly planet file**, extracting scopes at chosen detail
+  levels, imported by USB or downloaded. Not now — the map surface stays empty.
+- **No stock apps in the Menu yet.**
+- **Boot:** being the default HOME is enough; Android starts the HOME app itself. A
+  BOOT_COMPLETED receiver is only needed if we are *not* home, so it is not part of v1.

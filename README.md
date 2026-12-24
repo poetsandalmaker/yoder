@@ -90,6 +90,14 @@ one collapses the choices again.
 
 A switch toggles in place.
 
+Except on Permissions, where the switch only mirrors what Android says. Yoder
+cannot grant itself the home role, location or install permission, so tapping
+one of those rows hands off to whichever system screen owns the grant — a radio
+list for the home app, a runtime dialog for location, a settings page for
+installing. The mockup draws those screens plainly and labels them, because they
+are not our design; they exist so the hand-off is legible. The switch follows
+what comes back.
+
 A row with neither opens a full page of its own, sliding in from the right over
 the split view. The top bar takes that page's title and a return chip — a
 rectangle the width of the scroll column — takes the column's top slot. The
@@ -106,7 +114,8 @@ green follow the same relationship.
 
 Only the first category is reference-matched: Clock, Language, Theme Setting,
 Beep and Units of Measurement come straight off the screenshot. The rest are
-plausible stand-ins, along with the sub-page contents.
+plausible stand-ins, along with the sub-page contents. Permissions is ours, not
+the OEM's.
 
 ## The bench
 
