@@ -11,9 +11,17 @@ import './views/layers.css';
 import { HomeView } from './views/HomeView';
 import { MapView } from './views/MapView';
 import { MenuView, type MenuId } from './views/MenuView';
+import { SetupView } from './views/SetupView';
 import { layouts, type LayoutId } from './widgets/layouts';
 
-export type View = 'home' | 'map' | 'menu';
+export type View = 'home' | 'map' | 'menu' | 'setup';
+
+const titles: Record<View, string> = {
+  home: 'Home',
+  menu: 'Menu',
+  setup: 'Setup',
+  map: 'Map',
+};
 
 export function App() {
   const controller = useMemo(() => new MapController(), []);
@@ -36,7 +44,7 @@ function Workbench() {
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
   const [view, setView] = useState<View>(() => {
     const id = params.get('view');
-    return id === 'map' || id === 'menu' ? id : 'home';
+    return id === 'map' || id === 'menu' || id === 'setup' ? id : 'home';
   });
   const [layout, setLayout] = useState<LayoutId>(() => {
     const id = params.get('layout');
@@ -76,6 +84,7 @@ function Workbench() {
       if (e.key === 'd') setDev((v) => !v);
       else if (e.key === 'm') setView((v) => (v === 'home' ? 'map' : 'home'));
       else if (e.key === 'n') setView((v) => (v === 'menu' ? 'home' : 'menu'));
+      else if (e.key === 's') setView((v) => (v === 'setup' ? 'home' : 'setup'));
       else if (e.key === 'Escape' || e.key === 'h') setView('home');
     };
     window.addEventListener('keydown', onKey);
@@ -87,14 +96,15 @@ function Workbench() {
   const pressHome = () => setView((v) => (v === 'home' ? 'menu' : 'home'));
 
   const openMenu = (id: MenuId) => {
-    // only Destination has somewhere to go in the mockup
+    // Destination and Setup have somewhere to go in the mockup; the rest are stubs
     if (id === 'destination') setView('map');
+    else if (id === 'setup') setView('setup');
   };
 
   const screenNode = (
     <div className="stage" data-view={view}>
       <MapSurface mode={mode} quality={isDevice ? scale : 1} />
-      <TopBar title={view === 'menu' ? 'Menu' : 'Home'} />
+      <TopBar title={titles[view]} />
 
       {view === 'home' && (
         <div className="view-layer view-fade">
@@ -105,6 +115,12 @@ function Workbench() {
       {view === 'menu' && (
         <div className="view-layer view-fade">
           <MenuView onOpen={openMenu} />
+        </div>
+      )}
+
+      {view === 'setup' && (
+        <div className="view-layer view-fade">
+          <SetupView />
         </div>
       )}
 
@@ -144,7 +160,7 @@ function Workbench() {
             screen={screen}
             onScreen={setScreen}
           />
-          <span className="bench__hint">d hide · n menu · m map · h home</span>
+          <span className="bench__hint">d hide · n menu · s setup · m map · h home</span>
         </div>
       )}
     </div>

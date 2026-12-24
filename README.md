@@ -21,15 +21,16 @@ npm run typecheck
 | Home / widgets (default) | `?layout=clock-eco` (default), `?layout=navi`, `?layout=phone` |
 | Fullscreen map | `?view=map`, or tap the navi tile, or press `m` |
 | Menu | `?view=menu`, or press `n` |
+| Setup | `?view=setup`, the Setup tile on the Menu, or press `s` |
 
 The controls live in a rail *below* the screen, never over it. `?dev=0` hides the
-rail entirely. Keys: `d` toggles the rail, `n` opens the menu, `m` switches view,
-`h` / `Esc` go home.
+rail entirely. Keys: `d` toggles the rail, `n` opens the menu, `s` opens Setup,
+`m` switches view, `h` / `Esc` go home.
 
 | Param | Values |
 | --- | --- |
 | `layout` | `clock-eco` \| `navi` \| `phone` |
-| `view` | `home` \| `menu` \| `map` |
+| `view` | `home` \| `menu` \| `setup` \| `map` |
 | `mode` | `day` \| `night` (map style only; the UI theme is dark) |
 | `screen` | `fill` (default) \| `1024x600` \| `1280x480` \| any `WxH` |
 | `dev` | `1` \| `0` |
@@ -58,6 +59,29 @@ screen at or wider than 1024x600 is unaffected and takes the token values.
 Tile actions are stubs — Destination opens the map, the rest are inert. The
 reference also shows a Radio / SXM row cut off at the bottom edge; that is the
 next screen's business and is not built yet.
+
+## Setup
+
+Two columns that share one row height — the category list draws the selected
+category's settings in the panel on the right, and the panel gets a scroll
+column of its own on its right edge. Rows are 13.4u, which is what lets the list
+and the panel read as a single grid.
+
+The two halves scroll differently on purpose:
+
+- **List**: paged. A flick or a chevron press moves a whole screenful. The
+  chevrons take a row slot exactly like an item, so the column never shows a
+  half row, and they only exist while there is somewhere to go — a down chevron
+  at the bottom when more categories follow, an up one at the top once you have
+  paged. The last page keeps a full column by paging to `total - slots + 1`.
+- **Panel**: ordinary finger scrolling, partial rows and all. The scroll column
+  shows a real thumb and two chips; the chips page by one viewport and dim at
+  the ends.
+
+Only the first category is reference-matched: Clock, Language, Theme Setting,
+Beep and Units of Measurement come straight off the screenshot. The rest are
+plausible stand-ins so the paging has something to page. Toggles flip, selects
+cycle their values, the rest are stubs.
 
 ## The bench
 

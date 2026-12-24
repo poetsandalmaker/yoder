@@ -51,7 +51,8 @@ button {
 */
 .topbar,
 .widget-grid,
-.menu-view {
+.menu-view,
+.setup {
   --bh: min(var(--bar-h), 8.2cqw);
 }
 

@@ -109,6 +109,16 @@ URL params for reviewing states: `?layout=clock-eco|navi|phone`, `?view=home|map
 - Home key (`pressHome` in `App.tsx`, the bezel button): Home → Menu, everything
   else → Home. Keyboard `h`/`Esc` only ever goes Home. Don't collapse the two —
   the asymmetry is deliberate.
+- Setup: `src/views/SetupView.tsx` + `SetupView.css` (`?view=setup`, key `s`,
+  reached from the Menu's Setup tile). Row height is one shared token
+  (`--row-h` 13.4u) for both columns — do not let the list and panel drift.
+  List width `min(55u, 42%)`, scroll column 11u, panel takes the rest. The list
+  is **paged, not scrolled**: items render from an `offset` and the chevrons are
+  rendered *in place of* an item row (same height), only when `offset > 0` /
+  more content follows. The last page pages to `total - slots + 1` so no blank
+  slots appear. The panel is a native scroll container (hidden scrollbar) with a
+  custom column beside it; its chips page by `clientHeight`. Labels are
+  `--fs-head` — measured, do not bump to display, long rows ellipsize.
 - Menu: `src/views/MenuView.tsx` + `MenuView.css`, `?view=menu`, key `n`, DevBar
   button. Six tiles, **4 across at every aspect** (never re-flow to 2 — that was
   tried and rejected), **square tiles** (`aspect-ratio: 1`), 140.5u-wide centred

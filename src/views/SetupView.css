@@ -1,0 +1,305 @@
+/*
+  Split view: a paged category list on the left, the settings panel on the right,
+  and a scroll column of its own on the panel's right edge.
+
+  Both columns run on the same row height, which is what makes the two halves
+  read as one grid. The list pages — one press or one flick moves a whole
+  screenful, and the chevrons take a row slot exactly like an item does.
+*/
+.setup {
+  --row-h: calc(var(--u) * 13.4 * var(--k));
+  --list-bg: #35343f;
+  --list-sel: #63607a;
+  --list-sel-ink: #d8d3f6;
+  --panel-bg: #181e32;
+  --col-bg: #1b2138;
+  --rule: rgba(160, 168, 215, 0.34);
+
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding-top: var(--bh, var(--bar-h));
+  background: var(--panel-bg);
+}
+
+.setup__list {
+  flex: none;
+  width: min(calc(var(--u) * 55), 42%);
+  display: flex;
+  flex-direction: column;
+  padding-top: calc(var(--u) * 3.5);
+  overflow: hidden;
+  background: var(--list-bg);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.setup-item,
+.setup__nav {
+  flex: none;
+  height: var(--row-h);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 2.4);
+  padding: 0 calc(var(--u) * 4.4);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--fs-head);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.setup-item__art {
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+.setup-item__art svg {
+  width: var(--glyph-xl);
+  height: var(--glyph-xl);
+}
+
+.setup-item__label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.setup-item.is-on {
+  background: var(--list-sel);
+  color: var(--list-sel-ink);
+}
+
+.setup-item:active:not(.is-on) {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.setup__nav {
+  justify-content: center;
+  padding: 0;
+  color: rgba(230, 235, 255, 0.72);
+}
+
+.setup__nav svg {
+  width: var(--glyph-md);
+  height: var(--glyph-md);
+}
+
+.setup__nav--up svg {
+  transform: rotate(180deg);
+}
+
+.setup__panel-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+
+.setup__panel {
+  flex: 1;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-top: calc(var(--u) * 3.4);
+  background: var(--panel-bg);
+  scrollbar-width: none;
+}
+
+.setup__panel::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.setup-row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 2);
+  width: 100%;
+  height: var(--row-h);
+  padding: 0 calc(var(--u) * 5);
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: none;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--fs-head);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-align: left;
+}
+
+.setup-row:first-child {
+  border-top: 1px solid var(--rule);
+}
+
+.setup-row--tap {
+  cursor: pointer;
+}
+
+.setup-row--tap:active {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.setup-row--header {
+  font-weight: 700;
+}
+
+/* a row with only a chevron lets the label take the slack, so the chevron sits right */
+.setup-row--solo .setup-row__label {
+  flex: 1 1 auto;
+}
+
+.setup-row__label {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* values sit in their own column, not flush against the chevron */
+.setup-row__value {
+  margin-left: auto;
+  margin-right: 20%;
+  white-space: nowrap;
+}
+
+.setup-row__swatch {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--u) * 0.9);
+  width: calc(var(--u) * 19);
+  height: calc(var(--u) * 7);
+  margin-left: auto;
+  margin-right: 20%;
+}
+
+.setup-row__bar {
+  height: calc(var(--u) * 1.5);
+}
+
+.setup-row__bar:last-child {
+  width: 62%;
+}
+
+.setup-row__switch {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: calc(var(--u) * 26);
+  height: calc(var(--u) * 8.6);
+  margin-left: auto;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(226, 232, 255, 0.18);
+}
+
+.setup-row__switch[data-on='false'] {
+  justify-content: flex-start;
+}
+
+.setup-row__switch-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 42%;
+  background: #9aa2d8;
+}
+
+.setup-row__switch[data-on='false'] .setup-row__switch-fill {
+  left: auto;
+  right: 0;
+}
+
+.setup-row__switch-label {
+  position: relative;
+  padding: 0 calc(var(--u) * 2.2);
+}
+
+.setup-row__chev {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: rgba(226, 232, 255, 0.72);
+}
+
+.setup-row__chev svg {
+  width: var(--glyph-md);
+  height: var(--glyph-md);
+}
+
+/* the panel's own scrollbar column, separate from the panel surface */
+.setup__scroll {
+  flex: none;
+  width: calc(var(--u) * 11);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(var(--u) * 1.4) 0;
+  background: var(--col-bg);
+  box-shadow: inset 1px 0 0 rgba(160, 168, 215, 0.28);
+}
+
+.setup__chip {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 9.4);
+  height: calc(var(--u) * 9.4);
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(226, 232, 255, 0.85);
+  cursor: pointer;
+}
+
+.setup__chip svg {
+  width: var(--glyph-md);
+  height: var(--glyph-md);
+}
+
+.setup__chip--up svg {
+  transform: rotate(180deg);
+}
+
+.setup__chip:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+
+.setup__track {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  margin: calc(var(--u) * 1) 0;
+}
+
+.setup__track::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: rgba(150, 160, 215, 0.22);
+}
+
+.setup__thumb {
+  position: absolute;
+  left: 50%;
+  width: 3px;
+  transform: translateX(-50%);
+  background: #aab3e4;
+}

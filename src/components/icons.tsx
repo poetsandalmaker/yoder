@@ -216,3 +216,38 @@ export function DisplayIcon() {
     </svg>
   );
 }
+
+export function BluetoothIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...stroke} aria-hidden>
+      <path d="M7.2 7.6 16.8 16.2 12 21V3l4.8 4.8L7.2 16.4" />
+    </svg>
+  );
+}
+
+export function SpeakerIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...stroke} aria-hidden>
+      <path d="M4 9.4h3.1L11.4 6v12L7.1 14.6H4z" />
+      <path d="M14.8 9.2a4.2 4.2 0 0 1 0 5.6" />
+      <path d="M17.9 6.6a8.2 8.2 0 0 1 0 10.8" />
+    </svg>
+  );
+}
+
+export function ChevronIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...stroke} aria-hidden>
+      <path d="M6.5 9.5 12 15.2l5.5-5.7" />
+    </svg>
+  );
+}
+
+export function DoubleChevronIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...stroke} aria-hidden>
+      <path d="M6.5 5.8 12 11.4l5.5-5.6" />
+      <path d="M6.5 12.6 12 18.2l5.5-5.6" />
+    </svg>
+  );
+}
