@@ -1,7 +1,10 @@
 .devbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+  column-gap: 12px;
+  row-gap: 6px;
   padding: 4px 2px;
   font-size: 10px;
   color: rgba(255, 255, 255, 0.7);
@@ -54,4 +57,14 @@
 
 .devbar button.is-on:hover {
   background: #8f9ed6;
+}
+
+/* Touch targets: the rail is the only way to drive the mockup on a phone. */
+@media (pointer: coarse) {
+  .devbar button {
+    padding: 6px 9px;
+  }
+  .devbar select {
+    padding: 5px 6px;
+  }
 }

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { DeviceFrame, frameSize } from './bench/DeviceFrame';
+import { DeviceFrame, fitScale, unitChrome } from './bench/DeviceFrame';
 import { useElementSize } from './bench/useElementSize';
 import { TopBar } from './components/TopBar';
 import { DevBar } from './dev/DevBar';
@@ -46,11 +46,8 @@ function Workbench() {
   const area = useElementSize(benchRef);
 
   const isDevice = screen.mode === 'device';
-  const frame = isDevice ? frameSize(screen.w, screen.h) : null;
-  const scale =
-    frame && area.w > 0 && area.h > 0
-      ? Math.min(area.w / frame.width, area.h / frame.height)
-      : 1;
+  const chrome = unitChrome(area);
+  const scale = isDevice && area.w > 0 && area.h > 0 ? fitScale(screen.w, screen.h, area, chrome) : 1;
 
   // The design unit follows the screen, never the browser window. It has to be set
   // on :root: the tokens derived from --u (--bar-h, --fs-*) are declared there, and
@@ -103,6 +100,7 @@ function Workbench() {
             width={screen.w}
             height={screen.h}
             scale={scale}
+            chrome={chrome}
             onHome={() => setView('home')}
           >
             {screenNode}

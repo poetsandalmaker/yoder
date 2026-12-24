@@ -42,7 +42,10 @@ export class MapController {
     else this.stop();
   }
 
-  /** >1 renders the map at a higher backing-store resolution (scaled-up stage). */
+  /**
+   * Visual scale of the stage against its design size. Used for the backing-store
+   * resolution and to convert screen drag deltas back into design pixels.
+   */
   setQuality(quality: number) {
     this.quality = quality;
   }
@@ -83,8 +86,10 @@ export class MapController {
 
     const onMove = (e: PointerEvent) => {
       if (pointerId !== e.pointerId) return;
-      const dx = e.clientX - lastX;
-      const dy = e.clientY - lastY;
+      // the stage may be scaled to fit the bench, so undo that too
+      const scale = this.quality || 1;
+      const dx = (e.clientX - lastX) / scale;
+      const dy = (e.clientY - lastY) / scale;
       lastX = e.clientX;
       lastY = e.clientY;
       // screen delta -> world delta, undoing the heading rotation

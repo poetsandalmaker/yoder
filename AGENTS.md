@@ -85,6 +85,13 @@ URL params for reviewing states: `?layout=clock-eco|navi|phone`, `?view=home|map
 - `?screen=fill` drops the bezel and fills the bench (how it runs on the device).
 - `--u` is always derived from the screen height (device: target h, fill: measured
   bench height), never from `vh`.
+- Bezel furniture (pad, chin, Home key) is sized in **screen** px so it stays
+  tappable when the unit is small; only the stage inside the glass is scaled.
+  Do not move those back into design units.
+- The rail wraps and scrolls (`touch-action: pan-y`, because body is `none`), and
+  the dev bar wraps per group, so narrow screens never hide a control.
+- Map drag deltas are divided by the stage scale (`MapController.quality`) before
+  being converted to world units.
 
 **Gotcha:** `--u` must be overridden on `document.documentElement`, not on `.stage`.
 `--bar-h`, `--gutter`, `--radius` and every `--fs-*` are declared in `:root` with

@@ -55,6 +55,18 @@ Two screen modes, chosen in the rail or with `?screen=`:
 Presets: 1024x600 (head unit), 1280x720, 1920x720, 2400x1080, fill. Anything else
 via the URL, e.g. `?screen=1280x480`.
 
+## Phones and small screens
+
+The bench is usable on a phone. The rail wraps onto as many rows as it needs and
+scrolls if it must, so no control is ever off the edge. The bezel furniture (side
+padding, chin, Home key) is sized in screen pixels rather than design pixels, so
+the Home key stays a 38px tap target even when a 1024x600 panel is squeezed into a
+390px-wide portrait window — only the screen inside the bezel scales.
+
+A landscape panel shown in a portrait window is unavoidably small; for real device
+testing use landscape, or `?screen=fill` to drop the bezel entirely and let the
+launcher fill the phone.
+
 ## Structure
 
 ```
