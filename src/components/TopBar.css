@@ -1,7 +1,7 @@
 .topbar {
   position: absolute;
   inset: 0 0 auto 0;
-  height: var(--bar-h);
+  height: var(--bh, var(--bar-h));
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -21,7 +21,7 @@
 
 .topbar__title {
   margin: 0;
-  font-size: var(--fs-display);
+  font-size: min(var(--fs-display), 4.1cqw);
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1;
@@ -34,7 +34,7 @@
 }
 
 .topbar__time {
-  font-size: var(--fs-time);
+  font-size: min(var(--fs-time), 6cqw);
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.015em;
@@ -52,12 +52,12 @@
 }
 
 .status svg {
-  width: var(--glyph-sm);
-  height: var(--glyph-sm);
+  width: min(var(--glyph-sm), 2.2cqw);
+  height: min(var(--glyph-sm), 2.2cqw);
 }
 
 .status__badge {
-  font-size: var(--fs-micro);
+  font-size: min(var(--fs-micro), 1.5cqw);
   font-weight: 600;
   letter-spacing: 0.06em;
   padding: calc(var(--u) * 0.25) calc(var(--u) * 0.7);

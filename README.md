@@ -41,8 +41,15 @@ gutters are so the tiles carry the page. Tiles reuse the widget card look
 (`.card--flow`) rather than redefining it, so the gradient, halftone band and
 hairline border stay in one place. Geometry comes off the reference: 810px of
 grid at 1024x600, 187x177 tiles, 21px gaps, block centred, `Display` pill bottom
-right on the same measure. The vw caps in the grid gap and width only bite on
-narrow screens; below square the grid drops to two columns.
+right on the same measure. Four across is the identity of the screen, so it holds
+at every aspect: on a screen narrower than the design aspect the block scales
+down rather than re-flowing.
+
+The launcher is designed for landscape. The unit is 1% of height, which is right
+for the fluid widget grid but too big for width on a portrait phone, so the
+fixed-proportion pieces — the bar and the menu block — cap their unit against
+screen width (`--bh`, `--mu`, both `cqw` against the stage). Every landscape
+screen at or wider than 1024x600 is unaffected and takes the token values.
 
 Tile actions are stubs — Destination opens the map, the rest are inert. The
 reference also shows a Radio / SXM row cut off at the bottom edge; that is the

@@ -35,11 +35,24 @@ button {
 
 /* the screen itself: fills whatever box holds it, bezel glass or the bench */
 .stage {
+  /* query container for the bar and the menu block, which keep design proportion */
+  container-type: inline-size;
   position: absolute;
   inset: 0;
   overflow: hidden;
   background: #10141b;
   isolation: isolate;
+}
+
+/*
+  The bar is a proportion of the design, not a fluid region, so on a screen
+  narrower than the design aspect it caps by width instead of eating the screen.
+  8.2cqw is exactly 84px at 1024 — every landscape size takes the token value.
+*/
+.topbar,
+.widget-grid,
+.menu-view {
+  --bh: min(var(--bar-h), 8.2cqw);
 }
 
 .map-layer {

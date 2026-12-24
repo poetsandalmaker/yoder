@@ -107,9 +107,18 @@ URL params for reviewing states: `?layout=clock-eco|navi|phone`, `?view=home|map
 - `--bar-h` is 14u, not 16u: the reference bar is ~13.8u. A 16u bar makes the
   clock look oversized next to the tiles.
 - Menu: `src/views/MenuView.tsx` + `MenuView.css`, `?view=menu`, key `n`, DevBar
-  button. Six tiles, 4 across (2 below square via `max-aspect-ratio`), 810u-wide
-  centred block, `aspect-ratio: 188/177`, gap `min(3.5u, 2.2vw)`, `--fs-head`
-  labels, 11u line icons. Tiles are `.card.card--flow` so they inherit the panel
+  button. Six tiles, **4 across at every aspect** (never re-flow to 2 — that was
+  tried and rejected), 810u-wide centred block, `aspect-ratio: 188/177`, 3.5u
+  gaps, 11u line icons, head-step labels.
+- Landscape is the target; portrait only has to be sane. `--u` is 1% of height,
+  which suits the fluid widget grid but not the fixed-proportion bar and menu
+  block, so those cap by width: `.topbar/.widget-grid/.menu-view { --bh }` and
+  `.menu-view { --mu: min(--u, .586cqw) }`, with `.stage` as the `cqw` container.
+  At 1024x600 and every wider aspect the caps equal the token, so landscape is
+  untouched. Do NOT put `container-type` on the tiles: it re-resolves `--mu`'s
+  `cqw` against the tile and collapses the icons.
+- Menu tile children must scale with `--mu`, not `--u` (icons 11u capped at 44%,
+  labels `min(--fs-head, 5*--mu)`), or they overflow narrow tiles. Tiles are `.card.card--flow` so they inherit the panel
   look instead of redefining it — keep it that way. Scrim is `rgba(4,8,14,.72)`
   with a slight blur so streets still read through, matching the reference.
 - Eco rows `flex: 1` so they fill the card, with a 4.4u top strip for the icon and
