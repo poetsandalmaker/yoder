@@ -23,18 +23,12 @@
 
   --card-border: rgba(214, 218, 238, 0.88);
   --card-top: #0c0f11;
-  --card-mid: #141a27;
-  --card-bottom: #262b52;
-  --card-glow: rgba(96, 116, 214, 0.38);
-  --dot: rgba(155, 175, 255, 0.55);
 
   --ink: #f3f2ff;
   --ink-2: rgba(243, 242, 255, 0.78);
   --ink-3: rgba(243, 242, 255, 0.52);
   --line: rgba(226, 230, 250, 0.3);
 
-  --accent: #7e8ecb;
-  --accent-ink: #0b0d14;
   --gold: #d9c87a;
 
   /* the centre line inside the doubled gap between the halves */

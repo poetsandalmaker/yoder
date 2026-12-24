@@ -32,6 +32,7 @@ rail entirely. Keys: `d` toggles the rail, `n` opens the menu, `s` opens Setup,
 | `layout` | `clock-eco` \| `navi` \| `phone` |
 | `view` | `home` \| `menu` \| `setup` \| `map` |
 | `mode` | `day` \| `night` (map style only; the UI theme is dark) |
+| `theme` | `blue` (default) \| `amber` \| `red` \| `green` |
 | `screen` | `fill` (default) \| `1024x600` \| `1280x480` \| any `WxH` |
 | `dev` | `1` \| `0` |
 
@@ -94,6 +95,12 @@ the split view. The top bar takes that page's title and a return chip — a
 rectangle the width of the scroll column — takes the column's top slot. The
 Clock page also carries a live readout in the bottom right that follows its
 24-hour switch.
+
+Theme Setting is live: the four themes retint the whole launcher, not just this
+screen — the settings surfaces, the accent that fills selections, switches and
+the scroll thumb, and the Home and Menu cards' gradient, glow and halftone. The
+picker shows each theme's own colours with its name beside them, and the choice
+survives in the URL as `?theme=`.
 
 Only the first category is reference-matched: Clock, Language, Theme Setting,
 Beep and Units of Measurement come straight off the screenshot. The rest are

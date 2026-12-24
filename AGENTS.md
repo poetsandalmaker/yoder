@@ -61,7 +61,17 @@ inner edge.
 - Layout is resolution independent by construction: `--u: 1vh` in `tokens.css` and every size
   is a multiple of it. Never hardcode px for layout.
 - Font: Inter for now (user has their own font, unidentified OEM face). Swap via `--font`.
-- Dark theme only in this pass; the top bar is pure black.
+- Dark theme only; the top bar is pure black in every theme.
+- Theming: four hues (`blue` default, `amber`, `red`, `green`) and they live in
+  `styles/themes.css` as `[data-theme='…']` token blocks, keyed off the attribute
+  App puts on `.stage`. Never write a hue into a component stylesheet — it goes in
+  as a token or the theme will half-apply. The themed tokens are `--accent`,
+  `--accent-ink`, `--accent-lit` (switch fills, scroll thumb), `--accent-deep`
+  (gradient bottoms), `--accent-wash` / `--accent-chip`, the settings surfaces
+  (`--panel-bg`, `--col-bg`, `--list-bg`, `--list-sel`, `--list-sel-ink`,
+  `--rule`), and the card (`--card-mid`, `--card-bottom`, `--card-glow`,
+  `--card-inner`, `--dot`). `--gold` and the inks are deliberately fixed: house
+  colours, and white on dark reads the same in all four themes.
 - Modernised, not pixel-faithful: same language and proportions, crisper type, finer halftone.
 
 ## Run

@@ -170,7 +170,7 @@
   align-self: flex-start;
   padding: calc(var(--u) * 1.2) calc(var(--u) * 2.8);
   border-radius: 0;
-  background: linear-gradient(180deg, #7d90cc 0%, #5b6ca8 100%);
+  background: linear-gradient(180deg, var(--accent) 0%, var(--accent-deep) 100%);
   color: #fff;
   font-size: var(--fs-body);
   font-weight: 500;

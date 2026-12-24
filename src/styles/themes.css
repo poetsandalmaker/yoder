@@ -1,0 +1,106 @@
+/*
+  Themes. Everything a hue touches is a token here and nowhere else: the accent
+  that fills selections, the four surfaces the settings split is built from, and
+  the widget card's gradient, glow and halftone dots.
+
+  Blue is the reference theme and the default. The other three retint the same
+  structure rather than restyling it — same contrasts, same weights, different
+  hue — so nothing needs re-measuring between themes.
+
+  Ink and type stay put across themes: white on dark reads the same in all four.
+*/
+[data-theme='blue'] {
+  /* the lit accent fills switches and the scroll thumb; the deep one
+     closes the gradients */
+  --accent-lit: #9aa2d8;
+  --accent-deep: #5b6ca8;
+  --accent: #7e8ecb;
+  --accent-ink: #0b0d14;
+  --accent-wash: rgba(126, 142, 203, 0.3);
+  --accent-chip: rgba(126, 142, 203, 0.62);
+
+  --panel-bg: #181e32;
+  --col-bg: #1b2138;
+  --list-bg: #35343f;
+  --list-sel: #63607a;
+  --list-sel-ink: #d8d3f6;
+  --rule: rgba(160, 168, 215, 0.34);
+
+  --card-mid: #141a27;
+  --card-bottom: #262b52;
+  --card-glow: rgba(96, 116, 214, 0.38);
+  --card-inner: rgba(74, 94, 208, 0.2);
+  --dot: rgba(155, 175, 255, 0.55);
+}
+
+[data-theme='amber'] {
+  /* the lit accent fills switches and the scroll thumb; the deep one
+     closes the gradients */
+  --accent-lit: #e2bb6e;
+  --accent-deep: #b0802f;
+  --accent: #d7a348;
+  --accent-ink: #171004;
+  --accent-wash: rgba(215, 163, 72, 0.28);
+  --accent-chip: rgba(197, 148, 62, 0.62);
+
+  --panel-bg: #221c13;
+  --col-bg: #262016;
+  --list-bg: #3a342b;
+  --list-sel: #6b5a3c;
+  --list-sel-ink: #f0dfbc;
+  --rule: rgba(214, 190, 150, 0.3);
+
+  --card-mid: #1d1810;
+  --card-bottom: #3d2b10;
+  --card-glow: rgba(214, 150, 60, 0.34);
+  --card-inner: rgba(190, 130, 50, 0.18);
+  --dot: rgba(255, 202, 128, 0.5);
+}
+
+[data-theme='red'] {
+  /* the lit accent fills switches and the scroll thumb; the deep one
+     closes the gradients */
+  --accent-lit: #dd8b86;
+  --accent-deep: #a04a48;
+  --accent: #c95f5b;
+  --accent-ink: #170708;
+  --accent-wash: rgba(201, 95, 91, 0.28);
+  --accent-chip: rgba(184, 84, 81, 0.62);
+
+  --panel-bg: #211418;
+  --col-bg: #26171c;
+  --list-bg: #3a3032;
+  --list-sel: #6b4648;
+  --list-sel-ink: #f2cfcf;
+  --rule: rgba(214, 168, 168, 0.3);
+
+  --card-mid: #1c1013;
+  --card-bottom: #3d151f;
+  --card-glow: rgba(200, 70, 84, 0.34);
+  --card-inner: rgba(190, 60, 76, 0.18);
+  --dot: rgba(255, 150, 158, 0.5);
+}
+
+[data-theme='green'] {
+  /* the lit accent fills switches and the scroll thumb; the deep one
+     closes the gradients */
+  --accent-lit: #86c096;
+  --accent-deep: #4a8560;
+  --accent: #62a473;
+  --accent-ink: #06120a;
+  --accent-wash: rgba(98, 164, 115, 0.28);
+  --accent-chip: rgba(88, 150, 104, 0.62);
+
+  --panel-bg: #15211a;
+  --col-bg: #18261e;
+  --list-bg: #333b34;
+  --list-sel: #4c6353;
+  --list-sel-ink: #cfe8d5;
+  --rule: rgba(168, 214, 178, 0.3);
+
+  --card-mid: #101c15;
+  --card-bottom: #143322;
+  --card-glow: rgba(70, 170, 110, 0.32);
+  --card-inner: rgba(50, 160, 96, 0.18);
+  --dot: rgba(150, 235, 175, 0.5);
+}

@@ -12,6 +12,7 @@ import { HomeView } from './views/HomeView';
 import { MapView } from './views/MapView';
 import { MenuView, type MenuId } from './views/MenuView';
 import { SetupView } from './views/SetupView';
+import { isThemeId, type ThemeId } from './themes';
 import { layouts, type LayoutId } from './widgets/layouts';
 
 export type View = 'home' | 'map' | 'menu' | 'setup';
@@ -52,6 +53,10 @@ function Workbench() {
   });
   // a Setup sub-page owns the bar title while it is open
   const [subTitle, setSubTitle] = useState<string | null>(null);
+  const [theme, setTheme] = useState<ThemeId>(() => {
+    const id = params.get('theme');
+    return isThemeId(id) ? id : 'blue';
+  });
   const [mode, setMode] = useState<'day' | 'night'>(params.get('mode') === 'night' ? 'night' : 'day');
   const [screen, setScreen] = useState<ScreenFit>(() => parseScreen(params.get('screen')));
   const [dev, setDev] = useState(() => params.get('dev') !== '0');
@@ -78,8 +83,9 @@ function Workbench() {
   useEffect(() => {
     const url = new URL(window.location.href);
     url.searchParams.set('screen', isDevice ? `${screen.w}x${screen.h}` : 'fill');
+    url.searchParams.set('theme', theme);
     window.history.replaceState(null, '', url);
-  }, [screen, isDevice]);
+  }, [screen, isDevice, theme]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -104,7 +110,7 @@ function Workbench() {
   };
 
   const screenNode = (
-    <div className="stage" data-view={view}>
+    <div className="stage" data-view={view} data-theme={theme}>
       <MapSurface mode={mode} quality={isDevice ? scale : 1} />
       <TopBar title={(view === 'setup' ? subTitle : null) ?? titles[view]} />
 
@@ -122,7 +128,7 @@ function Workbench() {
 
       {view === 'setup' && (
         <div className="view-layer view-fade">
-          <SetupView onTitle={setSubTitle} />
+          <SetupView onTitle={setSubTitle} theme={theme} onTheme={setTheme} />
         </div>
       )}
 

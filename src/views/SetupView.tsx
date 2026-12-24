@@ -10,6 +10,7 @@ import {
   type RefObject,
 } from 'react';
 import { splitTime, useNow } from '../components/useNow';
+import { themes, type ThemeId } from '../themes';
 import {
   BluetoothIcon,
   ChevronIcon,
@@ -42,14 +43,6 @@ type Row =
 
 type Panel = { title: string; rows: Row[]; footer?: 'clock' };
 type Category = { id: string; label: string; icon: ReactNode; panel: Panel };
-
-/* theme previews: a card in the theme's background with three lines of its ink */
-const themes = [
-  { name: 'Light', bg: '#eef0ea', lines: ['#8b9ce8', '#c3cbf2', '#e4e8f9'] },
-  { name: 'Blue', bg: '#e9eaf1', lines: ['#4f60d8', '#7f8de8', '#b9c1f4'] },
-  { name: 'Dark', bg: '#14161f', lines: ['#7d89ff', '#b7beff', '#e0e4ff'] },
-  { name: 'Red', bg: '#14161f', lines: ['#d9575c', '#ee9a9c', '#f7cdcd'] },
-];
 
 const themeNames = themes.map((theme) => theme.name);
 
@@ -154,7 +147,7 @@ const categories: Category[] = [
         { kind: 'nav', label: 'Clock', strong: true, page: 'clock' },
         { kind: 'pick', label: 'Language', values: ['English', 'Español', 'Français'], value: 0 },
         { kind: 'nav', label: 'Customize Home Screen', page: 'customize' },
-        { kind: 'pick', label: 'Theme Setting', values: themeNames, value: 2, preview: 'theme' },
+        { kind: 'pick', label: 'Theme Setting', values: themeNames, value: 0, preview: 'theme' },
         { kind: 'toggle', label: 'Beep', on: true },
         { kind: 'pick', label: 'Units of Measurement', values: ['mi', 'km'], value: 0 },
         { kind: 'pick', label: 'Date Format', values: ['MM/DD/YYYY', 'DD/MM/YYYY'], value: 0 },
@@ -276,6 +269,9 @@ const UNROLL = 240;
 type Props = {
   /** the top bar follows the open page: its title, or null for the split view */
   onTitle?: (title: string | null) => void;
+  /* the theme picker reads and writes the launcher's theme, not a local copy */
+  theme: ThemeId;
+  onTheme: (theme: ThemeId) => void;
 };
 
 type ScrollInfo = { top: number; max: number; ratio: number };
@@ -307,7 +303,7 @@ function useScroller(ref: RefObject<HTMLDivElement | null>, resetKey: string) {
   return { info, read };
 }
 
-export function SetupView({ onTitle }: Props) {
+export function SetupView({ onTitle, theme, onTheme }: Props) {
   const [cats, setCats] = useState<Category[]>(categories);
   const [opened, setOpened] = useState<Record<string, Panel>>(pages);
   const [active, setActive] = useState(0);
@@ -464,6 +460,14 @@ export function SetupView({ onTitle }: Props) {
 
   const visibleRows = subPanel ? subPanel.rows : splitRows;
 
+  /* a theme row has no value of its own: it shows the theme the launcher is in */
+  const valueOf = (row: Row) =>
+    row.kind === 'pick' && row.preview === 'theme'
+      ? Math.max(0, themes.findIndex((item) => item.id === theme))
+      : row.kind === 'pick'
+        ? row.value
+        : 0;
+
   const pressRow = (index: number) => {
     const row = visibleRows[index];
     if (row.kind === 'nav') {
@@ -482,7 +486,12 @@ export function SetupView({ onTitle }: Props) {
   };
 
   const choose = (index: number, value: number) => {
-    editRow(index, (row) => (row.kind === 'pick' ? { ...row, value } : row));
+    const row = visibleRows[index];
+    if (row.kind === 'pick' && row.preview === 'theme') {
+      onTheme(themes[value].id);
+    } else {
+      editRow(index, (r) => (r.kind === 'pick' ? { ...r, value } : r));
+    }
     closePick(index);
   };
 
@@ -573,10 +582,15 @@ export function SetupView({ onTitle }: Props) {
       const isClosing = live && closingPick === i;
       return (
         <Fragment key={i}>
-          <RowView row={row} open={isOpen} onPress={() => pressRow(i)} />
+          <RowView row={row} open={isOpen} value={valueOf(row)} onPress={() => pressRow(i)} />
 
           {row.kind === 'pick' && (isOpen || isClosing) && (
-            <Options row={row} closing={isClosing} onChoose={(value) => choose(i, value)} />
+            <Options
+              row={row}
+              value={valueOf(row)}
+              closing={isClosing}
+              onChoose={(value) => choose(i, value)}
+            />
           )}
         </Fragment>
       );
@@ -708,10 +722,12 @@ function ScrollColumn({
 /* the choices a picker opens, on ordinary row slots with radios on the left */
 function Options({
   row,
+  value,
   closing,
   onChoose,
 }: {
   row: Extract<Row, { kind: 'pick' }>;
+  value: number;
   closing: boolean;
   onChoose: (value: number) => void;
 }) {
@@ -721,27 +737,34 @@ function Options({
 
   return (
     <div className={`setup-opts${closing ? ' is-closing' : ''}`} style={style}>
-      {row.values.map((value, vi) => (
+      {row.values.map((option, vi) => (
         <button
-          key={value}
+          key={option}
           type="button"
           className="setup-opt"
-          data-on={vi === row.value}
+          data-on={vi === value}
           onClick={() => onChoose(vi)}
         >
           <span className="setup-opt__radio" />
-          {row.preview === 'theme' ? (
-            <ThemeCard theme={themes[vi]} />
-          ) : (
-            <span className="setup-opt__label">{value}</span>
-          )}
+          {row.preview === 'theme' && <ThemeCard theme={themes[vi]} />}
+          <span className="setup-opt__label">{option}</span>
         </button>
       ))}
     </div>
   );
 }
 
-function RowView({ row, open, onPress }: { row: Row; open: boolean; onPress: () => void }) {
+function RowView({
+  row,
+  open,
+  value,
+  onPress,
+}: {
+  row: Row;
+  open: boolean;
+  value: number;
+  onPress: () => void;
+}) {
   if (row.kind === 'header') {
     return <div className="setup-row setup-row--header">{row.label}</div>;
   }
@@ -757,12 +780,12 @@ function RowView({ row, open, onPress }: { row: Row; open: boolean; onPress: () 
       <span className="setup-row__label">{row.label}</span>
 
       {row.kind === 'pick' && row.preview !== 'theme' && (
-        <span className="setup-row__value">{row.values[row.value]}</span>
+        <span className="setup-row__value">{row.values[value]}</span>
       )}
 
       {row.kind === 'pick' && row.preview === 'theme' && (
         <span className="setup-row__swatch">
-          <ThemeCard theme={themes[row.value]} />
+          <ThemeCard theme={themes[value]} />
         </span>
       )}
 
@@ -784,8 +807,8 @@ function RowView({ row, open, onPress }: { row: Row; open: boolean; onPress: () 
 
 function ThemeCard({ theme }: { theme: (typeof themes)[number] }) {
   return (
-    <span className="theme-card" style={{ background: theme.bg }}>
-      {theme.lines.map((colour) => (
+    <span className="theme-card" style={{ background: theme.card.bg }}>
+      {theme.card.lines.map((colour) => (
         <span key={colour} className="theme-card__line" style={{ background: colour }} />
       ))}
     </span>
