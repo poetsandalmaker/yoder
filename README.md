@@ -40,8 +40,12 @@ Six tiles in a four-across block over the map, shaded far harder than the Home
 gutters are so the tiles carry the page. Tiles reuse the widget card look
 (`.card--flow`) rather than redefining it, so the gradient, halftone band and
 hairline border stay in one place. Geometry comes off the reference: 810px of
-grid at 1024x600, 187x177 tiles, 21px gaps, block centred, `Display` pill bottom
-right on the same measure. Four across is the identity of the screen, so it holds
+grid at 1024x600, 205x193 tiles, 21px gaps, block centred, `Display` pill bottom
+right, capsule-shaped, sitting close to the bottom edge.
+
+The block is sized to the vertical budget: with the tile shape held at 188:177,
+a 147u block is the widest that still leaves a sane gap under the bar and room
+for the pill, so the tiles are as large as that budget allows. Four across is the identity of the screen, so it holds
 at every aspect: on a screen narrower than the design aspect the block scales
 down rather than re-flowing.
 
@@ -145,8 +149,9 @@ screen edges, one margin between tiles stacked in a half, and two where the halv
 meet, so the centre gap is the widest. A hairline runs down the exact middle of
 the unit, bisecting that centre gap.
 
-Nothing is rounded. Tiles, the top bar chips and the screen itself are square —
-`--radius` is 0 and the glass has no corner radius either.
+Nothing is rounded — `--radius` is 0, the glass has no corner radius, and tiles
+and bar chips are square. The one exception is the Menu's `Display` button, which
+is a capsule (`border-radius: 999px`) because the reference draws it as one.
 
 Gaps are not a colour: they are one translucent dark shade with a backdrop blur,
 so the map shows through them, softened. That is a single layer behind the tiles,

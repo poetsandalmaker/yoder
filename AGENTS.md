@@ -108,8 +108,12 @@ URL params for reviewing states: `?layout=clock-eco|navi|phone`, `?view=home|map
   clock look oversized next to the tiles.
 - Menu: `src/views/MenuView.tsx` + `MenuView.css`, `?view=menu`, key `n`, DevBar
   button. Six tiles, **4 across at every aspect** (never re-flow to 2 — that was
-  tried and rejected), 810u-wide centred block, `aspect-ratio: 188/177`, 3.5u
-  gaps, 11u line icons, head-step labels.
+  tried and rejected), 147u-wide centred block, `aspect-ratio: 188/177`, 3.5u
+  gaps, 11.5u line icons, head-step labels. Tile size is bounded by the vertical
+  budget (bar + gap + 2 rows + gap + pill + bottom = 100u); 147u is the widest
+  block that fits with a sane gap under the bar. The `Display` pill is a capsule
+  (`border-radius: 999px`) — the deliberate exception to the square-everything
+  rule — and is pinned to the bottom with `margin-top: auto`.
 - Landscape is the target; portrait only has to be sane. `--u` is 1% of height,
   which suits the fluid widget grid but not the fixed-proportion bar and menu
   block, so those cap by width: `.topbar/.widget-grid/.menu-view { --bh }` and

@@ -13,7 +13,7 @@
   inset: 0;
   display: flex;
   flex-direction: column;
-  padding: calc(var(--bh, var(--bar-h)) + var(--mu) * 5.3) 0 calc(var(--mu) * 6);
+  padding: calc(var(--bh, var(--bar-h)) + var(--mu) * 4) 0 calc(var(--mu) * 3.5);
 }
 
 .menu-view::before {
@@ -27,15 +27,17 @@
 }
 
 /*
-  Four across, two down, centred as a block: 135u of tiles with the reference's
-  188:177 tile shape. Four across holds at every aspect — narrow screens get
-  smaller tiles, never a different grid.
+  Four across, two down, centred as a block. 147u is the widest block that still
+  leaves a sane gap under the bar with the tile shape held at 188:177 — the tiles
+  are as large as the vertical budget allows, not smaller than it needs to be.
+  Four across holds at every aspect: narrow screens get smaller tiles, never a
+  different grid.
 */
 .menu-view__grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: calc(var(--mu) * 3.5);
-  width: min(calc(var(--mu) * 135), calc(100% - var(--mu) * 4));
+  width: min(calc(var(--mu) * 147), calc(100% - var(--mu) * 4));
   margin-inline: auto;
 }
 
@@ -57,7 +59,7 @@
 
 /* tile art tracks the tile, so a narrow grid shrinks it instead of overflowing */
 .menu-view .menu-tile__art svg {
-  width: min(calc(var(--mu) * 11), 44%);
+  width: min(calc(var(--mu) * 11.5), 44%);
   aspect-ratio: 1;
 }
 
@@ -71,15 +73,16 @@
 .menu-view__foot {
   display: flex;
   justify-content: flex-end;
-  width: min(calc(var(--mu) * 135), calc(100% - var(--mu) * 4));
-  margin: calc(var(--mu) * 3.5) auto 0;
+  width: min(calc(var(--mu) * 147), calc(100% - var(--mu) * 4));
+  margin: auto auto 0;
 }
 
 .menu-display {
   display: flex;
   align-items: center;
   gap: calc(var(--mu) * 1.2);
-  padding: calc(var(--mu) * 1.8) calc(var(--mu) * 3);
+  padding: calc(var(--mu) * 1.8) calc(var(--mu) * 4.4);
+  border-radius: 999px;
   background: rgba(96, 104, 126, 0.86);
   -webkit-backdrop-filter: blur(calc(var(--mu) * 1)) saturate(0.9);
   backdrop-filter: blur(calc(var(--mu) * 1)) saturate(0.9);
