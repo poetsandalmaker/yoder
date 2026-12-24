@@ -164,3 +164,55 @@ export function HouseIcon() {
     </svg>
   );
 }
+
+export function PinIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...stroke} aria-hidden>
+      <path d="M12 21.2c3.6-4 6.4-7 6.4-10.6a6.4 6.4 0 1 0-12.8 0c0 3.6 2.8 6.6 6.4 10.6Z" />
+      <circle cx="12" cy="10.4" r="2.3" />
+    </svg>
+  );
+}
+
+export function AppsIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...stroke} aria-hidden>
+      <rect x="3.2" y="3.2" width="7.4" height="7.4" rx="0.8" />
+      <rect x="13.4" y="3.2" width="7.4" height="7.4" rx="0.8" />
+      <rect x="3.2" y="13.4" width="7.4" height="7.4" rx="0.8" />
+      <rect x="13.4" y="13.4" width="7.4" height="7.4" rx="0.8" />
+    </svg>
+  );
+}
+
+export function InfoIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...stroke} aria-hidden>
+      <circle cx="12" cy="12" r="8.6" />
+      <path d="M12 11.2v5.4" />
+      <circle cx="12" cy="8.1" r="0.95" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+export function GearIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...stroke} aria-hidden>
+      <circle cx="12" cy="12" r="6.3" />
+      <circle cx="12" cy="12" r="2.2" />
+      {Array.from({ length: 9 }, (_, i) => (
+        <line key={i} x1="12" y1="2.7" x2="12" y2="4.6" transform={`rotate(${i * 40} 12 12)`} />
+      ))}
+    </svg>
+  );
+}
+
+export function DisplayIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...stroke} aria-hidden>
+      <rect x="2.8" y="5" width="18.4" height="11.6" rx="1.2" />
+      <path d="M9.2 20.2h5.6" />
+      <path d="M12 16.6v3.6" />
+    </svg>
+  );
+}

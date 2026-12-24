@@ -20,17 +20,33 @@ npm run typecheck
 | --- | --- |
 | Home / widgets (default) | `?layout=clock-eco` (default), `?layout=navi`, `?layout=phone` |
 | Fullscreen map | `?view=map`, or tap the navi tile, or press `m` |
+| Menu | `?view=menu`, or press `n` |
 
 The controls live in a rail *below* the screen, never over it. `?dev=0` hides the
-rail entirely. Keys: `d` toggles the rail, `m` switches view, `h` / `Esc` go home.
+rail entirely. Keys: `d` toggles the rail, `n` opens the menu, `m` switches view,
+`h` / `Esc` go home.
 
 | Param | Values |
 | --- | --- |
 | `layout` | `clock-eco` \| `navi` \| `phone` |
-| `view` | `home` \| `map` |
+| `view` | `home` \| `menu` \| `map` |
 | `mode` | `day` \| `night` (map style only; the UI theme is dark) |
 | `screen` | `fill` (default) \| `1024x600` \| `1280x480` \| any `WxH` |
 | `dev` | `1` \| `0` |
+
+## Menu
+
+Six tiles in a four-across block over the map, shaded far harder than the Home
+gutters are so the tiles carry the page. Tiles reuse the widget card look
+(`.card--flow`) rather than redefining it, so the gradient, halftone band and
+hairline border stay in one place. Geometry comes off the reference: 810px of
+grid at 1024x600, 187x177 tiles, 21px gaps, block centred, `Display` pill bottom
+right on the same measure. The vw caps in the grid gap and width only bite on
+narrow screens; below square the grid drops to two columns.
+
+Tile actions are stubs — Destination opens the map, the rest are inert. The
+reference also shows a Radio / SXM row cut off at the bottom edge; that is the
+next screen's business and is not built yet.
 
 ## The bench
 

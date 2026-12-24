@@ -106,6 +106,12 @@ URL params for reviewing states: `?layout=clock-eco|navi|phone`, `?view=home|map
   tile and ~6.5% fullscreen, rail buttons ~6.2u. Rail is 12u everywhere.
 - `--bar-h` is 14u, not 16u: the reference bar is ~13.8u. A 16u bar makes the
   clock look oversized next to the tiles.
+- Menu: `src/views/MenuView.tsx` + `MenuView.css`, `?view=menu`, key `n`, DevBar
+  button. Six tiles, 4 across (2 below square via `max-aspect-ratio`), 810u-wide
+  centred block, `aspect-ratio: 188/177`, gap `min(3.5u, 2.2vw)`, `--fs-head`
+  labels, 11u line icons. Tiles are `.card.card--flow` so they inherit the panel
+  look instead of redefining it — keep it that way. Scrim is `rgba(4,8,14,.72)`
+  with a slight blur so streets still read through, matching the reference.
 - Eco rows `flex: 1` so they fill the card, with a 4.4u top strip for the icon and
   a 2.4u bottom inset under the last rule. The value column is a fixed 55% so
   "26.1" and "374" line up — a plain flex row lets them drift.

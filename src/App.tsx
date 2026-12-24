@@ -10,9 +10,10 @@ import { MapSurface } from './map/MapSurface';
 import './views/layers.css';
 import { HomeView } from './views/HomeView';
 import { MapView } from './views/MapView';
+import { MenuView, type MenuId } from './views/MenuView';
 import { layouts, type LayoutId } from './widgets/layouts';
 
-export type View = 'home' | 'map';
+export type View = 'home' | 'map' | 'menu';
 
 export function App() {
   const controller = useMemo(() => new MapController(), []);
@@ -33,7 +34,10 @@ function Workbench() {
   const { following } = useMapUi();
 
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
-  const [view, setView] = useState<View>(params.get('view') === 'map' ? 'map' : 'home');
+  const [view, setView] = useState<View>(() => {
+    const id = params.get('view');
+    return id === 'map' || id === 'menu' ? id : 'home';
+  });
   const [layout, setLayout] = useState<LayoutId>(() => {
     const id = params.get('layout');
     return id && id in layouts ? (id as LayoutId) : 'clock-eco';
@@ -71,24 +75,36 @@ function Workbench() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'd') setDev((v) => !v);
       else if (e.key === 'm') setView((v) => (v === 'home' ? 'map' : 'home'));
+      else if (e.key === 'n') setView((v) => (v === 'menu' ? 'home' : 'menu'));
       else if (e.key === 'Escape' || e.key === 'h') setView('home');
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  const openMenu = (id: MenuId) => {
+    // only Destination has somewhere to go in the mockup
+    if (id === 'destination') setView('map');
+  };
+
   const screenNode = (
     <div className="stage" data-view={view}>
       <MapSurface mode={mode} quality={isDevice ? scale : 1} />
-      <TopBar title="Home" />
+      <TopBar title={view === 'menu' ? 'Menu' : 'Home'} />
 
-      {view === 'home' ? (
+      {view === 'home' && (
         <div className="view-layer view-fade">
           <HomeView layout={layout} onExpandMap={() => setView('map')} />
         </div>
-      ) : (
-        <MapView onBack={() => setView('home')} />
       )}
+
+      {view === 'menu' && (
+        <div className="view-layer view-fade">
+          <MenuView onOpen={openMenu} />
+        </div>
+      )}
+
+      {view === 'map' && <MapView onBack={() => setView('home')} />}
     </div>
   );
 
@@ -124,7 +140,7 @@ function Workbench() {
             screen={screen}
             onScreen={setScreen}
           />
-          <span className="bench__hint">d hide · m map · h home</span>
+          <span className="bench__hint">d hide · n menu · m map · h home</span>
         </div>
       )}
     </div>

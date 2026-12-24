@@ -38,6 +38,12 @@
   filter: brightness(1.14);
 }
 
+/* a card that sits in normal flow rather than filling a grid cell */
+.card--flow {
+  position: relative;
+  inset: auto;
+}
+
 .card--bare,
 .card--bare:active {
   background: none;
