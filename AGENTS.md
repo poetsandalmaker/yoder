@@ -122,6 +122,15 @@ URL params for reviewing states: `?layout=clock-eco|navi|phone`, `?view=home|map
   slots appear. The panel is a native scroll container (hidden scrollbar) with a
   custom column beside it; its chips page by `clientHeight`. Labels are
   `--fs-head` — measured, do not bump to display, long rows ellipsize.
+  Row behaviour is read off the row's own furniture, keep it that way: a chevron
+  = picker (choices open in place as `.setup-opt` rows on the same `--row-h`,
+  radios left, the picker row gets `.is-open` and a flipped chevron, opening
+  scrolls the last option into view); a switch = toggles in place; neither = a
+  full page (`pages` map, `pageId` state) that hides the list, takes the bar
+  title via `onTitle` and puts a return chip in the scroll column's top slot.
+  Sub-pages hide the scroll column's track when they do not overflow. Selecting
+  a choice closes the picker. Settings state is per panel, not global — the
+  Clock page and General do not share their Time Zone.
 - Menu: `src/views/MenuView.tsx` + `MenuView.css`, `?view=menu`, key `n`, DevBar
   button. Six tiles, **4 across at every aspect** (never re-flow to 2 — that was
   tried and rejected), **square tiles** (`aspect-ratio: 1`), 140.5u-wide centred

@@ -80,10 +80,17 @@ The two halves scroll differently on purpose:
   shows a real thumb and two chips; the chips page by one viewport and dim at
   the ends.
 
+A row's furniture says what it does. A chevron means a picker: the choices open
+underneath the row, radios on the left, each taking an ordinary row slot so the
+panel keeps its rhythm — the open row is filled and its chevron turns up. A
+switch toggles in place. A row with neither opens a full page of its own: the
+list goes away, the top bar takes that page's title, and a return chip sits
+where the scroll column's top chip would be. The Clock page also carries a live
+readout in the bottom right that follows its 24-hour switch.
+
 Only the first category is reference-matched: Clock, Language, Theme Setting,
 Beep and Units of Measurement come straight off the screenshot. The rest are
-plausible stand-ins so the paging has something to page. Toggles flip, selects
-cycle their values, the rest are stubs.
+plausible stand-ins, along with the sub-page contents.
 
 ## The bench
 

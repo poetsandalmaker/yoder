@@ -50,6 +50,8 @@ function Workbench() {
     const id = params.get('layout');
     return id && id in layouts ? (id as LayoutId) : 'clock-eco';
   });
+  // a Setup sub-page owns the bar title while it is open
+  const [subTitle, setSubTitle] = useState<string | null>(null);
   const [mode, setMode] = useState<'day' | 'night'>(params.get('mode') === 'night' ? 'night' : 'day');
   const [screen, setScreen] = useState<ScreenFit>(() => parseScreen(params.get('screen')));
   const [dev, setDev] = useState(() => params.get('dev') !== '0');
@@ -104,7 +106,7 @@ function Workbench() {
   const screenNode = (
     <div className="stage" data-view={view}>
       <MapSurface mode={mode} quality={isDevice ? scale : 1} />
-      <TopBar title={titles[view]} />
+      <TopBar title={(view === 'setup' ? subTitle : null) ?? titles[view]} />
 
       {view === 'home' && (
         <div className="view-layer view-fade">
@@ -120,7 +122,7 @@ function Workbench() {
 
       {view === 'setup' && (
         <div className="view-layer view-fade">
-          <SetupView />
+          <SetupView onTitle={setSubTitle} />
         </div>
       )}
 

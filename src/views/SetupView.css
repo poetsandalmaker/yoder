@@ -170,6 +170,7 @@
 }
 
 .setup__panel-col {
+  position: relative;
   flex: 1;
   min-width: 0;
   display: flex;
@@ -221,8 +222,93 @@
   background: rgba(255, 255, 255, 0.05);
 }
 
-.setup-row--header {
+.setup-row--header,
+.setup-row.is-strong {
   font-weight: 700;
+}
+
+/* the picker row while its choices are out: filled, chevron turned up */
+.setup-row.is-open {
+  background: rgba(126, 142, 203, 0.3);
+}
+
+.setup-row.is-open .setup-row__chev svg {
+  transform: rotate(180deg);
+}
+
+/*
+  Choices take ordinary row slots under the picker, radios on the left, so the
+  expanded list keeps the panel's rhythm instead of becoming a floating menu.
+*/
+.setup-opt {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 2.6);
+  width: 100%;
+  height: var(--row-h);
+  padding: 0 calc(var(--u) * 5);
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--fs-head);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.setup-opt:active {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.setup-opt__radio {
+  position: relative;
+  flex: none;
+  width: var(--glyph-lg);
+  height: var(--glyph-lg);
+  border-radius: 50%;
+  background: rgba(226, 230, 250, 0.22);
+}
+
+.setup-opt[data-on='true'] .setup-opt__radio {
+  background: var(--accent);
+}
+
+.setup-opt[data-on='true'] .setup-opt__radio::after {
+  content: '';
+  position: absolute;
+  inset: 32%;
+  border-radius: 50%;
+  background: #10121c;
+}
+
+.setup-opt__label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* theme previews: a card in the theme's own background with three ink lines */
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--u) * 0.9);
+  flex: none;
+  width: calc(var(--u) * 19);
+  height: calc(var(--u) * 7);
+  padding: 0 calc(var(--u) * 1.4);
+}
+
+.theme-card__line {
+  height: calc(var(--u) * 1.1);
+}
+
+.theme-card__line:last-child {
+  width: 68%;
 }
 
 /* a row with only a chevron lets the label take the slack, so the chevron sits right */
@@ -247,21 +333,9 @@
 
 .setup-row__swatch {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: calc(var(--u) * 0.9);
-  width: calc(var(--u) * 19);
-  height: calc(var(--u) * 7);
+  align-items: center;
   margin-left: auto;
   margin-right: 20%;
-}
-
-.setup-row__bar {
-  height: calc(var(--u) * 1.5);
-}
-
-.setup-row__bar:last-child {
-  width: 62%;
 }
 
 .setup-row__switch {
@@ -349,6 +423,24 @@
 .setup__chip:disabled {
   opacity: 0.32;
   cursor: default;
+}
+
+/* the way out of a sub-page takes the column's top slot */
+.setup__chip--back {
+  background: rgba(126, 142, 203, 0.6);
+  color: #fff;
+}
+
+/* sub-page readouts, bottom right, clear of the scroll column */
+.setup-preview {
+  position: absolute;
+  right: calc(var(--u) * 13);
+  bottom: calc(var(--u) * 6);
+  padding: calc(var(--u) * 1.4) calc(var(--u) * 3);
+  background: rgba(226, 230, 250, 0.9);
+  color: #10121c;
+  font-size: var(--fs-head);
+  letter-spacing: 0.02em;
 }
 
 .setup__track {
