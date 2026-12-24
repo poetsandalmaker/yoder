@@ -326,6 +326,29 @@ component driven by data, not Setup-specific code. Anything that differs between
 Audio must be a data difference, not a branch inside the view. Confirmed: Audio keeps the
 same furniture rules as Setup.
 
+## Android app (2026-12-24)
+
+`android/` is a Kotlin, Views, single-activity project. `com.yoder`, minSdk 28, targetSdk 35,
+landscape locked, immersive. Debug builds are signed with the release key so a test build can
+always install over an earlier one.
+
+- `design/Scale.kt` is the `u` system: one percent of window height, plus the seven-step type
+  ladder and four-step glyph ladder from the mockup's tokens. Every measurement is a multiple.
+- `design/Palette.kt` holds the four themes as data; `Theme.kt` persists the choice. Values are
+  the mockup's hex, unchanged, so the two can be compared side by side.
+- `ui/TopBarView.kt` draws the bar (14u, title left, clock and status cluster right).
+- `ui/HomeView.kt` draws a stand-in map and the widget frame. MapLibre replaces `onDraw` later.
+
+Toolchain lives outside the repo and does **not** survive a sandbox reset: JDK 17 at `~/jdk`,
+Gradle 8.9 at `~/gradle/gradle-8.9`, SDK at `~/android-sdk` (platform 35, build-tools 35.0.0).
+`android/local.properties` points at the SDK and is gitignored.
+
+Verified: `assembleDebug` produces a 5.3 MB APK, `versionName alpha-2026.12.24.1629`,
+`versionCode 515069`, signed with the committed key (SHA-256 `1b538071…`).
+
+There is no emulator here — no KVM — so the app cannot be run in this environment. First run
+happens on the user's phone.
+
 ## Test device (2026-12-24)
 
 Primary testing is a **Pixel 6A on the latest LineageOS**, not the head unit. The unit is the
