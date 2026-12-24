@@ -13,7 +13,7 @@
   inset: 0;
   display: flex;
   flex-direction: column;
-  padding: calc(var(--bh, var(--bar-h)) + var(--mu) * 4) 0 calc(var(--mu) * 3.5);
+  padding: calc(var(--bh, var(--bar-h)) + var(--mu) * 3.5) 0 calc(var(--mu) * 3);
 }
 
 .menu-view::before {
@@ -27,22 +27,22 @@
 }
 
 /*
-  Four across, two down, centred as a block. 147u is the widest block that still
-  leaves a sane gap under the bar with the tile shape held at 188:177 — the tiles
-  are as large as the vertical budget allows, not smaller than it needs to be.
-  Four across holds at every aspect: narrow screens get smaller tiles, never a
-  different grid.
+  Four across, two down, centred as a block of squares. 140.5u of block gives
+  32.5u tiles, which is as large as the vertical budget allows: bar (14u) + top
+  gap + two rows + gap + pill + bottom has to come to 100u, and the leftover is
+  what the foot's auto margin keeps. Four across holds at every aspect: narrow
+  screens get smaller tiles, never a different grid.
 */
 .menu-view__grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: calc(var(--mu) * 3.5);
-  width: min(calc(var(--mu) * 147), calc(100% - var(--mu) * 4));
+  width: min(calc(var(--mu) * 140.5), calc(100% - var(--mu) * 4));
   margin-inline: auto;
 }
 
 .menu-view .menu-tile {
-  aspect-ratio: 188 / 177;
+  aspect-ratio: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -73,7 +73,7 @@
 .menu-view__foot {
   display: flex;
   justify-content: flex-end;
-  width: min(calc(var(--mu) * 147), calc(100% - var(--mu) * 4));
+  width: min(calc(var(--mu) * 140.5), calc(100% - var(--mu) * 4));
   margin: auto auto 0;
 }
 

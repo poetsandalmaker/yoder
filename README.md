@@ -40,12 +40,12 @@ Six tiles in a four-across block over the map, shaded far harder than the Home
 gutters are so the tiles carry the page. Tiles reuse the widget card look
 (`.card--flow`) rather than redefining it, so the gradient, halftone band and
 hairline border stay in one place. Geometry comes off the reference: 810px of
-grid at 1024x600, 205x193 tiles, 21px gaps, block centred, `Display` pill bottom
-right, capsule-shaped, sitting close to the bottom edge.
+grid at 1024x600, 195x195 square tiles, 21px gaps, block centred, `Display` pill
+bottom right, capsule-shaped, sitting close to the bottom edge.
 
-The block is sized to the vertical budget: with the tile shape held at 188:177,
-a 147u block is the widest that still leaves a sane gap under the bar and room
-for the pill, so the tiles are as large as that budget allows. Four across is the identity of the screen, so it holds
+The block is sized to the vertical budget: bar (14u) + top gap + two square rows
++ gap + pill + bottom has to come to 100u. A 140.5u block gives 32.5u tiles,
+which is as large as that budget allows. Four across is the identity of the screen, so it holds
 at every aspect: on a screen narrower than the design aspect the block scales
 down rather than re-flowing.
 
