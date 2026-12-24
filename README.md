@@ -80,13 +80,20 @@ The two halves scroll differently on purpose:
   shows a real thumb and two chips; the chips page by one viewport and dim at
   the ends.
 
-A row's furniture says what it does. A chevron means a picker: the choices open
-underneath the row, radios on the left, each taking an ordinary row slot so the
-panel keeps its rhythm — the open row is filled and its chevron turns up. A
-switch toggles in place. A row with neither opens a full page of its own: the
-list goes away, the top bar takes that page's title, and a return chip sits
-where the scroll column's top chip would be. The Clock page also carries a live
-readout in the bottom right that follows its 24-hour switch.
+A row's furniture says what it does.
+
+A chevron means a picker. Its choices unroll underneath it, pushing the rows
+below, radios on the left and each choice taking an ordinary row slot so the
+panel keeps its rhythm. The open row is filled and its chevron turns up. Picking
+one collapses the choices again.
+
+A switch toggles in place.
+
+A row with neither opens a full page of its own, sliding in from the right over
+the split view. The top bar takes that page's title and a return chip — a
+rectangle the width of the scroll column — takes the column's top slot. The
+Clock page also carries a live readout in the bottom right that follows its
+24-hour switch.
 
 Only the first category is reference-matched: Clock, Language, Theme Setting,
 Beep and Units of Measurement come straight off the screenshot. The rest are

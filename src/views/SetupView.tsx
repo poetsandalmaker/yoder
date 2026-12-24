@@ -5,7 +5,9 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type ReactNode,
+  type RefObject,
 } from 'react';
 import { splitTime, useNow } from '../components/useNow';
 import {
@@ -268,30 +270,67 @@ const categories: Category[] = [
 
 const FLICK = 18;
 const WHEEL_LOCK = 300;
+const SLIDE = 260;
+const UNROLL = 240;
 
 type Props = {
   /** the top bar follows the open page: its title, or null for the split view */
   onTitle?: (title: string | null) => void;
 };
 
+type ScrollInfo = { top: number; max: number; ratio: number };
+
+/* one scroll container's position, re-read on resize and on demand */
+function useScroller(ref: RefObject<HTMLDivElement | null>, resetKey: string) {
+  const [info, setInfo] = useState<ScrollInfo>({ top: 0, max: 0, ratio: 1 });
+
+  const read = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    setInfo({
+      top: el.scrollTop,
+      max: el.scrollHeight - el.clientHeight,
+      ratio: el.scrollHeight > 0 ? el.clientHeight / el.scrollHeight : 1,
+    });
+  }, [ref]);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.scrollTop = 0;
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [resetKey, read, ref]);
+
+  return { info, read };
+}
+
 export function SetupView({ onTitle }: Props) {
   const [cats, setCats] = useState<Category[]>(categories);
   const [opened, setOpened] = useState<Record<string, Panel>>(pages);
   const [active, setActive] = useState(0);
   const [pageId, setPageId] = useState<string | null>(null);
+  const [closingPage, setClosingPage] = useState<string | null>(null);
   const [pick, setPick] = useState<number | null>(null);
+  const [closingPick, setClosingPick] = useState<number | null>(null);
 
   const [offset, setOffset] = useState(0);
   const [slots, setSlots] = useState(6);
   const [dir, setDir] = useState(0);
   const [leaving, setLeaving] = useState<{ offset: number; dir: number } | null>(null);
-  const [panel, setPanel] = useState({ top: 0, max: 0, ratio: 1 });
 
   const listRef = useRef<HTMLDivElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
+  const splitRef = useRef<HTMLDivElement>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ y: number } | null>(null);
   const flicked = useRef(false);
   const wheelAt = useRef(0);
+
+  const subKey = pageId ?? closingPage;
+  const splitScroll = useScroller(splitRef, String(active));
+  const pageScroll = useScroller(pageRef, subKey ?? '');
 
   /* how many rows the list column shows: measured, not assumed */
   useLayoutEffect(() => {
@@ -339,43 +378,48 @@ export function SetupView({ onTitle }: Props) {
      animationend, so a reduced-motion build that never animates still clears */
   useEffect(() => {
     if (!leaving) return;
-    const timer = setTimeout(() => setLeaving(null), 320);
+    const timer = setTimeout(() => setLeaving(null), SLIDE + 60);
     return () => clearTimeout(timer);
   }, [leaving]);
 
-  const readPanel = useCallback(() => {
-    const el = panelRef.current;
-    if (!el) return;
-    setPanel({
-      top: el.scrollTop,
-      max: el.scrollHeight - el.clientHeight,
-      ratio: el.scrollHeight > 0 ? el.clientHeight / el.scrollHeight : 1,
-    });
-  }, []);
-
-  /* opening a picker can open its choices below the fold: bring them into view */
-  useLayoutEffect(() => {
-    if (pick === null) return;
-    const opts = panelRef.current?.querySelectorAll('.setup-opt');
-    opts?.[opts.length - 1]?.scrollIntoView({ block: 'nearest' });
-  }, [pick]);
-
-  useLayoutEffect(() => {
-    const el = panelRef.current;
-    if (!el) return;
-    el.scrollTop = 0;
-    readPanel();
-    const ro = new ResizeObserver(readPanel);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [active, pageId, readPanel]);
-
-  const subPage = pageId ? opened[pageId] : null;
-  const panelRows = subPage ? subPage.rows : cats[active].panel.rows;
+  useEffect(() => {
+    if (!closingPage) return;
+    const timer = setTimeout(() => setClosingPage(null), SLIDE + 40);
+    return () => clearTimeout(timer);
+  }, [closingPage]);
 
   useEffect(() => {
-    onTitle?.(subPage ? subPage.title : null);
-  }, [onTitle, subPage]);
+    if (closingPick === null) return;
+    const timer = setTimeout(() => setClosingPick(null), UNROLL);
+    return () => clearTimeout(timer);
+  }, [closingPick]);
+
+  const subPanel = pageId ? opened[pageId] : closingPage ? opened[closingPage] : null;
+  const splitRows = cats[active].panel.rows;
+
+  useEffect(() => {
+    onTitle?.(pageId ? opened[pageId].title : null);
+  }, [onTitle, pageId, opened]);
+
+  const splitRead = splitScroll.read;
+  const pageRead = pageScroll.read;
+
+  /* a picker near the fold opens below it: once the choices have unrolled,
+     pull them into view rather than leaving the press with nothing to show */
+  useEffect(() => {
+    if (pick === null) return;
+    const el = pageId ? pageRef.current : splitRef.current;
+    if (!el) return;
+    const timer = setTimeout(() => {
+      const opts = el.querySelectorAll('.setup-opt');
+      const last = opts[opts.length - 1];
+      if (!last) return;
+      const over = last.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom;
+      if (over > 0) el.scrollTo({ top: el.scrollTop + over, behavior: 'smooth' });
+      (pageId ? pageRead : splitRead)();
+    }, UNROLL + 20);
+    return () => clearTimeout(timer);
+  }, [pick, pageId, pageRead, splitRead]);
 
   useEffect(() => {
     const el = listRef.current;
@@ -391,8 +435,8 @@ export function SetupView({ onTitle }: Props) {
     return () => el.removeEventListener('wheel', onWheel);
   });
 
-  const scrollPanel = (direction: number) => {
-    const el = panelRef.current;
+  const scrollPanel = (ref: RefObject<HTMLDivElement | null>) => (direction: number) => {
+    const el = ref.current;
     if (!el) return;
     el.scrollBy({ top: direction * el.clientHeight, behavior: 'smooth' });
   };
@@ -413,13 +457,25 @@ export function SetupView({ onTitle }: Props) {
     }
   };
 
+  const closePick = (index: number) => {
+    setClosingPick(index);
+    setPick(null);
+  };
+
+  const visibleRows = subPanel ? subPanel.rows : splitRows;
+
   const pressRow = (index: number) => {
-    const row = panelRows[index];
+    const row = visibleRows[index];
     if (row.kind === 'nav') {
+      setClosingPick(null);
       setPick(null);
       setPageId(row.page);
     } else if (row.kind === 'pick') {
-      setPick(pick === index ? null : index);
+      if (pick === index) closePick(index);
+      else {
+        setClosingPick(null);
+        setPick(index);
+      }
     } else if (row.kind === 'toggle') {
       editRow(index, (r) => (r.kind === 'toggle' ? { ...r, on: !r.on } : r));
     }
@@ -427,23 +483,21 @@ export function SetupView({ onTitle }: Props) {
 
   const choose = (index: number, value: number) => {
     editRow(index, (row) => (row.kind === 'pick' ? { ...row, value } : row));
-    setPick(null);
+    closePick(index);
   };
 
   const goBack = () => {
+    if (!pageId) return;
+    setClosingPick(null);
     setPick(null);
+    setClosingPage(pageId);
     setPageId(null);
   };
-
-  const atTop = panel.top <= 1;
-  const atEnd = panel.max <= 1 || panel.top >= panel.max - 1;
-  const thumbH = Math.max(9, panel.ratio * 100);
-  const thumbTop = panel.max > 0 ? (panel.top / panel.max) * (100 - thumbH) : 0;
-  const showScroll = !subPage || panel.max > 1;
 
   const select = (index: number) => {
     setActive(index);
     setPick(null);
+    setClosingPick(null);
     setDir(0);
     setOffset(Math.min(offset, lastOffset));
   };
@@ -512,13 +566,29 @@ export function SetupView({ onTitle }: Props) {
     );
   };
 
-  const format24 = panelRows.some(
+  /* rows plus whichever picker is open or collapsing under them */
+  const renderRows = (rows: Row[], live: boolean) =>
+    rows.map((row, i) => {
+      const isOpen = live && pick === i;
+      const isClosing = live && closingPick === i;
+      return (
+        <Fragment key={i}>
+          <RowView row={row} open={isOpen} onPress={() => pressRow(i)} />
+
+          {row.kind === 'pick' && (isOpen || isClosing) && (
+            <Options row={row} closing={isClosing} onChoose={(value) => choose(i, value)} />
+          )}
+        </Fragment>
+      );
+    });
+
+  const clockFormat24 = (subPanel?.rows ?? []).some(
     (row) => row.kind === 'toggle' && row.label === '24-Hour Time Format' && row.on,
   );
 
   return (
-    <div className={`setup${subPage ? ' setup--sub' : ''}`}>
-      {!subPage && (
+    <div className="setup">
+      <div className="setup__split" aria-hidden={!!subPanel}>
         <div
           className="setup__list"
           ref={listRef}
@@ -539,82 +609,134 @@ export function SetupView({ onTitle }: Props) {
           {leaving && renderPage(leaving.offset, 'out')}
           {renderPage(offset, 'in')}
         </div>
-      )}
 
-      <div className="setup__panel-col">
-        <div className="setup__panel" ref={panelRef} onScroll={readPanel}>
-          {panelRows.map((row, i) => (
-            <Fragment key={`${pageId ?? cats[active].id}-${i}`}>
-              <RowView row={row} open={pick === i} onPress={() => pressRow(i)} />
+        <div className="setup__panel-col">
+          <div className="setup__panel" ref={splitRef} onScroll={splitRead}>
+            {renderRows(splitRows, !subPanel)}
+          </div>
 
-              {pick === i &&
-                row.kind === 'pick' &&
-                row.values.map((value, vi) => (
-                  <button
-                    key={value}
-                    type="button"
-                    className="setup-opt"
-                    data-on={vi === row.value}
-                    onClick={() => choose(i, vi)}
-                  >
-                    <span className="setup-opt__radio" />
-                    {row.preview === 'theme' ? (
-                      <ThemeCard theme={themes[vi]} />
-                    ) : (
-                      <span className="setup-opt__label">{value}</span>
-                    )}
-                  </button>
-                ))}
-            </Fragment>
-          ))}
-        </div>
-
-        {subPage?.footer === 'clock' && <ClockPreview format24={format24} />}
-
-        <div className="setup__scroll">
-          {subPage ? (
-            <button
-              type="button"
-              className="setup__chip setup__chip--back"
-              onClick={goBack}
-              aria-label="Back"
-            >
-              <ReturnIcon />
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="setup__chip setup__chip--up"
-              onClick={() => scrollPanel(-1)}
-              disabled={atTop}
-              aria-label="Page up"
-            >
-              <DoubleChevronIcon />
-            </button>
-          )}
-
-          {showScroll && (
-            <>
-              <div className="setup__track">
-                <div
-                  className="setup__thumb"
-                  style={{ top: `${thumbTop}%`, height: `${thumbH}%` }}
-                />
-              </div>
-
+          <ScrollColumn
+            info={splitScroll.info}
+            top={
               <button
                 type="button"
-                className="setup__chip setup__chip--down"
-                onClick={() => scrollPanel(1)}
-                disabled={atEnd}
-                aria-label="Page down"
+                className="setup__chip setup__chip--up"
+                onClick={() => scrollPanel(splitRef)(-1)}
+                disabled={splitScroll.info.top <= 1}
+                aria-label="Page up"
               >
                 <DoubleChevronIcon />
               </button>
-            </>
-          )}
+            }
+            onPage={scrollPanel(splitRef)}
+            showTrack
+          />
         </div>
       </div>
+
+      {subPanel && (
+        <div className={`setup__sub${pageId ? '' : ' is-closing'}`}>
+          <div className="setup__panel-col">
+            <div className="setup__panel" ref={pageRef} onScroll={pageRead}>
+              {renderRows(subPanel.rows, !!pageId)}
+            </div>
+
+            {subPanel.footer === 'clock' && <ClockPreview format24={clockFormat24} />}
+
+            <ScrollColumn
+              info={pageScroll.info}
+              top={
+                <button
+                  type="button"
+                  className="setup__chip setup__chip--back"
+                  onClick={goBack}
+                  aria-label="Back"
+                >
+                  <ReturnIcon />
+                </button>
+              }
+              onPage={scrollPanel(pageRef)}
+              showTrack={pageScroll.info.max > 1}
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ScrollColumn({
+  info,
+  top,
+  onPage,
+  showTrack,
+}: {
+  info: ScrollInfo;
+  top: ReactNode;
+  onPage: (direction: number) => void;
+  showTrack: boolean;
+}) {
+  const atEnd = info.max <= 1 || info.top >= info.max - 1;
+  const thumbH = Math.max(9, info.ratio * 100);
+  const thumbTop = info.max > 0 ? (info.top / info.max) * (100 - thumbH) : 0;
+
+  return (
+    <div className="setup__scroll">
+      {top}
+
+      {showTrack && (
+        <>
+          <div className="setup__track">
+            <div className="setup__thumb" style={{ top: `${thumbTop}%`, height: `${thumbH}%` }} />
+          </div>
+
+          <button
+            type="button"
+            className="setup__chip setup__chip--down"
+            onClick={() => onPage(1)}
+            disabled={atEnd}
+            aria-label="Page down"
+          >
+            <DoubleChevronIcon />
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
+/* the choices a picker opens, on ordinary row slots with radios on the left */
+function Options({
+  row,
+  closing,
+  onChoose,
+}: {
+  row: Extract<Row, { kind: 'pick' }>;
+  closing: boolean;
+  onChoose: (value: number) => void;
+}) {
+  const style = {
+    '--opts-h': `calc(var(--row-h) * ${row.values.length})`,
+  } as CSSProperties;
+
+  return (
+    <div className={`setup-opts${closing ? ' is-closing' : ''}`} style={style}>
+      {row.values.map((value, vi) => (
+        <button
+          key={value}
+          type="button"
+          className="setup-opt"
+          data-on={vi === row.value}
+          onClick={() => onChoose(vi)}
+        >
+          <span className="setup-opt__radio" />
+          {row.preview === 'theme' ? (
+            <ThemeCard theme={themes[vi]} />
+          ) : (
+            <span className="setup-opt__label">{value}</span>
+          )}
+        </button>
+      ))}
     </div>
   );
 }

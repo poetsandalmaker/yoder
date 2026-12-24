@@ -131,6 +131,15 @@ URL params for reviewing states: `?layout=clock-eco|navi|phone`, `?view=home|map
   Sub-pages hide the scroll column's track when they do not overflow. Selecting
   a choice closes the picker. Settings state is per panel, not global — the
   Clock page and General do not share their Time Zone.
+  The two halves are stacked layers, not alternatives: `.setup__split` holds the
+  list and panel, `.setup__sub` slides over it from the right (260ms) and slides
+  back out on the way home, which is why both are mounted and why each scroll
+  container needs its own `useScroller` ref. The outgoing layer is dropped on a
+  timer, never on `animationend` (reduced motion never fires it). Choices unroll
+  by animating `.setup-opts` height from 0 to `--opts-h`; the last choice is
+  pulled into view on a timer after that, not during, because the height is not
+  final until the unroll ends. The back chip is a rectangle the full width of
+  the scroll column (`--radius` stays 0); the page up/down chips stay circles.
 - Menu: `src/views/MenuView.tsx` + `MenuView.css`, `?view=menu`, key `n`, DevBar
   button. Six tiles, **4 across at every aspect** (never re-flow to 2 — that was
   tried and rejected), **square tiles** (`aspect-ratio: 1`), 140.5u-wide centred

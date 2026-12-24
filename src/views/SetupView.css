@@ -17,9 +17,47 @@
 
   position: absolute;
   inset: 0;
+  background: var(--panel-bg);
+}
+
+/*
+  Two layers: the split view (list + panel) and, over it, a full page. The page
+  is a layer rather than a replacement so it can slide in from the right over
+  the split view and slide back out to it, instead of the screen cutting.
+*/
+.setup__split,
+.setup__sub {
+  position: absolute;
+  inset: 0;
   display: flex;
   padding-top: var(--bh, var(--bar-h));
+}
+
+.setup__sub {
   background: var(--panel-bg);
+  animation: setup-sub-in 260ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.setup__sub.is-closing {
+  animation: setup-sub-out 240ms cubic-bezier(0.55, 0.06, 0.68, 0.19) both;
+}
+
+@keyframes setup-sub-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes setup-sub-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
 }
 
 .setup__list {
@@ -103,7 +141,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .setup__page {
+  .setup__page,
+  .setup__sub,
+  .setup-opts {
     animation: none;
   }
 }
@@ -240,6 +280,36 @@
   Choices take ordinary row slots under the picker, radios on the left, so the
   expanded list keeps the panel's rhythm instead of becoming a floating menu.
 */
+/* the choices unroll downwards, pushing the rows under them, so opening a
+   picker reads as the row growing a list rather than the panel jumping */
+.setup-opts {
+  height: var(--opts-h);
+  overflow: hidden;
+  animation: setup-opts-open 240ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.setup-opts.is-closing {
+  animation: setup-opts-close 200ms cubic-bezier(0.55, 0.06, 0.68, 0.19) both;
+}
+
+@keyframes setup-opts-open {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--opts-h);
+  }
+}
+
+@keyframes setup-opts-close {
+  from {
+    height: var(--opts-h);
+  }
+  to {
+    height: 0;
+  }
+}
+
 .setup-opt {
   display: flex;
   align-items: center;
@@ -382,6 +452,10 @@
 }
 
 .setup-row__chev svg {
+  transition: transform 240ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.setup-row__chev svg {
   width: var(--glyph-md);
   height: var(--glyph-md);
 }
@@ -425,9 +499,12 @@
   cursor: default;
 }
 
-/* the way out of a sub-page takes the column's top slot */
+/* the way out of a sub-page: a rectangle the full width of the scroll column */
 .setup__chip--back {
-  background: rgba(126, 142, 203, 0.6);
+  width: 100%;
+  height: calc(var(--u) * 8);
+  border-radius: 0;
+  background: rgba(126, 142, 203, 0.62);
   color: #fff;
 }
 
