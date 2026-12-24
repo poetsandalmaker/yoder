@@ -79,15 +79,14 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
 }
 
 .w-eco__icon {
   position: absolute;
   top: 0;
   right: 0;
-  width: calc(var(--u) * 3.1);
-  height: calc(var(--u) * 3.1);
+  width: var(--glyph-sm);
+  height: var(--glyph-sm);
   color: var(--ink-3);
 }
 
@@ -96,27 +95,28 @@
   height: 100%;
 }
 
+/* the two readings fill the card, rules on both boundaries as in the reference */
 .w-eco__rows {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  padding-bottom: calc(var(--u) * 0.4);
+  padding-top: calc(var(--u) * 4.4);
+  padding-bottom: calc(var(--u) * 2.4);
 }
 
-.w-eco__row:last-child {
-  border-bottom: 0;
-}
-
+/* fixed value column so the two readings line up, as in the reference */
 .w-eco__row {
-  display: flex;
-  align-items: baseline;
-  justify-content: flex-end;
-  gap: calc(var(--u) * 1.1);
-  padding: calc(var(--u) * 1.6) 0 calc(var(--u) * 1.4);
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 55%;
+  column-gap: calc(var(--u) * 1.2);
+  align-items: center;
   border-bottom: 1px solid var(--line);
-  font-size: var(--fs-body);
+  font-size: var(--fs-head);
 }
 
 .w-eco__label {
+  text-align: right;
   color: var(--ink-2);
 }
 

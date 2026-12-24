@@ -104,6 +104,11 @@ URL params for reviewing states: `?layout=clock-eco|navi|phone`, `?view=home|map
 - Reference calibration: card titles read ~0.8x the bar title (they were 0.57x
   before the ladder), the clock is ~14u, the map rail is ~8% of width in the navi
   tile and ~6.5% fullscreen, rail buttons ~6.2u. Rail is 12u everywhere.
+- `--bar-h` is 14u, not 16u: the reference bar is ~13.8u. A 16u bar makes the
+  clock look oversized next to the tiles.
+- Eco rows `flex: 1` so they fill the card, with a 4.4u top strip for the icon and
+  a 2.4u bottom inset under the last rule. The value column is a fixed 55% so
+  "26.1" and "374" line up — a plain flex row lets them drift.
 - Gaps are a translucent dark shade + backdrop blur over the map, not an opaque
   frame colour. `.page-shade` is ONE layer behind the tiles with a hole measured
   around any `cell--bare` tile (see `WidgetGrid.tsx`); do not go back to per-tile

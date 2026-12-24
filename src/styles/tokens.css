@@ -9,7 +9,7 @@
   --u: 1vh;
   --k: 1;
 
-  --bar-h: calc(var(--u) * 16 * var(--k));
+  --bar-h: calc(var(--u) * 14 * var(--k));
   /* every tile carries this margin on all sides: gaps are 2x, screen edges 1x */
   --page-margin: calc(var(--u) * 2 * var(--k));
   --shade-bg: rgba(4, 8, 13, 0.42);
