@@ -338,6 +338,10 @@ always install over an earlier one.
   the mockup's hex, unchanged, so the two can be compared side by side.
 - `ui/TopBarView.kt` draws the bar (14u, title left, clock and status cluster right).
 - `ui/HomeView.kt` draws a stand-in map and the widget frame. MapLibre replaces `onDraw` later.
+  The grid rule, straight from the mockup: two equal halves, each carrying the page margin on
+  all sides, so the gap where they meet is twice the edge margin and carries a 1px divider down
+  its middle; stacked tiles sit one margin apart, the same as the edges. At 2400x1080 that is
+  22px at the edges, 43px between the halves, 22px between stacked tiles.
 
 Toolchain lives outside the repo and does **not** survive a sandbox reset: JDK 17 at `~/jdk`,
 Gradle 8.9 at `~/gradle/gradle-8.9`, SDK at `~/android-sdk` (platform 35, build-tools 35.0.0).

@@ -27,6 +27,7 @@ class HomeView(context: Context) : View(context) {
         strokeCap = Paint.Cap.ROUND
     }
     private val shade = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x6B04080D }
+    private val divider = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x29E4E8F2 }
     private val cardPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val cardBorder = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -60,14 +61,22 @@ class HomeView(context: Context) : View(context) {
 
         canvas.drawRect(0f, 0f, w, h, shade)
 
-        val top = contentTop + Scale.px(2f)
-        val bottom = h - Scale.px(2f)
+        /*
+          Two equal halves, each carrying the page margin on all sides. The gap where
+          they meet is therefore twice the edge margin, and gets a line down its middle.
+          Stacked tiles sit one margin apart, the same as the edges.
+        */
+        val margin = Scale.px(2f)
+        val top = contentTop + margin
+        val bottom = h - margin
         val half = w / 2f
-        val gap = Scale.px(4f)
+        val split = (top + bottom) / 2f
 
-        card(canvas, Scale.px(2f), top, half - Scale.px(2f), bottom, "Clock")
-        card(canvas, half + Scale.px(2f), top, w - Scale.px(2f), (top + bottom) / 2f - gap / 2f, "Scout GPS Link")
-        card(canvas, half + Scale.px(2f), (top + bottom) / 2f + gap / 2f, w - Scale.px(2f), bottom, "Eco")
+        card(canvas, margin, top, half - margin, bottom, "Clock")
+        card(canvas, half + margin, top, w - margin, split - margin / 2f, "Scout GPS Link")
+        card(canvas, half + margin, split + margin / 2f, w - margin, bottom, "Eco")
+
+        canvas.drawRect(half - 0.5f, contentTop.toFloat(), half + 0.5f, h, divider)
     }
 
     private fun card(canvas: Canvas, left: Float, top: Float, right: Float, bottom: Float, label: String) {

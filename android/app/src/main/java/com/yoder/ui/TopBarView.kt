@@ -96,16 +96,17 @@ class TopBarView(context: Context) : View(context) {
         titlePaint.color = Theme.current.titleInk
         canvas.drawText(title, Scale.px(2f), mid - (titlePaint.ascent() + titlePaint.descent()) / 2f, titlePaint)
 
+        // Right to left: the status cluster sits against the edge, the clock to its left.
+        val clusterLeft = drawStatus(canvas, width - Scale.px(2.4f), mid)
+
         timePaint.textSize = Scale.time()
         val timeWidth = timePaint.measureText(timeText)
-        val timeX = width - Scale.px(2.4f) - timeWidth
+        val timeX = clusterLeft - Scale.px(2.6f) - timeWidth
         canvas.drawText(timeText, timeX, mid - (timePaint.ascent() + timePaint.descent()) / 2f, timePaint)
-
-        drawStatus(canvas, timeX - Scale.px(2.6f), mid)
     }
 
-    /** DCM badge, signal, wifi, battery, in one chip. */
-    private fun drawStatus(canvas: Canvas, right: Float, mid: Float) {
+    /** DCM badge, signal, wifi, battery, in one chip. Returns its left edge. */
+    private fun drawStatus(canvas: Canvas, right: Float, mid: Float): Float {
         val pad = Scale.px(1.5f)
         val gap = Scale.px(1.5f)
         val icon = Scale.glyphSm()
@@ -138,6 +139,8 @@ class TopBarView(context: Context) : View(context) {
         drawWifi(canvas, x, mid, icon)
         x += icon + gap
         drawBattery(canvas, x, mid, icon)
+
+        return chipLeft
     }
 
     private fun drawSignal(canvas: Canvas, x: Float, mid: Float, size: Float) {
