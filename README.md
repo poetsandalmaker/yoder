@@ -116,14 +116,19 @@ widget spans a quarter (`half-v` is just `area: '1 / 1 / 3 / 2'`). Adding a
 widget means adding a component and one registry entry — the grid does not care
 what is in it.
 
-Spacing comes from two tokens: `--gutter` is the light frame between tiles, and
-`--page-gap` is the strip of shade dimmed map outside that frame, so the panel
-sits on the map rather than flush against the screen edge.
+The area splits into two equal halves, and every tile carries the same margin
+(`--page-margin`) on all four sides. That is the whole spacing rule: the gap
+between tiles is twice the margin, the margin at the screen edges is one times
+it, and the centre gap is therefore the widest. A hairline runs down the exact
+middle of the unit, bisecting that centre gap.
 
-A widget flagged `bare` in the registry (currently the navi tile) ignores all of
-that: no frame, no shade, negative margins over the page gap, so it runs straight
-from the top bar to the screen edges. The page shade is a single layer behind the
-tiles with a measured hole around any bare tile.
+Gaps are not a colour: they are one translucent dark shade with a backdrop blur,
+so the map shows through them, softened. That is a single layer behind the tiles,
+cut around any tile that bleeds through it.
+
+A widget flagged `bare` in the registry (currently the navi tile) has no margin
+and no shade, so it runs straight from the top bar to the screen edges and the
+centre line stops where it does.
 
 ## Not done yet
 

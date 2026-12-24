@@ -1,11 +1,13 @@
 /*
-  Tiles are separated by their own half-gutter borders instead of a background
-  on the grid. That way a bare tile (the navi one) can show the map through it.
+  Two equal halves. Each tile carries the same margin on every side, so the gap
+  between tiles is twice the margin at the screen edges, and the centre gap gets
+  a line down the exact middle of the unit.
 */
 .widget-grid {
   position: absolute;
   inset: var(--bar-h) 0 0 0;
-  padding: var(--page-gap);
+  padding: var(--page-margin);
+  gap: calc(var(--page-margin) * 2);
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
@@ -14,8 +16,7 @@
 
 /*
   One shade for the whole page, painted behind the tiles and cut around any
-  bleeding tile. Per-tile scrims could not dim the outer margin without also
-  dimming the navi window.
+  bleeding tile, so the gaps read as a blurred map rather than a frame.
 */
 .page-shade {
   position: absolute;
@@ -25,7 +26,24 @@
 
 .page-shade > div {
   position: absolute;
-  background: var(--scrim);
+  background: var(--shade-bg);
+  -webkit-backdrop-filter: blur(var(--shade-blur)) saturate(0.9);
+  backdrop-filter: blur(var(--shade-blur)) saturate(0.9);
+}
+
+.page-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: var(--divider);
+  pointer-events: none;
+}
+
+/* a bleeding tile covers the centre line, and must not be outlined by it */
+.widget-grid[data-bleed] .page-divider {
+  display: none;
 }
 
 .cell {
@@ -33,11 +51,9 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  border: calc(var(--gutter) / 2) solid var(--frame);
 }
 
-/* the navi tile is a window: no frame, no shade, straight to the screen edges */
+/* the navi tile is a window: no shade, no margin, straight to the screen edges */
 .cell--bare {
-  border: 0;
-  margin: calc(var(--page-gap) * -1) calc(var(--page-gap) * -1) calc(var(--page-gap) * -1) 0;
+  margin: calc(var(--page-margin) * -1) calc(var(--page-margin) * -1) calc(var(--page-margin) * -1) 0;
 }

@@ -10,8 +10,10 @@
   --k: 1;
 
   --bar-h: calc(var(--u) * 16 * var(--k));
-  --gutter: calc(var(--u) * 4.2 * var(--k));
-  --page-gap: calc(var(--u) * 2.2 * var(--k));
+  /* every tile carries this margin on all sides: gaps are 2x, screen edges 1x */
+  --page-margin: calc(var(--u) * 2 * var(--k));
+  --shade-bg: rgba(4, 8, 13, 0.42);
+  --shade-blur: calc(var(--u) * 2.6 * var(--k));
   --pad-x: calc(var(--u) * 2.4 * var(--k));
   --radius: calc(var(--u) * 0.85 * var(--k));
 
@@ -19,8 +21,6 @@
   --bar-bg: #000;
   --bar-ink: #f4f4f6;
 
-  /* the light frame that separates and borders the widget tiles */
-  --frame: #9d9cb0;
   --card-border: rgba(214, 218, 238, 0.88);
   --card-top: #0c0f11;
   --card-mid: #141a27;
@@ -37,8 +37,8 @@
   --accent-ink: #0b0d14;
   --gold: #d9c87a;
 
-  /* map is dimmed behind the widget layer, except in the navi tile */
-  --scrim: rgba(5, 7, 11, 0.76);
+  /* the centre line inside the doubled gap between the halves */
+  --divider: rgba(228, 232, 242, 0.16);
   --glass: rgba(104, 112, 134, 0.72);
 
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
