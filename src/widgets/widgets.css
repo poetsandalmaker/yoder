@@ -169,7 +169,7 @@
 .w-pill {
   align-self: flex-start;
   padding: calc(var(--u) * 1.05) calc(var(--u) * 2.4);
-  border-radius: calc(var(--u) * 0.5);
+  border-radius: 0;
   background: linear-gradient(180deg, #7d90cc 0%, #5b6ca8 100%);
   color: #fff;
   font-size: calc(var(--fs-widget-body) * 0.94);

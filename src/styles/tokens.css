@@ -15,7 +15,7 @@
   --shade-bg: rgba(4, 8, 13, 0.42);
   --shade-blur: calc(var(--u) * 2.6 * var(--k));
   --pad-x: calc(var(--u) * 2.4 * var(--k));
-  --radius: calc(var(--u) * 0.85 * var(--k));
+  --radius: 0;
 
   /* top bar: pure black in the dark theme */
   --bar-bg: #000;

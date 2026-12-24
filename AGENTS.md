@@ -92,9 +92,11 @@ URL params for reviewing states: `?layout=clock-eco|navi|phone`, `?view=home|map
   the dev bar wraps per group, so narrow screens never hide a control.
 - Map drag deltas are divided by the stage scale (`MapController.quality`) before
   being converted to world units.
-- Widget page spacing is one number: `--page-margin`, carried by every tile on
-  all sides. Gaps are 2x it, screen edges 1x, so the centre gap is widest. At
-  1024x600 that is 12px edges / 24px centre (reference measures ~12 / ~26).
+- Widget page spacing is one number: `--page-margin`, carried by each half on all
+  sides. Screen edges get 1x, tiles stacked within a half get 1x, and the two
+  halves meet for 2x, so the centre gap is widest. At 1024x600: 12 / 12 / 24.
+  Do not make the row gap 2x — it looks wrong against the reference.
+- No rounded corners on UI: `--radius: 0`, square chips/pills, square glass.
 - Gaps are a translucent dark shade + backdrop blur over the map, not an opaque
   frame colour. `.page-shade` is ONE layer behind the tiles with a hole measured
   around any `cell--bare` tile (see `WidgetGrid.tsx`); do not go back to per-tile

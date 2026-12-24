@@ -1,13 +1,14 @@
 /*
-  Two equal halves. Each tile carries the same margin on every side, so the gap
-  between tiles is twice the margin at the screen edges, and the centre gap gets
-  a line down the exact middle of the unit.
+  Two equal halves. Each half carries the margin on all sides, so the gap where
+  they meet is twice the screen-edge margin and gets a line down its middle.
+  Stacked tiles sit one margin apart, same as the edges.
 */
 .widget-grid {
   position: absolute;
   inset: var(--bar-h) 0 0 0;
   padding: var(--page-margin);
-  gap: calc(var(--page-margin) * 2);
+  /* row: one margin, like the screen edge. column: two, where the halves meet */
+  gap: var(--page-margin) calc(var(--page-margin) * 2);
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
@@ -39,11 +40,6 @@
   width: 1px;
   background: var(--divider);
   pointer-events: none;
-}
-
-/* a bleeding tile covers the centre line, and must not be outlined by it */
-.widget-grid[data-bleed] .page-divider {
-  display: none;
 }
 
 .cell {

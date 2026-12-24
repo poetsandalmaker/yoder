@@ -116,11 +116,14 @@ widget spans a quarter (`half-v` is just `area: '1 / 1 / 3 / 2'`). Adding a
 widget means adding a component and one registry entry — the grid does not care
 what is in it.
 
-The area splits into two equal halves, and every tile carries the same margin
-(`--page-margin`) on all four sides. That is the whole spacing rule: the gap
-between tiles is twice the margin, the margin at the screen edges is one times
-it, and the centre gap is therefore the widest. A hairline runs down the exact
-middle of the unit, bisecting that centre gap.
+The area splits into two equal halves, each carrying the same margin
+(`--page-margin`) on all four sides. That gives three spacings: one margin at the
+screen edges, one margin between tiles stacked in a half, and two where the halves
+meet, so the centre gap is the widest. A hairline runs down the exact middle of
+the unit, bisecting that centre gap.
+
+Nothing is rounded. Tiles, the top bar chips and the screen itself are square —
+`--radius` is 0 and the glass has no corner radius either.
 
 Gaps are not a colour: they are one translucent dark shade with a backdrop blur,
 so the map shows through them, softened. That is a single layer behind the tiles,

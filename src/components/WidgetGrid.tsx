@@ -43,10 +43,8 @@ export function WidgetGrid({ slots, onExpandMap }: Props) {
     return () => observer.disconnect();
   }, [slots]);
 
-  const hasBleed = slots.some((slot) => widgetRegistry[slot.id].bare);
-
   return (
-    <div className="widget-grid" ref={gridRef} data-bleed={hasBleed ? '' : undefined}>
+    <div className="widget-grid" ref={gridRef}>
       <div className="page-shade" aria-hidden>
         {hole ? (
           <>
