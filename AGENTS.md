@@ -31,11 +31,14 @@ distribution and update channel: one universal APK per release, published as an 
   while a build is being checked.
 - Unauthenticated GitHub API allows 60 requests an hour per IP; a manual check is fine, a
   polling loop is not.
-- **Every release must be signed with the same key.** Android refuses to install an APK over
-  one signed by a different key (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`). Losing the key costs
-  one uninstall and reinstall, which takes the launcher's own settings with it and nothing
-  else — it does **not** wipe the unit. That only applies to apps baked into the system image,
-  and ours is a normal user app. The keystore never enters the repo.
+- **Signing: one key, committed to the repo on purpose** at `android/keystore/`, credentials
+  and all. The user's priority is never having to manage it, and the repo is the only store
+  that outlives this sandbox. See that directory's README for the reasoning and the cost.
+  SHA-256 `1B:53:80:71:…:08:10:C3`, alias `yoder`, valid to 2126.
+- **Never rotate that key.** Android refuses an update signed by a different certificate
+  (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`); the remedy is uninstall and reinstall, losing the
+  launcher's settings and nothing else. It does **not** wipe the unit — that is only true of
+  apps in the system image, and ours is a normal user app.
 
 ## Reference materials (IMPORTANT)
 
