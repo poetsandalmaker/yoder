@@ -222,18 +222,74 @@ See `README.md` for the file map.
 
 ## Android target (first pass)
 
-The device is an **ATOTO A5L running Android 9 (API 28)**, 1024x600 landscape. Its SoC, RAM
-and WebView version are not yet confirmed — everything below is provisional until the adb
-dump lands.
+The device is an **ATOTO A5L running Android 9 (API 28)**, 1024x600 landscape.
 
-The mockup's CSS needs roughly **Chrome/WebView 105+**: container-query units (`cqw`),
-`inset`, flex `gap`, `aspect-ratio`, `backdrop-filter`. An Android 9 head unit typically
-ships WebView 66-74 and often has no Play Store to update it, which is the main argument
-against shipping the mockup inside a WebView shell. Check before assuming either way.
+**ADB is not available on this unit.** No USB debugging, no `adb connect`. Do not plan
+around it, do not write instructions that assume it. Device facts come from two places
+only: the firmware image below, and what the user observes on the unit.
 
-Decisions still open for v1 (see the planning message, not yet resolved): native vs WebView
-shell; Compose vs classic Views; what backs the map (own canvas renderer, MapLibre, or an
-external nav app); whether the unit will accept a third-party HOME app; what the eco widget
-can actually show with no CAN bus; how deep the phone widget goes (a normal app cannot read
-PBAP contacts without `BLUETOOTH_PRIVILEGED`); whether to chase system-app signing; which
-Setup rows are real; the install/update path; and boot/sleep behaviour.
+**Firmware image** (the only technical source of truth for the unit):
+
+  https://drive.google.com/file/d/1wmvHfj6wy2Q-sxcMSOg_dhCTF75qikkP/view
+  file id: 1wmvHfj6wy2Q-sxcMSOg_dhCTF75qikkP
+
+Download with the Drive confirm dance: GET `drive.usercontent.google.com/download?id=<id>`
+to scrape the `uuid`, then repeat the request with `&confirm=t&uuid=<uuid>`.
+
+**The user can change the home app on the unit**, so a third-party HOME launcher is viable.
+That was the main risk and it is settled.
+
+Settled for v1:
+
+- **Widgets are dummy screens, except the clock.** The phone, eco, navi and Scout widgets
+  are placeholders that look right and go nowhere. Only the clock shows real data.
+- **Map is MapLibre with offline files, but the first pass leaves the map empty.** Get a
+  working app first, then bring the map in. Do not port the mockup's canvas renderer as a
+  stopgap — the surface is reserved and empty until MapLibre lands.
+- **Setup needs a permissions pane**: launcher role, location, and "install unknown apps"
+  (so we can ship an updater). More permissions will follow, so build the pane to grow.
+- **The status icons in the top bar reflect the connected phone.** Wired up later; for now
+  they can be static. The "DCM" chip is Toyota's data module and has no equivalent here.
+
+The mockup's CSS needs roughly **Chrome/WebView 105+** (container-query units, `inset`,
+flex `gap`, `aspect-ratio`, `backdrop-filter`), which is the standing argument against ever
+shipping the mockup inside a WebView shell. The app is a native Kotlin rewrite; the mockup
+is the spec.
+
+## Firmware analysis (2026-12-24)
+
+The OTA zip is an MTK block OTA: `system.new.dat.br` + `system.transfer.list`, `vendor.*`,
+`boot.img`, `dtbo.img`, `scatter.txt`, `META-INF/...`. To read it: brotli-decompress the
+`.new.dat.br`, then place each op's ranges from the transfer list — the numbers after the
+command name are **destination block ranges in pairs**, not a count (`new 4,0,314,638,1348`
+means blocks 0-313 and 638-1347, and the new data is read sequentially from the `.new.dat`).
+Then read the ext4 with pytsk3 (`debugfs` needs root, which we do not have). The system
+partition is system-as-root, so `build.prop` is at `/system/build.prop`.
+
+What it says:
+
+- **MT8163** (`tb8163p3_bsp`), **32-bit only**: `abilist=armeabi-v7a,armeabi`, no arm64.
+  Every native lib we ship must have an armeabi-v7a build. Verify MapLibre still publishes
+  one before the map work starts.
+- Android 9 / API 28, security patch 2021-09-05, `user` build, `release-keys` — locked, no
+  root, no adb. Consistent with the unit's behaviour.
+- `ro.sf.lcd_density=160` (mdpi), so **1dp = 1px** and 1024x600 is also 1024x600dp.
+- GLES 3.1 (`ro.opengles.version=196609`) — fine for MapLibre.
+- **GMS and Play Store are installed** (`GmsCore`, `Phonesky`, `GoogleServicesFramework`,
+  `FusedLocation`). A Play internal-testing track is a real update path, and the system
+  WebView could in principle update.
+- **WebView is 66.0.3359.158** — this is the concrete reason the WebView shell route is out:
+  the mockup's CSS needs ~Chrome 105.
+- Stock launcher is **`com.hcn.auto.launcher`** (`HLauncher`, priv-app, a Launcher3 fork)
+  with `action.hcn.launcher.freeform.*` and its own theme engine (`com.hcn.auto.theme`,
+  `AutoTheme_MD03_yufeng`). Vendor namespace is `com.hcn.*`.
+- Vendor app family: `AutoCan` + `AutoCanUpgrade` (CAN bus), `AutoSwc` (steering wheel),
+  `AutoRadio`, `AutoMediaPlayer`, `AutoSource`, `AutoSetting`, `AutoMcuUpgrade`, `AutoUpdate`,
+  `HEQ` (DSP), `zlink6` (CarPlay/Android Auto), `drive_chat_a5l`, `AdupsFota`/`Rsota` (OTA).
+- No platform signing keys in the image, only the OTA public cert. Signing as a system app is
+  not achievable from this file — that idea is dead.
+- RAM is not recorded in the image. Still needs confirming from the unit's About screen.
+
+Still open: Compose vs classic Views; how deep the phone widget goes (a normal app cannot
+read PBAP contacts without `BLUETOOTH_PRIVILEGED`); which Setup rows are real; install and
+update path; boot and sleep behaviour.
