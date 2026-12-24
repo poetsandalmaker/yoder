@@ -1,0 +1,41 @@
+/*
+  Tiles are separated by their own half-gutter borders instead of a background
+  on the grid. That way a bare tile (the navi one) can show the map through it.
+*/
+.widget-grid {
+  position: absolute;
+  inset: var(--bar-h) 0 0 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  z-index: 8;
+}
+
+.cell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: calc(var(--gutter) / 2) solid var(--frame);
+}
+
+/* the shade over the map; the navi tile is the only cell without it */
+.cell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+}
+
+.cell--bare::before {
+  display: none;
+}
+
+/* bare tiles read as a window set into the panel */
+.cell--bare::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 calc(var(--u) * 2.4) rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+}

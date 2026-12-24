@@ -1,0 +1,52 @@
+.card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: calc(var(--u) * 2.2) calc(var(--u) * 2.5);
+  border-radius: var(--radius);
+  color: var(--ink);
+  text-align: left;
+  background:
+    radial-gradient(130% 95% at 50% 122%, var(--card-glow) 0%, rgba(0, 0, 0, 0) 62%),
+    linear-gradient(180deg, var(--card-top) 0%, var(--card-mid) 58%, var(--card-bottom) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(215, 221, 246, 0.16),
+    inset 0 calc(var(--u) * -1.4) calc(var(--u) * 3) rgba(74, 94, 208, 0.2),
+    0 calc(var(--u) * 0.3) calc(var(--u) * 1.5) rgba(0, 0, 0, 0.4);
+  transition:
+    filter 0.16s ease,
+    background 0.2s ease;
+}
+
+/* halftone band along the bottom edge, finer than the original screenshots */
+.card::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 38%;
+  background-image: radial-gradient(circle at center, var(--dot) 0.85px, transparent 1.05px);
+  background-size: calc(var(--u) * 1.5) calc(var(--u) * 1.5);
+  mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.55) 38%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.55) 38%, transparent 100%);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.card:active {
+  filter: brightness(1.14);
+}
+
+.card--bare,
+.card--bare:active {
+  background: none;
+  box-shadow: none;
+  filter: none;
+  padding: 0;
+  border-radius: 0;
+}
+
+.card--bare::after {
+  display: none;
+}

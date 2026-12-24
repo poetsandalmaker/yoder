@@ -1,0 +1,54 @@
+/*
+  Design tokens. One unit of scale: --u = 1% of viewport height, so the whole
+  launcher keeps its proportions on any resolution. Type sizes are clamped so
+  the layout does not explode on desktop-sized previews.
+*/
+:root {
+  color-scheme: dark;
+
+  --u: 1vh;
+  --k: 1;
+
+  --bar-h: calc(var(--u) * 16 * var(--k));
+  --gutter: calc(var(--u) * 1.8 * var(--k));
+  --pad-x: calc(var(--u) * 2.4 * var(--k));
+  --radius: calc(var(--u) * 0.85 * var(--k));
+
+  /* top bar: pure black in the dark theme */
+  --bar-bg: #000;
+  --bar-ink: #f4f4f6;
+
+  /* the light frame that separates and borders the widget tiles */
+  --frame: #9d9cb0;
+  --card-border: rgba(214, 218, 238, 0.88);
+  --card-top: #0c0f11;
+  --card-mid: #141a27;
+  --card-bottom: #262b52;
+  --card-glow: rgba(96, 116, 214, 0.38);
+  --dot: rgba(155, 175, 255, 0.55);
+
+  --ink: #f3f2ff;
+  --ink-2: rgba(243, 242, 255, 0.78);
+  --ink-3: rgba(243, 242, 255, 0.52);
+  --line: rgba(226, 230, 250, 0.3);
+
+  --accent: #7e8ecb;
+  --accent-ink: #0b0d14;
+  --gold: #d9c87a;
+
+  /* map is dimmed behind the widget layer, except in the navi tile */
+  --scrim: rgba(5, 7, 11, 0.76);
+  --glass: rgba(104, 112, 134, 0.72);
+
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --fs-bar-title: clamp(16px, calc(var(--u) * 6.9 * var(--k)), 76px);
+  --fs-bar-time: clamp(20px, calc(var(--u) * 10 * var(--k)), 110px);
+
+  --fs-widget-head: clamp(11px, calc(var(--u) * 3.9 * var(--k)), 40px);
+  --fs-widget-body: clamp(11px, calc(var(--u) * 3.6 * var(--k)), 38px);
+  --fs-clock: clamp(34px, calc(var(--u) * 15.4 * var(--k)), 190px);
+  --fs-clock-mer: clamp(14px, calc(var(--u) * 5.4 * var(--k)), 64px);
+  --fs-rail: clamp(9px, calc(var(--u) * 3 * var(--k)), 30px);
+  --fs-chip: clamp(13px, calc(var(--u) * 7 * var(--k)), 72px);
+}

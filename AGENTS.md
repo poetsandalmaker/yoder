@@ -1,0 +1,96 @@
+# Project: Toyota-style launcher for an Android head unit
+
+Web-based mockup first, Android launcher later. Target display 1024x600, but layout must be
+resolution independent (testing later on a phone with a much wider aspect ratio).
+
+## Reference materials (IMPORTANT)
+
+The user's Google Drive folder for reference material (screenshots, videos, mockups):
+
+  https://drive.google.com/drive/folders/1w-Qp7pGfm4LgV_ZjDqLWQGV7vlHk83Qe
+
+Any time the user says "the Google drive folder", "my drive folder", "reference folder", etc.,
+this is the folder. It is shared publicly and can be pulled without auth:
+
+    python3 -m gdown --folder "https://drive.google.com/drive/folders/1w-Qp7pGfm4LgV_ZjDqLWQGV7vlHk83Qe" -O /tmp/drive
+
+Screenshots are captures of YouTube videos of OEM Toyota (Entune / Touch 2 era) multimedia
+systems, so they are soft, slightly keystoned, and include the display bezel.
+
+Locally vendored copies live in `design/reference/` (uncommitted working copies):
+
+| file | content |
+| --- | --- |
+| 01-menu-tile-grid.png | "Menu" page: 6 nav tiles over dimmed map, Display button, Radio/SXM strip |
+| 02-home-widgets-clock-scout-eco.png | Home: clock (full-left) + Scout GPS Link + Eco MPG/Range |
+| 03-home-widgets-phone-audio.png | Home: Scout/phone (full-left) + Register Phone + Audio Off |
+| 04-home-widgets-navi-half.png | Home: Alexa + weather (left quarters) + Navi widget (full-right) |
+| 05-map-fullscreen-address.png | Fullscreen map: no top bar, floating clock chip, address panel, zoom/compass rail |
+
+## UI structure being reproduced
+
+Home = moving map + two subviews:
+1. **Widgets** - opaque top bar (time + page title "Home"), grid of widgets over a shaded map.
+2. **Fullscreen map** - top bar hides; time survives as a small floating chip.
+
+Top bar is a persistent element across the launcher, except fullscreen map.
+
+Widget grid: 2x2 even quarters; a widget may span a full vertical half. Known widgets:
+clock, phone, eco, audio, weather. The **Navi widget is special**: instead of an opaques card it
+lets the map show through and adds map controls (compass, zoom +/-) as a vertical rail on its
+inner edge.
+
+## Measured design tokens (from 02/04/05, normalised)
+
+- Top bar: solid #0B0B0D, ~16% of screen height (~96px at 600h). Title left, large bold time
+  right, status cluster far right (DCM/DCM badges, signal bars, wifi, battery).
+- Widget card: vertical gradient #0E1214 -> #262A51, halftone dot band across the bottom ~18%,
+  ~1-2px light border #C9CCE0, near-square corners (~4px radius), light bottom inner edge.
+- Gutter/frame between cards: light lavender-grey ~#9A98AC, ~6-8px, forms one framed panel.
+- Text: #F3F2FF-ish white; periwinkle accent for buttons ~#7C8CC8; gold ~#D9C87A for the
+  Scout GPS Link mark.
+- Map appears in both light (day) and very dark (night) styling; assume day/night theming.
+- Typography is *not* Toyota Type (user has confirmed); exact face unidentified. Inter is the
+  working substitute.
+
+## Stack and conventions (agreed)
+
+- Vite + React + TypeScript, no UI library, plain CSS files imported per component.
+- Android will be a **native rewrite**, so this codebase is the executable spec: keep each
+  widget self-contained, keep layout declarative, avoid clever abstractions.
+- Layout is resolution independent by construction: `--u: 1vh` in `tokens.css` and every size
+  is a multiple of it. Never hardcode px for layout.
+- Font: Inter for now (user has their own font, unidentified OEM face). Swap via `--font`.
+- Dark theme only in this pass; the top bar is pure black.
+- Modernised, not pixel-faithful: same language and proportions, crisper type, finer halftone.
+
+## Run
+
+    npm install
+    npm run dev      # port 12000 (dev), 12001 (preview)
+    npm run build
+    npm run typecheck
+
+URL params for reviewing states: `?layout=clock-eco|navi|phone`, `?view=home|map`,
+`?mode=day|night`, `?dev=0|1`. Keys: `d` dev bar, `m` view, `Esc` home.
+See `README.md` for the file map.
+
+## Status
+
+- Home widgets view and fullscreen map view are built and reviewed.
+- Single map instance: `MapController` camera + one canvas; the navi tile is a bare grid cell
+  that acts as a window onto it (no card background, no shade).
+- Map is procedural (canvas), day+night palettes, live follow simulation, drag/zoom.
+- Next: Menu page (real upcoming screen, see clarification 1), then remaining pages.
+
+## User clarifications (2026-12-24)
+
+1. **Menu is the next page after Home** - it is essential for launcher navigation, so it follows
+   Home, but Home gets nailed first. Reference `01-menu-tile-grid.png` is therefore a real
+   upcoming screen, not just a styling reference.
+2. **The "Radio / SXM" strip at the bottom of `01-menu-tile-grid.png` is NOT part of the UI.**
+   It is silkscreen/text printed on the physical head unit bezel that was not cropped out.
+   Never reproduce it in any mockup.
+3. **Fullscreen map: ignore the address/coords panel and the "Enter" button** in
+   `05-map-fullscreen-address.png`. They only appear in that capture and are NOT part of the
+   default fullscreen map view. The floating time chip and the compass/zoom rail ARE in scope.
