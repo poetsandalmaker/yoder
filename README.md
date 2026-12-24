@@ -40,8 +40,8 @@ in a rail underneath it. Nothing overlaps the screen.
 
 - **Home key**: the round key bottom-left of the bezel. It is the mock hardware
   home button; pressing it returns to the Home page from any view.
-- **Rail**: view, widget layout, map style, target screen. `d` hides it, which also
-  lets the head unit grow to fill the bench.
+- **Rail**: view, widget layout, map style, reload, target screen. `d` hides it,
+  which also lets the head unit grow to fill the bench.
 
 Two screen modes, chosen in the rail or with `?screen=`:
 
@@ -65,7 +65,10 @@ the Home key stays a 38px tap target even when a 1024x600 panel is squeezed into
 
 A landscape panel shown in a portrait window is unavoidably small; for real device
 testing use landscape, or `?screen=fill` to drop the bezel entirely and let the
-launcher fill the phone.
+launcher fill the screen.
+
+Pull down on the page to reload it, or use **reload** in the rail. Pull-to-refresh
+works everywhere except over the map, which reserves drags for panning.
 
 ## Structure
 
@@ -112,6 +115,15 @@ A layout is a list of `{ id, area, side }` slots. `area` is a CSS grid area, so 
 widget spans a quarter (`half-v` is just `area: '1 / 1 / 3 / 2'`). Adding a
 widget means adding a component and one registry entry — the grid does not care
 what is in it.
+
+Spacing comes from two tokens: `--gutter` is the light frame between tiles, and
+`--page-gap` is the strip of shade dimmed map outside that frame, so the panel
+sits on the map rather than flush against the screen edge.
+
+A widget flagged `bare` in the registry (currently the navi tile) ignores all of
+that: no frame, no shade, negative margins over the page gap, so it runs straight
+from the top bar to the screen edges. The page shade is a single layer behind the
+tiles with a measured hole around any bare tile.
 
 ## Not done yet
 

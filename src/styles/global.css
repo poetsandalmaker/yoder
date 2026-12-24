@@ -17,10 +17,10 @@ body {
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: none;
+  /* pan-y keeps native pull-to-refresh alive; drag surfaces opt out below */
+  touch-action: pan-y;
 }
 
 button {
@@ -43,6 +43,8 @@ button {
 }
 
 .map-layer {
+  /* the map owns its gestures (pan/zoom), so no browser panning here */
+  touch-action: none;
   position: absolute;
   inset: 0;
   width: 100%;

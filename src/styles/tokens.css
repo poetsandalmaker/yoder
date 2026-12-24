@@ -10,7 +10,8 @@
   --k: 1;
 
   --bar-h: calc(var(--u) * 16 * var(--k));
-  --gutter: calc(var(--u) * 1.8 * var(--k));
+  --gutter: calc(var(--u) * 4.2 * var(--k));
+  --page-gap: calc(var(--u) * 2.2 * var(--k));
   --pad-x: calc(var(--u) * 2.4 * var(--k));
   --radius: calc(var(--u) * 0.85 * var(--k));
 

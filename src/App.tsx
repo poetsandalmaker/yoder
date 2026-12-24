@@ -93,7 +93,7 @@ function Workbench() {
   );
 
   return (
-    <div className="bench">
+    <div className="bench" data-fit={screen.mode}>
       <div className="bench__screen" ref={benchRef}>
         {isDevice ? (
           <DeviceFrame

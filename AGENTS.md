@@ -92,6 +92,16 @@ URL params for reviewing states: `?layout=clock-eco|navi|phone`, `?view=home|map
   the dev bar wraps per group, so narrow screens never hide a control.
 - Map drag deltas are divided by the stage scale (`MapController.quality`) before
   being converted to world units.
+- Widget page spacing: `--gutter` is the light frame (outer ring is half of it,
+  seams are two halves); `--page-gap` is the dimmed-map strip outside the frame.
+  Reference at 1024 wide: seam ~26px, outer ~26px total.
+- The page shade is ONE layer behind the tiles with a hole measured around any
+  `cell--bare` tile (see `WidgetGrid.tsx`). Per-tile scrims could not dim the
+  outer margin without also dimming the navi window — do not go back to them.
+- Bare tiles (navi) carry no border and negative margins so they bleed over the
+  page gap to the screen edges.
+- Touch: body is `touch-action: pan-y` so native pull-to-refresh works; only
+  `.map-layer` is `none`. Never set `overscroll-behavior: none` globally.
 
 **Gotcha:** `--u` must be overridden on `document.documentElement`, not on `.stage`.
 `--bar-h`, `--gutter`, `--radius` and every `--fs-*` are declared in `:root` with

@@ -18,6 +18,9 @@
   display: grid;
   place-items: center;
   overflow: hidden;
+}
+
+.bench[data-fit='device'] .bench__screen {
   padding: clamp(10px, 2.4vh, 34px) clamp(10px, 2.6vw, 54px);
 }
 
@@ -32,7 +35,7 @@
   max-height: 46vh;
   overflow-y: auto;
   overscroll-behavior: contain;
-  /* body sets touch-action: none to stop the launcher itself panning */
+  /* the rail can scroll; keep its pan separate from the page */
   touch-action: pan-y;
   border-top: 1px solid rgba(255, 255, 255, 0.07);
   background: rgba(8, 10, 14, 0.94);

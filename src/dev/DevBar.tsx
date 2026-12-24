@@ -76,6 +76,16 @@ export function DevBar({
       </div>
 
       <div className="devbar__group">
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          title="Reload the mockup. Pull down on the page does the same."
+        >
+          reload
+        </button>
+      </div>
+
+      <div className="devbar__group">
         <span className="devbar__label">screen</span>
         <select value={screenValue} onChange={(e) => onScreen(parseValue(e.target.value))}>
           {!isPreset && <option value={screenValue}>{screenValue.replace('x', ' × ')}</option>}
