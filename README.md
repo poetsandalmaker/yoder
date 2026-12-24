@@ -69,7 +69,9 @@ and the panel read as a single grid.
 
 The two halves scroll differently on purpose:
 
-- **List**: paged. A flick or a chevron press moves a whole screenful. The
+- **List**: paged, and it slides. Each page is its own layer: the next one is
+  mounted sliding in while the old one slides out, so a press or a flick reads
+  as movement, not a swap. A flick or a chevron press moves a whole screenful. The
   chevrons take a row slot exactly like an item, so the column never shows a
   half row, and they only exist while there is somewhere to go — a down chevron
   at the bottom when more categories follow, an up one at the top once you have

@@ -143,13 +143,15 @@ const categories: Category[] = [
 ];
 
 const FLICK = 18;
-const WHEEL_LOCK = 220;
+const WHEEL_LOCK = 300;
 
 export function SetupView() {
   const [cats, setCats] = useState<Category[]>(categories);
   const [active, setActive] = useState(0);
   const [offset, setOffset] = useState(0);
   const [slots, setSlots] = useState(6);
+  const [dir, setDir] = useState(0);
+  const [leaving, setLeaving] = useState<{ offset: number; dir: number } | null>(null);
   const [panel, setPanel] = useState({ top: 0, max: 0, ratio: 1 });
 
   const listRef = useRef<HTMLDivElement>(null);
@@ -163,10 +165,11 @@ export function SetupView() {
     const el = listRef.current;
     if (!el) return;
     const measure = () => {
+      const pageEl = el.querySelector<HTMLElement>('.setup__page');
       const row = el.querySelector<HTMLElement>('.setup-item, .setup__nav');
-      if (!row || row.offsetHeight === 0) return;
-      const pad = parseFloat(getComputedStyle(el).paddingTop) || 0;
-      setSlots(Math.max(2, Math.floor((el.clientHeight - pad) / row.offsetHeight)));
+      if (!pageEl || !row || row.offsetHeight === 0) return;
+      const pad = parseFloat(getComputedStyle(pageEl).paddingTop) || 0;
+      setSlots(Math.max(2, Math.floor((pageEl.clientHeight - pad) / row.offsetHeight)));
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -176,19 +179,37 @@ export function SetupView() {
 
   const rows = cats[active].rows;
   const total = cats.length;
-  const up = offset > 0;
-  const held = up ? 1 : 0;
-  const down = offset + (slots - held) < total;
-  const count = Math.max(1, slots - held - (down ? 1 : 0));
-  const visible = cats.slice(offset, offset + count);
+
+  /* which rows a given offset puts on screen, chevrons included */
+  const pageFor = (at: number) => {
+    const up = at > 0;
+    const held = up ? 1 : 0;
+    const down = at + (slots - held) < total;
+    const count = Math.max(1, slots - held - (down ? 1 : 0));
+    return { up, down, count, items: cats.slice(at, at + count) };
+  };
+
+  const page = pageFor(offset);
   // the last page keeps a full column: the up chevron takes the freed slot
   const lastOffset = Math.max(0, total - Math.max(1, slots - 1));
 
-  const pageList = (dir: number) => {
-    setOffset((from) =>
-      dir > 0 ? Math.min(lastOffset, from + count) : Math.max(0, from - count),
-    );
+  const pageList = (direction: number) => {
+    const size = page.count;
+    const next =
+      direction > 0 ? Math.min(lastOffset, offset + size) : Math.max(0, offset - size);
+    if (next === offset) return;
+    setLeaving({ offset, dir: direction });
+    setDir(direction);
+    setOffset(next);
   };
+
+  /* the outgoing layer is dropped when its slide is done — a timer, not
+     animationend, so a reduced-motion build that never animates still clears */
+  useEffect(() => {
+    if (!leaving) return;
+    const timer = setTimeout(() => setLeaving(null), 320);
+    return () => clearTimeout(timer);
+  }, [leaving]);
 
   const readPanel = useCallback(() => {
     const el = panelRef.current;
@@ -257,7 +278,72 @@ export function SetupView() {
 
   const select = (index: number) => {
     setActive(index);
+    setDir(0);
     setOffset(Math.min(offset, lastOffset));
+  };
+
+  const isFlick = () => {
+    if (!flicked.current) return false;
+    flicked.current = false;
+    return true;
+  };
+
+  /*
+    A page is one layer. Paging mounts the next layer sliding in while the old
+    one slides out, so the column moves a whole screenful instead of swapping.
+  */
+  const renderPage = (at: number, kind: 'in' | 'out') => {
+    const { up, down, items } = pageFor(at);
+    const slide = kind === 'out' ? leaving?.dir ?? 0 : dir;
+    return (
+      <div
+        key={`${kind}-${at}`}
+        className={`setup__page setup__page--${kind}${
+          slide ? `-${slide > 0 ? 'down' : 'up'}` : ''
+        }`}
+        aria-hidden={kind === 'out' || undefined}
+      >
+        {up && (
+          <button
+            type="button"
+            className="setup__nav setup__nav--up"
+            onClick={() => pageList(-1)}
+            aria-label="Previous"
+          >
+            <ChevronIcon />
+          </button>
+        )}
+
+        {items.map((cat, i) => {
+          const index = at + i;
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              className={`setup-item${index === active ? ' is-on' : ''}`}
+              onClick={() => {
+                if (isFlick()) return;
+                select(index);
+              }}
+            >
+              <span className="setup-item__art">{cat.icon}</span>
+              <span className="setup-item__label">{cat.label}</span>
+            </button>
+          );
+        })}
+
+        {down && (
+          <button
+            type="button"
+            className="setup__nav setup__nav--down"
+            onClick={() => pageList(1)}
+            aria-label="More"
+          >
+            <ChevronIcon />
+          </button>
+        )}
+      </div>
+    );
   };
 
   return (
@@ -279,48 +365,8 @@ export function SetupView() {
           pageList(dy < 0 ? 1 : -1);
         }}
       >
-        {up && (
-          <button
-            type="button"
-            className="setup__nav setup__nav--up"
-            onClick={() => pageList(-1)}
-            aria-label="Previous"
-          >
-            <ChevronIcon />
-          </button>
-        )}
-
-        {visible.map((cat, i) => {
-          const index = offset + i;
-          return (
-            <button
-              key={cat.id}
-              type="button"
-              className={`setup-item${index === active ? ' is-on' : ''}`}
-              onClick={() => {
-                if (flicked.current) {
-                  flicked.current = false;
-                  return;
-                }
-                select(index);
-              }}
-            >
-              <span className="setup-item__art">{cat.icon}</span>
-              <span className="setup-item__label">{cat.label}</span>
-            </button>
-          );
-        })}
-
-        {down && (
-          <button
-            type="button"
-            className="setup__nav setup__nav--down"
-            onClick={() => pageList(1)}
-            aria-label="More"
-          >
-            <ChevronIcon />
-          </button>
-        )}
+        {leaving && renderPage(leaving.offset, 'out')}
+        {renderPage(offset, 'in')}
       </div>
 
       <div className="setup__panel-col">

@@ -115,7 +115,10 @@ URL params for reviewing states: `?layout=clock-eco|navi|phone`, `?view=home|map
   List width `min(55u, 42%)`, scroll column 11u, panel takes the rest. The list
   is **paged, not scrolled**: items render from an `offset` and the chevrons are
   rendered *in place of* an item row (same height), only when `offset > 0` /
-  more content follows. The last page pages to `total - slots + 1` so no blank
+  more content follows. Each page is a `.setup__page` layer; paging keeps the
+  old layer mounted as `--out` and slides both by their own height (260ms), then
+  drops the old one on a 320ms timer. Do not go back to slicing a single list —
+  that swaps pages instantly and the column flashes. The last page pages to `total - slots + 1` so no blank
   slots appear. The panel is a native scroll container (hidden scrollbar) with a
   custom column beside it; its chips page by `clientHeight`. Labels are
   `--fs-head` — measured, do not bump to display, long rows ellipsize.
