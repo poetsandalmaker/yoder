@@ -336,8 +336,15 @@ always install over an earlier one.
   ladder and four-step glyph ladder from the mockup's tokens. Every measurement is a multiple.
 - `design/Palette.kt` holds the four themes as data; `Theme.kt` persists the choice. Values are
   the mockup's hex, unchanged, so the two can be compared side by side.
-- `ui/TopBarView.kt` draws the bar (14u, title left, clock and status cluster right).
+- `ui/TopBarView.kt` draws the bar (14u, title left, then clock, then the status cluster
+  against the right edge — that order, not the other way round). The clock uses tabular
+  figures and is right aligned, so its right edge is pinned and only the space for a dropped
+  hour digit opens on the left. Clock options (seconds, 24 hour) will be settings later.
 - `ui/HomeView.kt` draws a stand-in map and the widget frame. MapLibre replaces `onDraw` later.
+  The grid rule, straight from the mockup: two equal halves, each carrying the page margin on
+  all sides, so the gap where they meet is twice the edge margin and carries a 1px divider down
+  its middle; stacked tiles sit one margin apart, the same as the edges. At 2400x1080 that is
+  22px at the edges, 43px between the halves, 22px between stacked tiles.
 
 Toolchain lives outside the repo and does **not** survive a sandbox reset: JDK 17 at `~/jdk`,
 Gradle 8.9 at `~/gradle/gradle-8.9`, SDK at `~/android-sdk` (platform 35, build-tools 35.0.0).
