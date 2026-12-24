@@ -1,21 +1,10 @@
 .devbar {
-  position: absolute;
-  left: calc(var(--u) * 1.2);
-  bottom: calc(var(--u) * 1.2);
-  max-width: calc(60%);
-  z-index: 90;
   display: flex;
-  flex-wrap: nowrap;
-  gap: 8px;
-  padding: 5px 8px;
-  border-radius: 6px;
-  background: rgba(8, 10, 14, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  align-items: center;
+  gap: 12px;
+  padding: 4px 2px;
   font-size: 10px;
-  letter-spacing: 0.02em;
-  color: rgba(255, 255, 255, 0.62);
-  opacity: 0.92;
-  backdrop-filter: blur(6px);
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .devbar__group {
@@ -51,7 +40,7 @@
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 3px;
   padding: 2px 3px;
-  max-width: 132px;
+  max-width: 168px;
 }
 
 .devbar select option {

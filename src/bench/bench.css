@@ -1,0 +1,115 @@
+/*
+  The workbench: a dark backdrop with the head unit (bezel + screen) centred on
+  it and the dev controls in a rail underneath. Nothing overlays the screen.
+*/
+.bench {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(120% 95% at 50% 0%, #171b22 0%, #0a0c10 55%, #050608 100%);
+}
+
+.bench__screen {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: clamp(10px, 2.4vh, 34px) clamp(10px, 2.6vw, 54px);
+}
+
+.bench__rail {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 7px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(8, 10, 14, 0.94);
+}
+
+.bench__hint {
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.26);
+  white-space: nowrap;
+}
+
+/* --- the head unit ------------------------------------------------------ */
+.rig {
+  position: relative;
+}
+
+.rig__frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #1d222a 0%, #14181d 45%, #0a0c0f 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.75),
+    0 26px 64px rgba(0, 0, 0, 0.6);
+}
+
+.rig__glass {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #000;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.85),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+.rig__chin {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--b-side) * 0.62);
+  padding-left: var(--b-side);
+}
+
+.rig__key {
+  width: calc(var(--b-side) * 2.45);
+  height: calc(var(--b-side) * 2.45);
+  display: grid;
+  place-items: center;
+  border: 1px solid #2b3037;
+  border-radius: 50%;
+  color: #c6ccd8;
+  background: linear-gradient(180deg, #353a42 0%, #1c2026 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.6),
+    0 2px 3px rgba(0, 0, 0, 0.5);
+  transition:
+    transform 0.06s ease,
+    background 0.06s ease;
+}
+
+.rig__key svg {
+  width: 46%;
+  height: 46%;
+}
+
+.rig__key:active {
+  transform: translateY(1px);
+  background: linear-gradient(180deg, #22262c 0%, #14171b 100%);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75);
+}
+
+.rig__key-label {
+  font-size: calc(var(--b-side) * 0.62);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: rgba(255, 255, 255, 0.32);
+}

@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { DeviceFrame, frameSize } from './bench/DeviceFrame';
+import { useElementSize } from './bench/useElementSize';
 import { TopBar } from './components/TopBar';
 import { DevBar } from './dev/DevBar';
 import { parseScreen, type ScreenFit } from './dev/screen';
-import { useStageScale } from './dev/useStageScale';
 import { MapContext, useMapController, useMapUi } from './map/MapContext';
 import { MapController } from './map/MapController';
 import { MapSurface } from './map/MapSurface';
@@ -18,16 +19,20 @@ export function App() {
 
   return (
     <MapContext.Provider value={controller}>
-      <Launcher />
+      <Workbench />
     </MapContext.Provider>
   );
 }
 
-function Launcher() {
+/**
+ * The screen never shares space with the chrome: the head unit sits centred on
+ * the bench and the controls live in a rail underneath it.
+ */
+function Workbench() {
   const controller = useMapController();
   const { following } = useMapUi();
 
-  const params = new URLSearchParams(window.location.search);
+  const params = useMemo(() => new URLSearchParams(window.location.search), []);
   const [view, setView] = useState<View>(params.get('view') === 'map' ? 'map' : 'home');
   const [layout, setLayout] = useState<LayoutId>(() => {
     const id = params.get('layout');
@@ -35,51 +40,49 @@ function Launcher() {
   });
   const [mode, setMode] = useState<'day' | 'night'>(params.get('mode') === 'night' ? 'night' : 'day');
   const [screen, setScreen] = useState<ScreenFit>(() => parseScreen(params.get('screen')));
-  const scale = useStageScale(screen);
+  const [dev, setDev] = useState(() => params.get('dev') !== '0');
 
-  const stageStyle =
-    screen.mode === 'device'
-      ? ({
-          '--stage-w': `${screen.w}px`,
-          '--stage-h': `${screen.h}px`,
-          '--stage-scale': String(scale),
-        } as CSSProperties)
-      : undefined;
+  const benchRef = useRef<HTMLDivElement>(null);
+  const area = useElementSize(benchRef);
 
-  // keep the URL in step so a screen choice survives a reload
-  useEffect(() => {
-    const url = new URL(window.location.href);
-    url.searchParams.set('screen', screen.mode === 'fill' ? 'fill' : `${screen.w}x${screen.h}`);
-    window.history.replaceState(null, '', url);
-  }, [screen]);
+  const isDevice = screen.mode === 'device';
+  const frame = isDevice ? frameSize(screen.w, screen.h) : null;
+  const scale =
+    frame && area.w > 0 && area.h > 0
+      ? Math.min(area.w / frame.width, area.h / frame.height)
+      : 1;
 
-  // --u must be overridden on :root: the tokens derived from it (--bar-h, --fs-*)
-  // are declared there too, so an override on the stage would not recompute them.
+  // The design unit follows the screen, never the browser window. It has to be set
+  // on :root: the tokens derived from --u (--bar-h, --fs-*) are declared there, and
+  // a custom property is substituted where it is declared.
+  const designHeight = isDevice ? screen.h : area.h;
   useLayoutEffect(() => {
     const root = document.documentElement;
-    if (screen.mode === 'device') root.style.setProperty('--u', `${screen.h / 100}px`);
-    else root.style.removeProperty('--u');
+    if (designHeight > 60) root.style.setProperty('--u', `${designHeight / 100}px`);
     return () => {
       root.style.removeProperty('--u');
     };
-  }, [screen]);
-  const [dev, setDev] = useState(
-    () => new URLSearchParams(window.location.search).get('dev') !== '0',
-  );
+  }, [designHeight]);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('screen', isDevice ? `${screen.w}x${screen.h}` : 'fill');
+    window.history.replaceState(null, '', url);
+  }, [screen, isDevice]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'd') setDev((v) => !v);
       else if (e.key === 'm') setView((v) => (v === 'home' ? 'map' : 'home'));
-      else if (e.key === 'Escape') setView('home');
+      else if (e.key === 'Escape' || e.key === 'h') setView('home');
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  return (
-    <div className="stage" data-view={view} data-fit={screen.mode} style={stageStyle}>
-      <MapSurface mode={mode} quality={screen.mode === 'device' ? scale : 1} />
+  const screenNode = (
+    <div className="stage" data-view={view}>
+      <MapSurface mode={mode} quality={isDevice ? scale : 1} />
       <TopBar title="Home" />
 
       {view === 'home' ? (
@@ -89,20 +92,42 @@ function Launcher() {
       ) : (
         <MapView onBack={() => setView('home')} />
       )}
+    </div>
+  );
+
+  return (
+    <div className="bench">
+      <div className="bench__screen" ref={benchRef}>
+        {isDevice ? (
+          <DeviceFrame
+            width={screen.w}
+            height={screen.h}
+            scale={scale}
+            onHome={() => setView('home')}
+          >
+            {screenNode}
+          </DeviceFrame>
+        ) : (
+          screenNode
+        )}
+      </div>
 
       {dev && (
-        <DevBar
-          view={view}
-          onView={setView}
-          layout={layout}
-          onLayout={setLayout}
-          mode={mode}
-          onMode={setMode}
-          following={following}
-          onRecenter={() => controller.recenter()}
-          screen={screen}
-          onScreen={setScreen}
-        />
+        <div className="bench__rail">
+          <DevBar
+            view={view}
+            onView={setView}
+            layout={layout}
+            onLayout={setLayout}
+            mode={mode}
+            onMode={setMode}
+            following={following}
+            onRecenter={() => controller.recenter()}
+            screen={screen}
+            onScreen={setScreen}
+          />
+          <span className="bench__hint">d hide · m map · h home</span>
+        </div>
       )}
     </div>
   );

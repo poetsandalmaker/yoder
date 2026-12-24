@@ -74,11 +74,17 @@ inner edge.
 URL params for reviewing states: `?layout=clock-eco|navi|phone`, `?view=home|map`,
 `?mode=day|night`, `?screen=fill|WxH`, `?dev=0|1`. Keys: `d` dev bar, `m` view, `Esc` home.
 
-## Screen fitting
+## Bench and screen fitting
 
-- Default `fill`: fluid, `--u: 1vh`, fills any window. This is the device behaviour.
-- `?screen=1280x480` (device mode): the stage is laid out at exactly WxH CSS px and
-  `scale()`d to fit, letterboxed. `--u` becomes `height/100 px`.
+- The app is a workbench (`src/bench/`): head unit bezel + hard Home key centred on a
+  backdrop, dev controls in a rail underneath. Nothing overlaps the screen — keep it
+  that way, the user asked for controls to live off-screen.
+- Default is device mode at the user's real head unit: **1024x600** (`HEAD_UNIT` in
+  `dev/screen.ts`). The stage is laid out at exactly WxH CSS px and the whole bezel is
+  `scale()`d to fit the bench, measured with a ResizeObserver on `.bench__screen`.
+- `?screen=fill` drops the bezel and fills the bench (how it runs on the device).
+- `--u` is always derived from the screen height (device: target h, fill: measured
+  bench height), never from `vh`.
 
 **Gotcha:** `--u` must be overridden on `document.documentElement`, not on `.stage`.
 `--bar-h`, `--gutter`, `--radius` and every `--fs-*` are declared in `:root` with

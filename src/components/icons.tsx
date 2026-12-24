@@ -154,3 +154,13 @@ export function PlayIcon() {
     </svg>
   );
 }
+
+export function HouseIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...stroke} aria-hidden>
+      <path d="M4.2 10.6 12 4l7.8 6.6" />
+      <path d="M6.4 9.6V19h11.2V9.6" />
+      <path d="M10.2 19v-5.2h3.6V19" />
+    </svg>
+  );
+}

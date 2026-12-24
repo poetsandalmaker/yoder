@@ -21,8 +21,8 @@ npm run typecheck
 | Home / widgets (default) | `?layout=clock-eco` (default), `?layout=navi`, `?layout=phone` |
 | Fullscreen map | `?view=map`, or tap the navi tile, or press `m` |
 
-Dev overlays: `?dev=1` shows the control bar (hidden by default with `?dev=0`).
-Keys: `d` toggles it, `m` switches view, `Esc` returns home.
+The controls live in a rail *below* the screen, never over it. `?dev=0` hides the
+rail entirely. Keys: `d` toggles the rail, `m` switches view, `h` / `Esc` go home.
 
 | Param | Values |
 | --- | --- |
@@ -32,26 +32,35 @@ Keys: `d` toggles it, `m` switches view, `Esc` returns home.
 | `screen` | `fill` (default) \| `1024x600` \| `1280x480` \| any `WxH` |
 | `dev` | `1` \| `0` |
 
-## Fitting the screen
+## The bench
 
-Two modes, chosen with `?screen=` or the dev bar:
+The mockup is a workbench, not a full-bleed page. The head unit — a bezel with a
+hard Home key in the chin — is centred on a dark backdrop, and the dev controls sit
+in a rail underneath it. Nothing overlaps the screen.
 
-- **fill** (default) — the launcher fills whatever window it is given. This is what
-  runs on the head unit, where the window *is* the screen.
-- **device** — `?screen=1280x480` lays the launcher out at exactly that many CSS
-  pixels and scales it to fit the window, letterboxed, so you see the true
-  proportions of a specific head unit on any monitor. The design unit becomes
-  `--u = height / 100 px`, and the map canvas is rendered at a matching backing
-  resolution so it stays crisp when scaled up.
+- **Home key**: the round key bottom-left of the bezel. It is the mock hardware
+  home button; pressing it returns to the Home page from any view.
+- **Rail**: view, widget layout, map style, target screen. `d` hides it, which also
+  lets the head unit grow to fill the bench.
 
-Presets in the dev bar: 1024x600, 1280x720, 1920x720, 2400x1080. Anything else via
-the URL, e.g. `?screen=1280x480`.
+Two screen modes, chosen in the rail or with `?screen=`:
+
+- **device** (default) — `1024x600`, the head unit. The launcher is laid out at
+  exactly that many CSS pixels and the whole unit is scaled to fit the window, so
+  proportions are true on any monitor. `--u = height / 100 px`, and the map canvas
+  renders at a matching backing resolution so it stays crisp when scaled up.
+- **fill** — no bezel, the launcher fills the bench. This is how it runs on the
+  device itself, where the window *is* the screen.
+
+Presets: 1024x600 (head unit), 1280x720, 1920x720, 2400x1080, fill. Anything else
+via the URL, e.g. `?screen=1280x480`.
 
 ## Structure
 
 ```
 src/
-  styles/tokens.css      all design tokens; --u is 1% of viewport height
+  styles/tokens.css      all design tokens; --u is 1% of the screen height
+  bench/                 workbench: device frame (bezel + Home key), bench css
   styles/global.css      reset, stage, transitions
   components/
     TopBar.tsx           persistent bar: title, time, status cluster
