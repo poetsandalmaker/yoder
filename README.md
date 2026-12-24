@@ -13,7 +13,7 @@ native rewrite, the mockup is also the executable spec for that work.
 | `AGENTS.md` | constraints, measurements, and the decisions behind them |
 
 Releases are published here as GitHub Releases, one universal APK each, named
-`alpha-YYYY.MM.DD`. The launcher's updater will read them.
+`alpha-YYYY.MM.DD.HHMM` in Mountain Time. The launcher's updater will read them.
 
 ## Run
 

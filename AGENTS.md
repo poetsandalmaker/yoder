@@ -15,16 +15,27 @@ move to `mockup/` in one commit.
 **Releases are how the unit gets the app.** No adb, so GitHub Releases on this repo are the
 distribution and update channel: one universal APK per release, published as an asset.
 
-- Version scheme: **`alpha-YYYY.MM.DD`**, date based. `versionCode` is the same date as an
-  integer (`20261224`), which is monotonic and fits in an int. A second build on the same day
-  appends a counter (`2026122401`) so the code still increases.
+- Version scheme: **`alpha-YYYY.MM.DD.HHMM`** in **America/Denver**, 24-hour, minute
+  resolution. More than one alpha lands per day, so the date alone is not enough.
+- `versionCode` is **minutes since 2026-01-01 00:00 America/Denver** — `2026-12-24 15:30` is
+  `515010`. A timestamp cannot be the code itself: `versionCode` is a signed 32-bit int, tops
+  out at 2,147,483,647, and `202612241530` is a hundred times that. Minutes fit until the year
+  6080 and rise by one a minute, so they are monotonic with no bookkeeping.
+- Two releases must be at least a minute apart or they collide in `versionCode`; the label's
+  minute resolution is the natural floor anyway.
+- Gradle derives both from `ZonedDateTime.now(ZoneId.of("America/Denver"))`, never from the
+  machine clock, which is UTC here. The zone handles DST: the label can repeat during the
+  fall-back hour, the code cannot.
 - The updater reads `releases/latest`, compares `versionCode`, downloads the APK and hands it
   to the package installer. `latest` ignores drafts and pre-releases, so those are safe to use
   while a build is being checked.
 - Unauthenticated GitHub API allows 60 requests an hour per IP; a manual check is fine, a
   polling loop is not.
-- **Every release must be signed with the same key** or Android refuses to install over the
-  old one. The keystore never enters the repo.
+- **Every release must be signed with the same key.** Android refuses to install an APK over
+  one signed by a different key (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`). Losing the key costs
+  one uninstall and reinstall, which takes the launcher's own settings with it and nothing
+  else — it does **not** wipe the unit. That only applies to apps baked into the system image,
+  and ours is a normal user app. The keystore never enters the repo.
 
 ## Reference materials (IMPORTANT)
 
