@@ -203,6 +203,7 @@
   transform: rotate(180deg);
 }
 
+/* the fade belongs to the whole view, so it runs unbroken behind the column */
 .setup__panel-col {
   position: relative;
   flex: 1;
@@ -217,7 +218,6 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding-top: calc(var(--u) * 0.6);
-  background: var(--panel-bg);
   scrollbar-width: none;
 }
 

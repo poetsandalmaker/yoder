@@ -289,6 +289,28 @@ component driven by data, not Setup-specific code. Anything that differs between
 Audio must be a data difference, not a branch inside the view. Confirmed: Audio keeps the
 same furniture rules as Setup.
 
+## Test device (2026-12-24)
+
+Primary testing is a **Pixel 6A on the latest LineageOS**, not the head unit. The unit is the
+target, the phone is where we iterate. What that changes:
+
+- **One universal APK.** `abiFilters` carries arm64-v8a and armeabi-v7a together, no ABI
+  splits, minSdk 28, targetSdk current. The phone is 64-bit, the unit is 32-bit only.
+- **Anything that changed between API 28 and current needs a branch**, or it will work on one
+  and not the other: the home role (`RoleManager` on 29+, `ACTION_HOME_SETTINGS` on 28),
+  `POST_NOTIFICATIONS` (33+), edge-to-edge (enforced 35+), back handling
+  (`OnBackPressedDispatcher` covers both), and display-cutout insets (the phone has a punch
+  hole, the unit has none).
+- **Layout rule:** vertical metrics in `u` (height/100), horizontal metrics in percent of
+  width or in `u` with clamps — never width derived from height alone. The phone's landscape
+  is 2.22:1 against the unit's 1.71:1, so the same UI gets wider, not bigger. Type sizes in px
+  from `u`, not sp, so the design is identical on both and ignores the phone's font scale.
+- **The phone is roughly ten times the unit** and will hide every performance and memory
+  mistake. The unit's limits stand: 128m heap growth limit, Mali-T720, 32-bit.
+- **adb works on the phone and not on the unit.** Screenshots, `dumpsys gfxinfo` and the
+  layout inspector are phone-only, so nothing counts as verified until it runs on the unit.
+- **Rotation:** lock to landscape, handle `configChanges` ourselves.
+
 ## Firmware analysis (2026-12-24)
 
 The OTA zip is an MTK block OTA: `system.new.dat.br` + `system.transfer.list`, `vendor.*`,
