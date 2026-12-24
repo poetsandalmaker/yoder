@@ -130,8 +130,10 @@ so the map shows through them, softened. That is a single layer behind the tiles
 cut around any tile that bleeds through it.
 
 A widget flagged `bare` in the registry (currently the navi tile) has no margin
-and no shade, so it runs straight from the top bar to the screen edges and the
-centre line stops where it does.
+and no shade. It fills its half exactly — top bar to screen edges, and its inner
+edge on the centre line — and its control rail sits flush against that left edge,
+so the rail lands on the screen edge when the tile is in the left half and on the
+centre line when it is in the right half.
 
 ## Not done yet
 

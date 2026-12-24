@@ -103,8 +103,11 @@ URL params for reviewing states: `?layout=clock-eco|navi|phone`, `?view=home|map
   scrims, they cannot dim the outer margin without dimming the navi window.
 - `.page-divider` is the hairline bisecting the centre gap; it is hidden when a
   tile bleeds through the centre (`[data-bleed]`).
-- Bare tiles (navi) carry no border and negative margins so they bleed over the
-  page margin to the screen edges.
+- Bare tiles (navi) carry no border and negative margins on all four sides, so the
+  tile spans its half exactly: its left edge is the half boundary — the screen
+  edge when the tile is on the left, the centre line when on the right.
+- The navi's `MapRail` is always `side="left"` and therefore flush against that
+  boundary. Do not flip it by the tile's side; it is the same edge in both cases.
 - Touch: body is `touch-action: pan-y` so native pull-to-refresh works; only
   `.map-layer` is `none`. Never set `overscroll-behavior: none` globally.
 

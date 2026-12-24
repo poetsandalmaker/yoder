@@ -49,7 +49,11 @@
   overflow: hidden;
 }
 
-/* the navi tile is a window: no shade, no margin, straight to the screen edges */
+/*
+  The navi tile is a window: no shade, no margin, straight to the screen edges and
+  to the centre line, so its left edge is the half's boundary rather than the
+  inset column edge the other tiles sit on.
+*/
 .cell--bare {
-  margin: calc(var(--page-margin) * -1) calc(var(--page-margin) * -1) calc(var(--page-margin) * -1) 0;
+  margin: calc(var(--page-margin) * -1);
 }

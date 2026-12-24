@@ -4,11 +4,12 @@ import { useMapController } from '../map/MapContext';
 import './widgets.css';
 
 type Props = {
+  /** unused: the rail is always on the window's left edge */
   side?: 'left' | 'right';
   onExpand?: () => void;
 };
 
-export function NaviWidget({ side = 'right', onExpand }: Props) {
+export function NaviWidget({ onExpand }: Props) {
   const controller = useMapController();
   const ref = useRef<HTMLDivElement>(null);
   const pressOrigin = useRef<{ x: number; y: number } | null>(null);
@@ -34,7 +35,9 @@ export function NaviWidget({ side = 'right', onExpand }: Props) {
         if (Math.hypot(e.clientX - origin.x, e.clientY - origin.y) < 10) onExpand();
       }}
     >
-      <MapRail side={side === 'right' ? 'left' : 'right'} />
+      {/* the rail hugs the window's left edge: the screen edge when the tile is
+          on the left, the screen's centre line when it is on the right */}
+      <MapRail side="left" />
     </div>
   );
 }
