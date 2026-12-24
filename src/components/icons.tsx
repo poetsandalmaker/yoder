@@ -58,8 +58,8 @@ export function MinusIcon() {
 export function ReturnIcon() {
   return (
     <svg viewBox="0 0 24 24" {...stroke} aria-hidden>
-      <path d="M16.5 5.5v5.2a3.8 3.8 0 0 1-3.8 3.8H7" />
-      <path d="m10.8 10.6-3.9 3.9 3.9 3.9" />
+      <path d="M9 8h6.9a4.1 4.1 0 0 1 0 8.2h-4.6" />
+      <path d="M9.6 3.9 4.4 8l5.2 4.1z" fill="currentColor" stroke="none" />
     </svg>
   );
 }

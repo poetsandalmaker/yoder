@@ -43,7 +43,7 @@ import './SetupView.css';
 */
 type Row =
   | { kind: 'header'; label: string }
-  | { kind: 'nav'; label: string; strong?: boolean; page: string }
+  | { kind: 'nav'; label: string; page: string }
   | { kind: 'pick'; label: string; values: string[]; value: number; preview?: 'theme' }
   | { kind: 'toggle'; label: string; on: boolean }
   | { kind: 'grant'; label: string; on: boolean; system: 'home' | 'location' | 'install' };
@@ -159,7 +159,7 @@ const categories: Category[] = [
     panel: {
       title: 'General',
       rows: [
-        { kind: 'nav', label: 'Clock', strong: true, page: 'clock' },
+        { kind: 'nav', label: 'Clock', page: 'clock' },
         { kind: 'pick', label: 'Language', values: ['English', 'Español', 'Français'], value: 0 },
         { kind: 'nav', label: 'Customize Home Screen', page: 'customize' },
         { kind: 'pick', label: 'Theme Setting', values: themeNames, value: 0, preview: 'theme' },
@@ -840,9 +840,7 @@ function RowView({
   return (
     <button
       type="button"
-      className={`setup-row setup-row--tap${open ? ' is-open' : ''}${
-        row.kind === 'nav' && row.strong ? ' is-strong' : ''
-      }`}
+      className={`setup-row setup-row--tap${open ? ' is-open' : ''}`}
       onClick={onPress}
     >
       <span className="setup-row__label">{row.label}</span>

@@ -256,6 +256,26 @@ flex `gap`, `aspect-ratio`, `backdrop-filter`), which is the standing argument a
 shipping the mockup inside a WebView shell. The app is a native Kotlin rewrite; the mockup
 is the spec.
 
+## Measurements taken off the references (2026-12-24)
+
+Ratios are what matter, so everything is expressed in `u` (screen height / 100) after
+dividing by the reference's own scale. Setup split view, from `06-setup-list-panel.png`:
+category list 55u, panel 97u, scroll column **17u** (was 11u), chevron buttons 8.8u,
+scroll thumb 2u wide and rounded. Sub-page return chip, from `07-clock-subpage.png`:
+16u wide by 10.8u tall, inset about 0.6u in a 17u column, glyph 6u.
+
+The return glyph is an arrow whose shaft runs right, U-turns down and comes back left,
+with a filled triangular head on the upper stroke. It is not a chevron on a bent line.
+
+No row is bold in the reference, including Clock. `strong` was an invention and is gone.
+
+## Reusable split view (requirement, 2026-12-24)
+
+The Setup split view is not Setup's. The Audio page reached from the Menu uses the same
+view, so the category list + rows panel + scroll column + page transitions must be one
+component driven by data, not Setup-specific code. Anything that differs between Setup and
+Audio must be a data difference, not a branch inside the view.
+
 ## Firmware analysis (2026-12-24)
 
 The OTA zip is an MTK block OTA: `system.new.dat.br` + `system.transfer.list`, `vendor.*`,
