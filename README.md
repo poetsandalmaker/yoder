@@ -66,7 +66,9 @@ hard Home key in the chin — is centred on a dark backdrop, and the dev control
 in a rail underneath it. Nothing overlaps the screen.
 
 - **Home key**: the round key bottom-left of the bezel. It is the mock hardware
-  home button; pressing it returns to the Home page from any view.
+  home button. From any other view it returns to Home; pressed while already on
+  Home it opens the Menu, and a further press comes back. (`h` / `Esc` stay a
+  plain way out of anywhere — Escape should never land you in a menu.)
 - **Rail**: view, widget layout, map style, reload, target screen. `d` hides it,
   which also lets the head unit grow to fill the bench.
 

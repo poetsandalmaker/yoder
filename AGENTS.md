@@ -106,6 +106,9 @@ URL params for reviewing states: `?layout=clock-eco|navi|phone`, `?view=home|map
   tile and ~6.5% fullscreen, rail buttons ~6.2u. Rail is 12u everywhere.
 - `--bar-h` is 14u, not 16u: the reference bar is ~13.8u. A 16u bar makes the
   clock look oversized next to the tiles.
+- Home key (`pressHome` in `App.tsx`, the bezel button): Home → Menu, everything
+  else → Home. Keyboard `h`/`Esc` only ever goes Home. Don't collapse the two —
+  the asymmetry is deliberate.
 - Menu: `src/views/MenuView.tsx` + `MenuView.css`, `?view=menu`, key `n`, DevBar
   button. Six tiles, **4 across at every aspect** (never re-flow to 2 — that was
   tried and rejected), **square tiles** (`aspect-ratio: 1`), 140.5u-wide centred

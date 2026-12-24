@@ -82,6 +82,10 @@ function Workbench() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  // The Home key is a way out of anywhere, and on Home itself it opens the menu —
+  // the app grid is one press away, which is the behaviour of the real unit.
+  const pressHome = () => setView((v) => (v === 'home' ? 'menu' : 'home'));
+
   const openMenu = (id: MenuId) => {
     // only Destination has somewhere to go in the mockup
     if (id === 'destination') setView('map');
@@ -117,7 +121,7 @@ function Workbench() {
             height={screen.h}
             scale={scale}
             chrome={chrome}
-            onHome={() => setView('home')}
+            onHome={pressHome}
           >
             {screenNode}
           </DeviceFrame>
