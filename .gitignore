@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.DS_Store
+*.local
+
+# android/keystore/ is committed on purpose — see its README before ignoring it
+
+# android build output and machine-specific SDK path
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/
+*.iml

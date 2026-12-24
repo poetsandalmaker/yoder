@@ -1,0 +1,423 @@
+# Project: Toyota-style launcher for an Android head unit
+
+Web-based mockup first, Android launcher later. Target display 1024x600, but layout must be
+resolution independent (testing later on a phone with a much wider aspect ratio).
+
+## Repository and releases
+
+The repo is `poetsandalmaker/yoder`, default branch `main`. Work lands by PR — nothing is
+pushed straight to `main`.
+
+The mockup sits at the repo root for now (`src/`, `design/`, `package.json`); the Android
+project will be `android/`. If that ordering gets awkward once the app exists, the mockup can
+move to `mockup/` in one commit.
+
+**Releases are how the unit gets the app.** No adb, so GitHub Releases on this repo are the
+distribution and update channel: one universal APK per release, published as an asset.
+
+- Version scheme: **`alpha-YYYY.MM.DD.HHMM`** in **America/Denver**, 24-hour, minute
+  resolution. More than one alpha lands per day, so the date alone is not enough.
+- `versionCode` is **minutes since 2026-01-01 00:00 America/Denver** — `2026-12-24 15:30` is
+  `515010`. A timestamp cannot be the code itself: `versionCode` is a signed 32-bit int, tops
+  out at 2,147,483,647, and `202612241530` is a hundred times that. Minutes fit until the year
+  6080 and rise by one a minute, so they are monotonic with no bookkeeping.
+- Two releases must be at least a minute apart or they collide in `versionCode`; the label's
+  minute resolution is the natural floor anyway.
+- Gradle derives both from `ZonedDateTime.now(ZoneId.of("America/Denver"))`, never from the
+  machine clock, which is UTC here. The zone handles DST: the label can repeat during the
+  fall-back hour, the code cannot.
+- The updater reads `releases/latest`, compares `versionCode`, downloads the APK and hands it
+  to the package installer. `latest` ignores drafts and pre-releases, so those are safe to use
+  while a build is being checked.
+- Unauthenticated GitHub API allows 60 requests an hour per IP; a manual check is fine, a
+  polling loop is not.
+- **Signing: one key, committed to the repo on purpose** at `android/keystore/`, credentials
+  and all. The user's priority is never having to manage it, and the repo is the only store
+  that outlives this sandbox. See that directory's README for the reasoning and the cost.
+  SHA-256 `1B:53:80:71:…:08:10:C3`, alias `yoder`, valid to 2126.
+- **Never rotate that key.** Android refuses an update signed by a different certificate
+  (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`); the remedy is uninstall and reinstall, losing the
+  launcher's settings and nothing else. It does **not** wipe the unit — that is only true of
+  apps in the system image, and ours is a normal user app.
+
+## Reference materials (IMPORTANT)
+
+The user's Google Drive folder for reference material (screenshots, videos, mockups):
+
+  https://drive.google.com/drive/folders/1w-Qp7pGfm4LgV_ZjDqLWQGV7vlHk83Qe
+
+Any time the user says "the Google drive folder", "my drive folder", "reference folder", etc.,
+this is the folder. It is shared publicly and can be pulled without auth:
+
+    python3 -m gdown --folder "https://drive.google.com/drive/folders/1w-Qp7pGfm4LgV_ZjDqLWQGV7vlHk83Qe" -O /tmp/drive
+
+Screenshots are captures of YouTube videos of OEM Toyota (Entune / Touch 2 era) multimedia
+systems, so they are soft, slightly keystoned, and include the display bezel.
+
+Locally vendored copies live in `design/reference/` (uncommitted working copies):
+
+| file | content |
+| --- | --- |
+| 01-menu-tile-grid.png | "Menu" page: 6 nav tiles over dimmed map, Display button, Radio/SXM strip |
+| 02-home-widgets-clock-scout-eco.png | Home: clock (full-left) + Scout GPS Link + Eco MPG/Range |
+| 03-home-widgets-phone-audio.png | Home: Scout/phone (full-left) + Register Phone + Audio Off |
+| 04-home-widgets-navi-half.png | Home: Alexa + weather (left quarters) + Navi widget (full-right) |
+| 05-map-fullscreen-address.png | Fullscreen map: no top bar, floating clock chip, address panel, zoom/compass rail |
+
+## UI structure being reproduced
+
+Home = moving map + two subviews:
+1. **Widgets** - opaque top bar (time + page title "Home"), grid of widgets over a shaded map.
+2. **Fullscreen map** - top bar hides; time survives as a small floating chip.
+
+Top bar is a persistent element across the launcher, except fullscreen map.
+
+Widget grid: 2x2 even quarters; a widget may span a full vertical half. Known widgets:
+clock, phone, eco, audio, weather. The **Navi widget is special**: instead of an opaques card it
+lets the map show through and adds map controls (compass, zoom +/-) as a vertical rail on its
+inner edge.
+
+## Measured design tokens (from 02/04/05, normalised)
+
+- Top bar: solid #0B0B0D, ~16% of screen height (~96px at 600h). Title left, large bold time
+  right, status cluster far right (DCM/DCM badges, signal bars, wifi, battery).
+- Widget card: vertical gradient #0E1214 -> #262A51, halftone dot band across the bottom ~18%,
+  ~1-2px light border #C9CCE0, near-square corners (~4px radius), light bottom inner edge.
+- Gutter/frame between cards: light lavender-grey ~#9A98AC, ~6-8px, forms one framed panel.
+- Text: #F3F2FF-ish white; periwinkle accent for buttons ~#7C8CC8; gold ~#D9C87A for the
+  Scout GPS Link mark.
+- Map appears in both light (day) and very dark (night) styling; assume day/night theming.
+- Typography is *not* Toyota Type (user has confirmed); exact face unidentified. Inter is the
+  working substitute.
+
+## Stack and conventions (agreed)
+
+- Vite + React + TypeScript, no UI library, plain CSS files imported per component.
+- Android will be a **native rewrite**, so this codebase is the executable spec: keep each
+  widget self-contained, keep layout declarative, avoid clever abstractions.
+- Layout is resolution independent by construction: `--u: 1vh` in `tokens.css` and every size
+  is a multiple of it. Never hardcode px for layout.
+- Font: Inter for now (user has their own font, unidentified OEM face). Swap via `--font`.
+- Dark theme only; the top bar is pure black in every theme.
+- Theming: four hues (`blue` default, `amber`, `red`, `green`) and they live in
+  `styles/themes.css` as `[data-theme='…']` token blocks, keyed off the attribute
+  App puts on `.stage`. Never write a hue into a component stylesheet — it goes in
+  as a token or the theme will half-apply. The themed tokens are `--title-ink`
+  (the bar title is tinted — see the OEM red screenshot), `--accent`,
+  `--accent-ink`, `--accent-lit` (switch fills, scroll thumb), `--accent-deep`
+  (the open picker row, gradient bottoms), `--accent-chip`, the settings
+  surfaces (`--panel-bg`, `--col-bg`, `--list-bg`, `--list-sel`,
+  `--list-sel-ink`, `--rule`), and the card (`--card-mid`, `--card-bottom`,
+  `--card-glow`, `--card-inner`, `--dot`). `--gold` and the inks are
+  deliberately fixed: house colours, and white on dark reads the same in all
+  four themes.
+- The expanded picker list sits on its own light plane (`--opts-bg` /
+  `--opts-ink` / `--opts-rule` / `--opts-radio`), as it does in the OEM: the
+  choices lift off the panel in every theme, so those four are on `:root`, not
+  per-theme. The open row above it is a solid `--accent-deep` fill with white
+  ink, also per the reference.
+- Modernised, not pixel-faithful: same language and proportions, crisper type, finer halftone.
+
+## Run
+
+    npm install
+    npm run dev      # port 12000 (dev), 12001 (preview)
+    npm run build
+    npm run typecheck
+
+URL params for reviewing states: `?layout=clock-eco|navi|phone`, `?view=home|map`,
+`?mode=day|night`, `?screen=fill|WxH`, `?dev=0|1`. Keys: `d` dev bar, `m` view, `Esc` home.
+
+## Bench and screen fitting
+
+- The app is a workbench (`src/bench/`): head unit bezel + hard Home key centred on a
+  backdrop, dev controls in a rail underneath. Nothing overlaps the screen — keep it
+  that way, the user asked for controls to live off-screen.
+- Default is device mode at the user's real head unit: **1024x600** (`HEAD_UNIT` in
+  `dev/screen.ts`). The stage is laid out at exactly WxH CSS px and the whole bezel is
+  `scale()`d to fit the bench, measured with a ResizeObserver on `.bench__screen`.
+- `?screen=fill` drops the bezel and fills the bench (how it runs on the device).
+- `--u` is always derived from the screen height (device: target h, fill: measured
+  bench height), never from `vh`.
+- Bezel furniture (pad, chin, Home key) is sized in **screen** px so it stays
+  tappable when the unit is small; only the stage inside the glass is scaled.
+  Do not move those back into design units.
+- The rail wraps and scrolls (`touch-action: pan-y`, because body is `none`), and
+  the dev bar wraps per group, so narrow screens never hide a control.
+- Map drag deltas are divided by the stage scale (`MapController.quality`) before
+  being converted to world units.
+- Widget page spacing is one number: `--page-margin`, carried by each half on all
+  sides. Screen edges get 1x, tiles stacked within a half get 1x, and the two
+  halves meet for 2x, so the centre gap is widest. At 1024x600: 12 / 12 / 24.
+  Do not make the row gap 2x — it looks wrong against the reference.
+- No rounded corners on UI: `--radius: 0`, square chips/pills, square glass.
+- Type is a seven-step ladder in `--u` (micro 2.4 / caption 2.8 / body 3.9 /
+  head 5 / display 6.9 / time 10 / clock 14.4). Never set a raw font size in a
+  component and never scale a step with `em` or a multiplier — that is how 18 and
+  19px appeared side by side. Glyphs: `--glyph-sm/md/lg/xl` = 3.6/5/6.2/7.4u.
+- Reference calibration: card titles read ~0.8x the bar title (they were 0.57x
+  before the ladder), the clock is ~14u, the map rail is ~8% of width in the navi
+  tile and ~6.5% fullscreen, rail buttons ~6.2u. Rail is 12u everywhere.
+- `--bar-h` is 14u, not 16u: the reference bar is ~13.8u. A 16u bar makes the
+  clock look oversized next to the tiles.
+- Home key (`pressHome` in `App.tsx`, the bezel button): Home → Menu, everything
+  else → Home. Keyboard `h`/`Esc` only ever goes Home. Don't collapse the two —
+  the asymmetry is deliberate.
+- Setup: `src/views/SetupView.tsx` + `SetupView.css` (`?view=setup`, key `s`,
+  reached from the Menu's Setup tile). Row height is one shared token
+  (`--row-h` 13.4u) for both columns — do not let the list and panel drift.
+  List width `min(55u, 42%)`, scroll column 11u, panel takes the rest. The list
+  is **paged, not scrolled**: items render from an `offset` and the chevrons are
+  rendered *in place of* an item row (same height), only when `offset > 0` /
+  more content follows. Each page is a `.setup__page` layer; paging keeps the
+  old layer mounted as `--out` and slides both by their own height (260ms), then
+  drops the old one on a 320ms timer. Do not go back to slicing a single list —
+  that swaps pages instantly and the column flashes. The last page pages to `total - slots + 1` so no blank
+  slots appear. The panel is a native scroll container (hidden scrollbar) with a
+  custom column beside it; its chips page by `clientHeight`. Labels are
+  `--fs-head` — measured, do not bump to display, long rows ellipsize.
+  Row behaviour is read off the row's own furniture, keep it that way: a chevron
+  = picker (choices open in place as `.setup-opt` rows on the same `--row-h`,
+  radios left, the picker row gets `.is-open` and a flipped chevron, opening
+  scrolls the last option into view); a switch = toggles in place; neither = a
+  full page (`pages` map, `pageId` state) that hides the list, takes the bar
+  title via `onTitle` and puts a return chip in the scroll column's top slot.
+  Sub-pages hide the scroll column's track when they do not overflow. Selecting
+  a choice closes the picker. Settings state is per panel, not global — the
+  Clock page and General do not share their Time Zone.
+  The two halves are stacked layers, not alternatives: `.setup__split` holds the
+  list and panel, `.setup__sub` slides over it from the right (260ms) and slides
+  back out on the way home, which is why both are mounted and why each scroll
+  container needs its own `useScroller` ref. The outgoing layer is dropped on a
+  timer, never on `animationend` (reduced motion never fires it). Choices unroll
+  by animating `.setup-opts` height from 0 to `--opts-h`; the last choice is
+  pulled into view on a timer after that, not during, because the height is not
+  final until the unroll ends. The back chip is a rectangle the full width of
+  the scroll column (`--radius` stays 0); the page up/down chips stay circles.
+- Menu: `src/views/MenuView.tsx` + `MenuView.css`, `?view=menu`, key `n`, DevBar
+  button. Six tiles, **4 across at every aspect** (never re-flow to 2 — that was
+  tried and rejected), **square tiles** (`aspect-ratio: 1`), 140.5u-wide centred
+  block (32.5u tiles), 3.5u gaps, 11.5u line icons, head-step labels. Tile size
+  is bounded by the vertical budget (bar 14u + gap + 2 rows + gap + pill +
+  bottom = 100u); 140.5u is the largest block that fits. Do not go back to
+  188:177 — squares were asked for explicitly. The `Display` pill is a capsule
+  (`border-radius: 999px`) — the deliberate exception to the square-everything
+  rule — and is pinned to the bottom with `margin-top: auto`.
+- Landscape is the target; portrait only has to be sane. `--u` is 1% of height,
+  which suits the fluid widget grid but not the fixed-proportion bar and menu
+  block, so those cap by width: `.topbar/.widget-grid/.menu-view { --bh }` and
+  `.menu-view { --mu: min(--u, .586cqw) }`, with `.stage` as the `cqw` container.
+  At 1024x600 and every wider aspect the caps equal the token, so landscape is
+  untouched. Do NOT put `container-type` on the tiles: it re-resolves `--mu`'s
+  `cqw` against the tile and collapses the icons.
+- Menu tile children must scale with `--mu`, not `--u` (icons 11u capped at 44%,
+  labels `min(--fs-head, 5*--mu)`), or they overflow narrow tiles. Tiles are `.card.card--flow` so they inherit the panel
+  look instead of redefining it — keep it that way. Scrim is `rgba(4,8,14,.72)`
+  with a slight blur so streets still read through, matching the reference.
+- Eco rows `flex: 1` so they fill the card, with a 4.4u top strip for the icon and
+  a 2.4u bottom inset under the last rule. The value column is a fixed 55% so
+  "26.1" and "374" line up — a plain flex row lets them drift.
+- Gaps are a translucent dark shade + backdrop blur over the map, not an opaque
+  frame colour. `.page-shade` is ONE layer behind the tiles with a hole measured
+  around any `cell--bare` tile (see `WidgetGrid.tsx`); do not go back to per-tile
+  scrims, they cannot dim the outer margin without dimming the navi window.
+- `.page-divider` is the hairline bisecting the centre gap; it is hidden when a
+  tile bleeds through the centre (`[data-bleed]`).
+- Bare tiles (navi) carry no border and negative margins on all four sides, so the
+  tile spans its half exactly: its left edge is the half boundary — the screen
+  edge when the tile is on the left, the centre line when on the right.
+- The navi's `MapRail` is always `side="left"` and therefore flush against that
+  boundary. Do not flip it by the tile's side; it is the same edge in both cases.
+- Touch: body is `touch-action: pan-y` so native pull-to-refresh works; only
+  `.map-layer` is `none`. Never set `overscroll-behavior: none` globally.
+
+**Gotcha:** `--u` must be overridden on `document.documentElement`, not on `.stage`.
+`--bar-h`, `--gutter`, `--radius` and every `--fs-*` are declared in `:root` with
+`var(--u)` inside them; a custom property's computed value is substituted where it is
+declared, so overriding `--u` further down the tree does not recompute them.
+See `README.md` for the file map.
+
+## Status
+
+- Home widgets view and fullscreen map view are built and reviewed.
+- Single map instance: `MapController` camera + one canvas; the navi tile is a bare grid cell
+  that acts as a window onto it (no card background, no shade).
+- Map is procedural (canvas), day+night palettes, live follow simulation, drag/zoom.
+- Next: Menu page (real upcoming screen, see clarification 1), then remaining pages.
+
+## User clarifications (2026-12-24)
+
+1. **Menu is the next page after Home** - it is essential for launcher navigation, so it follows
+   Home, but Home gets nailed first. Reference `01-menu-tile-grid.png` is therefore a real
+   upcoming screen, not just a styling reference.
+2. **The "Radio / SXM" strip at the bottom of `01-menu-tile-grid.png` is NOT part of the UI.**
+   It is silkscreen/text printed on the physical head unit bezel that was not cropped out.
+   Never reproduce it in any mockup.
+3. **Fullscreen map: ignore the address/coords panel and the "Enter" button** in
+   `05-map-fullscreen-address.png`. They only appear in that capture and are NOT part of the
+   default fullscreen map view. The floating time chip and the compass/zoom rail ARE in scope.
+
+## Android target (first pass)
+
+The device is an **ATOTO A5L running Android 9 (API 28)**, 1024x600 landscape.
+
+**ADB is not available on this unit.** No USB debugging, no `adb connect`. Do not plan
+around it, do not write instructions that assume it. Device facts come from two places
+only: the firmware image below, and what the user observes on the unit.
+
+**Firmware image** (the only technical source of truth for the unit):
+
+  https://drive.google.com/file/d/1wmvHfj6wy2Q-sxcMSOg_dhCTF75qikkP/view
+  file id: 1wmvHfj6wy2Q-sxcMSOg_dhCTF75qikkP
+
+Download with the Drive confirm dance: GET `drive.usercontent.google.com/download?id=<id>`
+to scrape the `uuid`, then repeat the request with `&confirm=t&uuid=<uuid>`.
+
+**The user can change the home app on the unit**, so a third-party HOME launcher is viable.
+That was the main risk and it is settled.
+
+Settled for v1:
+
+- **Widgets are dummy screens, except the clock.** The phone, eco, navi and Scout widgets
+  are placeholders that look right and go nowhere. Only the clock shows real data.
+- **Map is MapLibre with offline files, but the first pass leaves the map empty.** Get a
+  working app first, then bring the map in. Do not port the mockup's canvas renderer as a
+  stopgap — the surface is reserved and empty until MapLibre lands.
+- **Setup needs a permissions pane**: launcher role, location, and "install unknown apps"
+  (so we can ship an updater). More permissions will follow, so build the pane to grow.
+- **The status icons in the top bar reflect the connected phone.** Wired up later; for now
+  they can be static. The "DCM" chip is Toyota's data module and has no equivalent here.
+
+The mockup's CSS needs roughly **Chrome/WebView 105+** (container-query units, `inset`,
+flex `gap`, `aspect-ratio`, `backdrop-filter`), which is the standing argument against ever
+shipping the mockup inside a WebView shell. The app is a native Kotlin rewrite; the mockup
+is the spec.
+
+## Measurements taken off the references (2026-12-24)
+
+Ratios are what matter, so everything is expressed in `u` (screen height / 100) after
+dividing by the reference's own scale. Setup split view, from `06-setup-list-panel.png`:
+category list 55u, panel 97u, scroll column **17u** (was 11u), chevron buttons 8.8u,
+scroll thumb 2u wide and rounded. Sub-page return chip, from `07-clock-subpage.png`:
+16u wide by 10.8u tall, inset about 0.6u in a 17u column, glyph 6u.
+
+The return glyph is an arrow whose shaft runs right, U-turns down and comes back left,
+with a filled triangular head on the upper stroke. It is not a chevron on a bent line.
+
+No row is bold in the reference, including Clock. `strong` was an invention and is gone.
+
+Rows are **12.6u** tall, not 13.4u. Inside a row the label sits 3.7u from the panel's left
+edge and the value or switch 2.7u from its right edge; the rule under each row starts 2.4u
+in and runs to the panel's right edge.
+
+**There are no vertical rules in the split view.** The list|panel boundary is a change of
+surface, not a line, and the panel|column boundary has no surface change at all: the scroll
+furniture sits directly on the panel. `--col-bg` is gone.
+
+**The panel fades.** Navy (33,39,78) at the top to (11,13,16) at the bottom, confirmed in
+both 06 and 07. White text is the same brightness top and bottom, so it is a gradient in the
+design and not camera vignetting. `--panel-bg` is a linear-gradient per theme.
+
+## Reusable split view (requirement, 2026-12-24)
+
+The Setup split view is not Setup's. The Audio page reached from the Menu uses the same
+view, so the category list + rows panel + scroll column + page transitions must be one
+component driven by data, not Setup-specific code. Anything that differs between Setup and
+Audio must be a data difference, not a branch inside the view. Confirmed: Audio keeps the
+same furniture rules as Setup.
+
+## Android app (2026-12-24)
+
+`android/` is a Kotlin, Views, single-activity project. `com.yoder`, minSdk 28, targetSdk 35,
+landscape locked, immersive. Debug builds are signed with the release key so a test build can
+always install over an earlier one.
+
+- `design/Scale.kt` is the `u` system: one percent of window height, plus the seven-step type
+  ladder and four-step glyph ladder from the mockup's tokens. Every measurement is a multiple.
+- `design/Palette.kt` holds the four themes as data; `Theme.kt` persists the choice. Values are
+  the mockup's hex, unchanged, so the two can be compared side by side.
+- `ui/TopBarView.kt` draws the bar (14u, title left, clock and status cluster right).
+- `ui/HomeView.kt` draws a stand-in map and the widget frame. MapLibre replaces `onDraw` later.
+
+Toolchain lives outside the repo and does **not** survive a sandbox reset: JDK 17 at `~/jdk`,
+Gradle 8.9 at `~/gradle/gradle-8.9`, SDK at `~/android-sdk` (platform 35, build-tools 35.0.0).
+`android/local.properties` points at the SDK and is gitignored.
+
+Verified: `assembleDebug` produces a 5.3 MB APK, `versionName alpha-2026.12.24.1629`,
+`versionCode 515069`, signed with the committed key (SHA-256 `1b538071…`).
+
+There is no emulator here — no KVM — so the app cannot be run in this environment. First run
+happens on the user's phone.
+
+## Test device (2026-12-24)
+
+Primary testing is a **Pixel 6A on the latest LineageOS**, not the head unit. The unit is the
+target, the phone is where we iterate. What that changes:
+
+- **One universal APK.** `abiFilters` carries arm64-v8a and armeabi-v7a together, no ABI
+  splits, minSdk 28, targetSdk current. The phone is 64-bit, the unit is 32-bit only.
+- **Anything that changed between API 28 and current needs a branch**, or it will work on one
+  and not the other: the home role (`RoleManager` on 29+, `ACTION_HOME_SETTINGS` on 28),
+  `POST_NOTIFICATIONS` (33+), edge-to-edge (enforced 35+), back handling
+  (`OnBackPressedDispatcher` covers both), and display-cutout insets (the phone has a punch
+  hole, the unit has none).
+- **Layout rule:** vertical metrics in `u` (height/100), horizontal metrics in percent of
+  width or in `u` with clamps — never width derived from height alone. The phone's landscape
+  is 2.22:1 against the unit's 1.71:1, so the same UI gets wider, not bigger. Type sizes in px
+  from `u`, not sp, so the design is identical on both and ignores the phone's font scale.
+- **The phone is roughly ten times the unit** and will hide every performance and memory
+  mistake. The unit's limits stand: 128m heap growth limit, Mali-T720, 32-bit.
+- **adb works on the phone and not on the unit.** Screenshots, `dumpsys gfxinfo` and the
+  layout inspector are phone-only, so nothing counts as verified until it runs on the unit.
+- **Rotation:** lock to landscape, handle `configChanges` ourselves.
+
+## Firmware analysis (2026-12-24)
+
+The OTA zip is an MTK block OTA: `system.new.dat.br` + `system.transfer.list`, `vendor.*`,
+`boot.img`, `dtbo.img`, `scatter.txt`, `META-INF/...`. To read it: brotli-decompress the
+`.new.dat.br`, then place each op's ranges from the transfer list — the numbers after the
+command name are **destination block ranges in pairs**, not a count (`new 4,0,314,638,1348`
+means blocks 0-313 and 638-1347, and the new data is read sequentially from the `.new.dat`).
+Then read the ext4 with pytsk3 (`debugfs` needs root, which we do not have). The system
+partition is system-as-root, so `build.prop` is at `/system/build.prop`.
+
+What it says:
+
+- **MT8163** (`tb8163p3_bsp`), **32-bit only**: `abilist=armeabi-v7a,armeabi`, no arm64.
+  Every native lib we ship must have an armeabi-v7a build. Verify MapLibre still publishes
+  one before the map work starts.
+- Android 9 / API 28, security patch 2021-09-05, `user` build, `release-keys` — locked, no
+  root, no adb. Consistent with the unit's behaviour.
+- `ro.sf.lcd_density=160` (mdpi), so **1dp = 1px** and 1024x600 is also 1024x600dp.
+- GLES 3.1 (`ro.opengles.version=196609`) — fine for MapLibre.
+- **GMS and Play Store are installed** (`GmsCore`, `Phonesky`, `GoogleServicesFramework`,
+  `FusedLocation`). A Play internal-testing track is a real update path, and the system
+  WebView could in principle update.
+- **WebView is 66.0.3359.158** — this is the concrete reason the WebView shell route is out:
+  the mockup's CSS needs ~Chrome 105.
+- Stock launcher is **`com.hcn.auto.launcher`** (`HLauncher`, priv-app, a Launcher3 fork)
+  with `action.hcn.launcher.freeform.*` and its own theme engine (`com.hcn.auto.theme`,
+  `AutoTheme_MD03_yufeng`). Vendor namespace is `com.hcn.*`.
+- Vendor app family: `AutoCan` + `AutoCanUpgrade` (CAN bus), `AutoSwc` (steering wheel),
+  `AutoRadio`, `AutoMediaPlayer`, `AutoSource`, `AutoSetting`, `AutoMcuUpgrade`, `AutoUpdate`,
+  `HEQ` (DSP), `zlink6` (CarPlay/Android Auto), `drive_chat_a5l`, `AdupsFota`/`Rsota` (OTA).
+- No platform signing keys in the image, only the OTA public cert. Signing as a system app is
+  not achievable from this file — that idea is dead.
+- RAM is not recorded in the image. Still needs confirming from the unit's About screen.
+
+Answered since (2026-12-24):
+
+- **RAM is 2GB.** The 256m dalvik heap in build.prop was misleading.
+- **Classic Views, not Compose.** The user asked for whichever is more native; Views is the
+  leaner of the two and suits an absolutely-positioned, percentage-based layout.
+- **Package `yoder`, app name "Yoder".** Avoid "Toyota" in either.
+- **Permissions is a page, not a wizard** — a wizard may come later. It is three switches
+  (Default Home App, Location, Install Apps) that only mirror Android; tapping hands off to
+  the system screen that owns the grant. Mocked up, with the system screens drawn as
+  labelled stand-ins (`src/components/SystemSheet.tsx`).
+- **No CAN decoder box.** Eco will eventually read a Bluetooth OBD-II dongle. Not now.
+- **Map: MapLibre against their weekly planet file**, extracting scopes at chosen detail
+  levels, imported by USB or downloaded. Not now — the map surface stays empty.
+- **No stock apps in the Menu yet.**
+- **Boot:** being the default HOME is enough; Android starts the HOME app itself. A
+  BOOT_COMPLETED receiver is only needed if we are *not* home, so it is not part of v1.

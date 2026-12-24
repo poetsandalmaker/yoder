@@ -1,0 +1,113 @@
+/*
+  Themes. Everything a hue touches is a token here and nowhere else: the accent
+  that fills selections, the four surfaces the settings split is built from, the
+  widget card's gradient, glow and halftone dots, and the title in the top bar.
+
+  Blue is the reference theme and the default. The other three retint the same
+  structure rather than restyling it — same contrasts, same weights, different
+  hue — so nothing needs re-measuring between themes.
+
+  Red is matched to the OEM screenshot: a near-black panel, a maroon category
+  column, crimson on the selected category and the open picker row, a crimson
+  thumb, and a crimson title. Amber and green follow that same relationship
+  rather than inventing their own.
+
+  Ink and type stay put across themes: white on dark reads the same in all four.
+*/
+
+/* The expanded list sits on its own light plane, as it does in the OEM — the
+   choices lift off the panel in every theme, so this one is not per-theme. */
+:root {
+  --opts-bg: #a9a4b8;
+  --opts-ink: #16131a;
+  --opts-rule: rgba(22, 19, 26, 0.16);
+  --opts-radio: rgba(255, 255, 255, 0.45);
+}
+
+[data-theme='blue'] {
+  --title-ink: #f4f4f6;
+
+  --accent: #7e8ecb;
+  --accent-ink: #0b0d14;
+  --accent-lit: #9aa2d8;
+  --accent-deep: #5b6ca8;
+  --accent-chip: rgba(126, 142, 203, 0.62);
+
+  --panel-bg: linear-gradient(180deg, #21274e 0%, #0b0d10 100%);
+  --list-bg: #35343f;
+  --list-sel: #63607a;
+  --list-sel-ink: #d8d3f6;
+  --rule: rgba(160, 168, 215, 0.34);
+
+  --card-mid: #141a27;
+  --card-bottom: #262b52;
+  --card-glow: rgba(96, 116, 214, 0.38);
+  --card-inner: rgba(74, 94, 208, 0.2);
+  --dot: rgba(155, 175, 255, 0.55);
+}
+
+[data-theme='amber'] {
+  --title-ink: #efb469;
+
+  --accent: #db8f3a;
+  --accent-ink: #1a1004;
+  --accent-lit: #eab072;
+  --accent-deep: #a3621f;
+  --accent-chip: rgba(163, 98, 31, 0.62);
+
+  --panel-bg: linear-gradient(180deg, #2a2118 0%, #0d0a07 100%);
+  --list-bg: #4a3520;
+  --list-sel: #96602a;
+  --list-sel-ink: #fbe6c8;
+  --rule: rgba(224, 190, 150, 0.28);
+
+  --card-mid: #1d150e;
+  --card-bottom: #4a2a0e;
+  --card-glow: rgba(214, 125, 40, 0.34);
+  --card-inner: rgba(190, 110, 35, 0.18);
+  --dot: rgba(255, 190, 125, 0.5);
+}
+
+[data-theme='red'] {
+  --title-ink: #c9566b;
+
+  --accent: #b8344c;
+  --accent-ink: #17050a;
+  --accent-lit: #cf6b84;
+  --accent-deep: #8c2438;
+  --accent-chip: rgba(140, 36, 56, 0.62);
+
+  --panel-bg: linear-gradient(180deg, #2d2730 0%, #0e0c0f 100%);
+  --list-bg: #4f2433;
+  --list-sel: #9c3450;
+  --list-sel-ink: #f7dfe6;
+  --rule: rgba(226, 170, 186, 0.26);
+
+  --card-mid: #1d1116;
+  --card-bottom: #4a1524;
+  --card-glow: rgba(190, 50, 80, 0.34);
+  --card-inner: rgba(180, 40, 70, 0.18);
+  --dot: rgba(255, 150, 175, 0.5);
+}
+
+[data-theme='green'] {
+  --title-ink: #a3d6b0;
+
+  --accent: #4f9c66;
+  --accent-ink: #04120a;
+  --accent-lit: #7fc494;
+  --accent-deep: #2f6b45;
+  --accent-chip: rgba(47, 107, 69, 0.62);
+
+  --panel-bg: linear-gradient(180deg, #1d2721 0%, #090c0a 100%);
+  --list-bg: #2c4234;
+  --list-sel: #3f7f55;
+  --list-sel-ink: #dff3e5;
+  --rule: rgba(170, 220, 185, 0.26);
+
+  --card-mid: #0e1a13;
+  --card-bottom: #123520;
+  --card-glow: rgba(60, 175, 110, 0.32);
+  --card-inner: rgba(40, 150, 90, 0.18);
+  --dot: rgba(150, 235, 175, 0.5);
+}

@@ -1,0 +1,561 @@
+/*
+  Split view: a paged category list on the left, the settings panel on the right,
+  and a scroll column of its own on the panel's right edge.
+
+  Both columns run on the same row height, which is what makes the two halves
+  read as one grid. The list pages — one press or one flick moves a whole
+  screenful, and the chevrons take a row slot exactly like an item does.
+*/
+.setup {
+  --row-h: calc(var(--u) * 12.6 * var(--k));
+
+  position: absolute;
+  inset: 0;
+  background: var(--panel-bg);
+}
+
+/*
+  Two layers: the split view (list + panel) and, over it, a full page. The page
+  is a layer rather than a replacement so it can slide in from the right over
+  the split view and slide back out to it, instead of the screen cutting.
+*/
+.setup__split,
+.setup__sub {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding-top: var(--bh, var(--bar-h));
+}
+
+.setup__sub {
+  background: var(--panel-bg);
+  animation: setup-sub-in 260ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.setup__sub.is-closing {
+  animation: setup-sub-out 240ms cubic-bezier(0.55, 0.06, 0.68, 0.19) both;
+}
+
+@keyframes setup-sub-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes setup-sub-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.setup__list {
+  position: relative;
+  flex: none;
+  width: min(calc(var(--u) * 55), 42%);
+  overflow: hidden;
+  background: var(--list-bg);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/*
+  One layer per page. They are stacked in the list and slid past each other, so
+  a page change reads as movement rather than a swap. The travel is the layer's
+  own height, which is the visible column — a full screenful, every time.
+*/
+.setup__page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: calc(var(--u) * 3.5);
+}
+
+.setup__page--out {
+  pointer-events: none;
+}
+
+.setup__page--in-down {
+  animation: setup-page-in-down 260ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.setup__page--out-down {
+  animation: setup-page-out-down 260ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.setup__page--in-up {
+  animation: setup-page-in-up 260ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.setup__page--out-up {
+  animation: setup-page-out-up 260ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+@keyframes setup-page-in-down {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes setup-page-out-down {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes setup-page-in-up {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes setup-page-out-up {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .setup__page,
+  .setup__sub,
+  .setup-opts {
+    animation: none;
+  }
+}
+
+.setup-item,
+.setup__nav {
+  flex: none;
+  height: var(--row-h);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 2.4);
+  padding: 0 calc(var(--u) * 4.4);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--fs-head);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.setup-item__art {
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+.setup-item__art svg {
+  width: var(--glyph-xl);
+  height: var(--glyph-xl);
+}
+
+.setup-item__label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.setup-item.is-on {
+  background: var(--list-sel);
+  color: var(--list-sel-ink);
+}
+
+.setup-item:active:not(.is-on) {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.setup__nav {
+  justify-content: center;
+  padding: 0;
+  color: rgba(230, 235, 255, 0.72);
+}
+
+.setup__nav svg {
+  width: var(--glyph-md);
+  height: var(--glyph-md);
+}
+
+.setup__nav--up svg {
+  transform: rotate(180deg);
+}
+
+/* the fade belongs to the whole view, so it runs unbroken behind the column */
+.setup__panel-col {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+
+.setup__panel {
+  flex: 1;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-top: calc(var(--u) * 0.6);
+  scrollbar-width: none;
+}
+
+.setup__panel::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.setup-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 2);
+  width: 100%;
+  height: var(--row-h);
+  padding: 0 calc(var(--u) * 2.7) 0 calc(var(--u) * 3.7);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--fs-head);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-align: left;
+}
+
+.setup-row:first-child {
+  border-top: 1px solid var(--rule);
+}
+
+.setup-row--tap {
+  cursor: pointer;
+}
+
+.setup-row--tap:active {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.setup-row::after,
+.setup-opt::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--u) * 2.4);
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--rule);
+}
+
+.setup-opt::after {
+  background: var(--opts-rule);
+}
+
+.setup-row--header {
+  font-weight: 700;
+}
+
+/* the picker row while its choices are out: filled solid, chevron turned up */
+.setup-row.is-open {
+  background: var(--accent-deep);
+  color: #fff;
+}
+
+.setup-row.is-open .setup-row__chev svg {
+  transform: rotate(180deg);
+}
+
+/*
+  Choices take ordinary row slots under the picker, radios on the left, so the
+  expanded list keeps the panel's rhythm instead of becoming a floating menu.
+*/
+/* the choices unroll downwards, pushing the rows under them, so opening a
+   picker reads as the row growing a list rather than the panel jumping */
+.setup-opts {
+  height: var(--opts-h);
+  overflow: hidden;
+  background: var(--opts-bg);
+  animation: setup-opts-open 240ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.setup-opts.is-closing {
+  animation: setup-opts-close 200ms cubic-bezier(0.55, 0.06, 0.68, 0.19) both;
+}
+
+@keyframes setup-opts-open {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--opts-h);
+  }
+}
+
+@keyframes setup-opts-close {
+  from {
+    height: var(--opts-h);
+  }
+  to {
+    height: 0;
+  }
+}
+
+.setup-opt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 2.6);
+  width: 100%;
+  height: var(--row-h);
+  padding: 0 calc(var(--u) * 2.7) 0 calc(var(--u) * 3.7);
+  border: 0;
+  background: none;
+  color: var(--opts-ink);
+  font-family: inherit;
+  font-size: var(--fs-head);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.setup-opt:active {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.setup-opt__radio {
+  position: relative;
+  flex: none;
+  width: var(--glyph-lg);
+  height: var(--glyph-lg);
+  border-radius: 50%;
+  background: var(--opts-radio);
+}
+
+.setup-opt[data-on='true'] .setup-opt__radio {
+  background: var(--accent);
+}
+
+.setup-opt[data-on='true'] .setup-opt__radio::after {
+  content: '';
+  position: absolute;
+  inset: 32%;
+  border-radius: 50%;
+  background: #10121c;
+}
+
+.setup-opt__label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* theme previews: a card in the theme's own background with three ink lines */
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--u) * 0.9);
+  flex: none;
+  width: calc(var(--u) * 19);
+  height: calc(var(--u) * 7);
+  padding: 0 calc(var(--u) * 1.4);
+}
+
+.theme-card__line {
+  height: calc(var(--u) * 1.1);
+}
+
+.theme-card__line:last-child {
+  width: 68%;
+}
+
+/* a row with only a chevron lets the label take the slack, so the chevron sits right */
+.setup-row--solo .setup-row__label {
+  flex: 1 1 auto;
+}
+
+.setup-row__label {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* values sit in their own column, not flush against the chevron */
+.setup-row__value {
+  margin-left: auto;
+  margin-right: 20%;
+  white-space: nowrap;
+}
+
+.setup-row__swatch {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  margin-right: 20%;
+}
+
+.setup-row__switch {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: calc(var(--u) * 26);
+  height: calc(var(--u) * 8.6);
+  margin-left: auto;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(226, 232, 255, 0.18);
+}
+
+.setup-row__switch[data-on='false'] {
+  justify-content: flex-start;
+}
+
+.setup-row__switch-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 42%;
+  background: var(--accent-lit);
+}
+
+.setup-row__switch[data-on='false'] .setup-row__switch-fill {
+  left: auto;
+  right: 0;
+}
+
+.setup-row__switch-label {
+  position: relative;
+  padding: 0 calc(var(--u) * 2.2);
+}
+
+.setup-row__chev {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: rgba(226, 232, 255, 0.72);
+}
+
+.setup-row__chev svg {
+  transition: transform 240ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.setup-row__chev svg {
+  width: var(--glyph-md);
+  height: var(--glyph-md);
+}
+
+/* the panel's own scrollbar column, separate from the panel surface */
+.setup__scroll {
+  flex: none;
+  width: calc(var(--u) * 17);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(var(--u) * 1.4) 0;
+}
+
+.setup__chip {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 8.8);
+  height: calc(var(--u) * 8.8);
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(226, 232, 255, 0.85);
+  cursor: pointer;
+}
+
+.setup__chip svg {
+  width: var(--glyph-md);
+  height: var(--glyph-md);
+}
+
+.setup__chip--up svg {
+  transform: rotate(180deg);
+}
+
+.setup__chip:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+
+/* the way out of a sub-page: a rectangle the full width of the scroll column */
+.setup__chip--back {
+  width: calc(100% - calc(var(--u) * 1.2));
+  height: calc(var(--u) * 10.8);
+  border-radius: 0;
+  background: var(--accent-chip);
+  color: #fff;
+}
+
+.setup__chip--back svg {
+  width: calc(var(--u) * 6);
+  height: calc(var(--u) * 6);
+}
+
+/* sub-page readouts, bottom right, clear of the scroll column */
+.setup-preview {
+  position: absolute;
+  right: calc(var(--u) * 13);
+  bottom: calc(var(--u) * 6);
+  padding: calc(var(--u) * 1.4) calc(var(--u) * 3);
+  background: rgba(226, 230, 250, 0.9);
+  color: #10121c;
+  font-size: var(--fs-head);
+  letter-spacing: 0.02em;
+}
+
+.setup__track {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  margin: calc(var(--u) * 1) 0;
+}
+
+.setup__track::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--opts-radio);
+}
+
+.setup__thumb {
+  position: absolute;
+  left: 50%;
+  width: calc(var(--u) * 2);
+  border-radius: 999px;
+  transform: translateX(-50%);
+  background: var(--accent-lit);
+}

@@ -1,0 +1,275 @@
+.w-head {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.2);
+  font-size: var(--fs-head);
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.w-head--split {
+  justify-content: space-between;
+}
+
+.w-head__mark {
+  flex: none;
+  width: var(--glyph-md);
+  height: var(--glyph-md);
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+}
+
+.w-head__mark--plain {
+  color: var(--ink-2);
+}
+
+.w-head__mark svg,
+.w-head__btn svg {
+  width: 100%;
+  height: 100%;
+}
+
+.w-head__btn {
+  flex: none;
+  width: var(--glyph-sm);
+  height: var(--glyph-sm);
+  color: var(--ink-3);
+}
+
+.w-body {
+  font-size: var(--fs-body);
+  line-height: 1.32;
+  color: var(--ink-2);
+}
+
+/* clock --------------------------------------------------------------- */
+.w-clock {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.w-clock__inner {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--u) * 0.9);
+}
+
+.w-clock__time {
+  font-size: var(--fs-clock);
+  font-weight: 600;
+  line-height: 0.86;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+.w-clock__mer {
+  font-size: var(--fs-head);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+}
+
+/* eco ----------------------------------------------------------------- */
+.w-eco {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.w-eco__icon {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--glyph-sm);
+  height: var(--glyph-sm);
+  color: var(--ink-3);
+}
+
+.w-eco__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* the two readings fill the card, rules on both boundaries as in the reference */
+.w-eco__rows {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding-top: calc(var(--u) * 4.4);
+  padding-bottom: calc(var(--u) * 2.4);
+}
+
+/* fixed value column so the two readings line up, as in the reference */
+.w-eco__row {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 55%;
+  column-gap: calc(var(--u) * 1.2);
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-head);
+}
+
+.w-eco__label {
+  text-align: right;
+  color: var(--ink-2);
+}
+
+.w-eco__value {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.w-eco__value i {
+  font-style: normal;
+  font-size: var(--fs-micro);
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+  margin-left: calc(var(--u) * 0.45);
+}
+
+/* phone --------------------------------------------------------------- */
+.w-phone {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 1.4);
+}
+
+.w-phone__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--u) * 0.9);
+}
+
+.w-phone__line,
+.w-phone__sub {
+  margin: 0;
+}
+
+.w-phone__line {
+  font-size: var(--fs-body);
+  color: var(--ink);
+}
+
+.w-phone__sub {
+  font-size: var(--fs-caption);
+  line-height: 1.34;
+  color: var(--ink-3);
+}
+
+.w-pill {
+  align-self: flex-start;
+  padding: calc(var(--u) * 1.2) calc(var(--u) * 2.8);
+  border-radius: 0;
+  background: linear-gradient(180deg, var(--accent) 0%, var(--accent-deep) 100%);
+  color: #fff;
+  font-size: var(--fs-body);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset;
+}
+
+.w-pill:active {
+  filter: brightness(1.15);
+}
+
+/* audio --------------------------------------------------------------- */
+.w-audio {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 1.2);
+}
+
+.w-audio__state {
+  margin: 0;
+  font-size: var(--fs-body);
+  color: var(--ink-2);
+}
+
+.w-audio__controls {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 4.4);
+  color: var(--ink);
+}
+
+.w-ctl {
+  width: var(--glyph-lg);
+  height: var(--glyph-lg);
+  display: grid;
+  place-items: center;
+  opacity: 0.92;
+}
+
+.w-ctl--main {
+  width: var(--glyph-xl);
+  height: var(--glyph-xl);
+  opacity: 1;
+}
+
+.w-ctl svg {
+  width: 100%;
+  height: 100%;
+}
+
+.w-ctl:active {
+  opacity: 0.6;
+}
+
+/* weather ------------------------------------------------------------- */
+.w-weather {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.w-weather__row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.8);
+  margin-top: auto;
+}
+
+.w-weather__icon {
+  width: var(--glyph-lg);
+  height: var(--glyph-lg);
+  color: #ebcb82;
+}
+
+.w-weather__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.w-weather__temp {
+  font-size: var(--fs-display);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.w-weather__sub {
+  margin: calc(var(--u) * 0.8) 0 0;
+  font-size: var(--fs-caption);
+  color: var(--ink-3);
+}
+
+/* navi ---------------------------------------------------------------- */
+.w-navi {
+  position: relative;
+  flex: 1;
+  touch-action: none;
+}
