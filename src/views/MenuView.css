@@ -1,0 +1,105 @@
+/*
+  Menu sits on the same map as Home, but the tiles are the only thing to look at,
+  so the map is shaded far harder than the widget gutters are.
+
+  The tile grid is a fixed-proportion block: 135u of tiles in a 16:9-ish frame.
+  On a screen narrower than the design aspect (a portrait phone) 1vh is too big
+  for the width, so the block caps its unit against the screen width instead of
+  overflowing. Landscape is unchanged: 0.586 * width >= 1vh at and above 1024x600.
+*/
+.menu-view {
+  --mu: min(var(--u), 0.586cqw);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--bh, var(--bar-h)) + var(--mu) * 3.5) 0 calc(var(--mu) * 3);
+}
+
+.menu-view::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(4, 8, 14, 0.72);
+  -webkit-backdrop-filter: blur(calc(var(--mu) * 0.2)) saturate(0.8);
+  backdrop-filter: blur(calc(var(--mu) * 0.2)) saturate(0.8);
+}
+
+/*
+  Four across, two down, centred as a block of squares. 140.5u of block gives
+  32.5u tiles, which is as large as the vertical budget allows: bar (14u) + top
+  gap + two rows + gap + pill + bottom has to come to 100u, and the leftover is
+  what the foot's auto margin keeps. Four across holds at every aspect: narrow
+  screens get smaller tiles, never a different grid.
+*/
+.menu-view__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: calc(var(--mu) * 3.5);
+  width: min(calc(var(--mu) * 140.5), calc(100% - var(--mu) * 4));
+  margin-inline: auto;
+}
+
+.menu-view .menu-tile {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: min(calc(var(--mu) * 2.4), 8%) min(calc(var(--mu) * 1.4), 5%)
+    min(calc(var(--mu) * 2.6), 9%);
+}
+
+.menu-view .menu-tile__art {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+
+/* tile art tracks the tile, so a narrow grid shrinks it instead of overflowing */
+.menu-view .menu-tile__art svg {
+  width: min(calc(var(--mu) * 11.5), 44%);
+  aspect-ratio: 1;
+}
+
+.menu-view .menu-tile__label {
+  font-size: min(var(--fs-head), calc(var(--mu) * 5));
+  line-height: 1;
+  letter-spacing: -0.01em;
+  max-width: 100%;
+}
+
+.menu-view__foot {
+  display: flex;
+  justify-content: flex-end;
+  width: min(calc(var(--mu) * 140.5), calc(100% - var(--mu) * 4));
+  margin: auto auto 0;
+}
+
+.menu-display {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--mu) * 1.2);
+  padding: calc(var(--mu) * 1.8) calc(var(--mu) * 4.4);
+  border-radius: 999px;
+  background: rgba(96, 104, 126, 0.86);
+  -webkit-backdrop-filter: blur(calc(var(--mu) * 1)) saturate(0.9);
+  backdrop-filter: blur(calc(var(--mu) * 1)) saturate(0.9);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: min(var(--fs-head), calc(var(--mu) * 5));
+  line-height: 1;
+  transition: background 0.15s ease;
+}
+
+.menu-display:active {
+  background: rgba(200, 208, 232, 0.72);
+  color: #0b0d14;
+}
+
+.menu-display svg {
+  width: min(var(--glyph-sm), calc(var(--mu) * 3.6));
+  height: min(var(--glyph-sm), calc(var(--mu) * 3.6));
+}
+

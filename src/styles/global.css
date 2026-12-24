@@ -1,0 +1,81 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: #05070a;
+  font-family: var(--font);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  user-select: none;
+  -webkit-user-select: none;
+  /* pan-y keeps native pull-to-refresh alive; drag surfaces opt out below */
+  touch-action: pan-y;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* the screen itself: fills whatever box holds it, bezel glass or the bench */
+.stage {
+  /* query container for the bar and the menu block, which keep design proportion */
+  container-type: inline-size;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #10141b;
+  isolation: isolate;
+}
+
+/*
+  The bar is a proportion of the design, not a fluid region, so on a screen
+  narrower than the design aspect it caps by width instead of eating the screen.
+  8.2cqw is exactly 84px at 1024 — every landscape size takes the token value.
+*/
+.topbar,
+.widget-grid,
+.menu-view,
+.setup {
+  --bh: min(var(--bar-h), 8.2cqw);
+}
+
+.map-layer {
+  /* the map owns its gestures (pan/zoom), so no browser panning here */
+  touch-action: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* keeps widget/map swapping from flashing */
+.view-fade {
+  animation: view-in 0.34s cubic-bezier(0.33, 0, 0.2, 1);
+}
+
+@keyframes view-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

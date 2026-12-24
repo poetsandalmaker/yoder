@@ -1,0 +1,70 @@
+.devbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 12px;
+  row-gap: 6px;
+  padding: 4px 2px;
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.devbar__group {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.devbar__label {
+  opacity: 0.55;
+  margin-right: 1px;
+}
+
+.devbar button {
+  padding: 3px 7px;
+  border-radius: 4px;
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.devbar button.is-on {
+  background: #7e8ecb;
+  color: #0b0d14;
+  font-weight: 600;
+}
+
+.devbar select {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 3px;
+  padding: 2px 3px;
+  max-width: 168px;
+}
+
+.devbar select option {
+  background: #14171d;
+  color: #e8e8ee;
+}
+
+.devbar button:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.devbar button.is-on:hover {
+  background: #8f9ed6;
+}
+
+/* Touch targets: the rail is the only way to drive the mockup on a phone. */
+@media (pointer: coarse) {
+  .devbar button {
+    padding: 6px 9px;
+  }
+  .devbar select {
+    padding: 5px 6px;
+  }
+}

@@ -1,0 +1,59 @@
+/*
+  Two equal halves. Each half carries the margin on all sides, so the gap where
+  they meet is twice the screen-edge margin and gets a line down its middle.
+  Stacked tiles sit one margin apart, same as the edges.
+*/
+.widget-grid {
+  position: absolute;
+  inset: var(--bh, var(--bar-h)) 0 0 0;
+  padding: var(--page-margin);
+  /* row: one margin, like the screen edge. column: two, where the halves meet */
+  gap: var(--page-margin) calc(var(--page-margin) * 2);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  z-index: 8;
+}
+
+/*
+  One shade for the whole page, painted behind the tiles and cut around any
+  bleeding tile, so the gaps read as a blurred map rather than a frame.
+*/
+.page-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.page-shade > div {
+  position: absolute;
+  background: var(--shade-bg);
+  -webkit-backdrop-filter: blur(var(--shade-blur)) saturate(0.9);
+  backdrop-filter: blur(var(--shade-blur)) saturate(0.9);
+}
+
+.page-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: var(--divider);
+  pointer-events: none;
+}
+
+.cell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/*
+  The navi tile is a window: no shade, no margin, straight to the screen edges and
+  to the centre line, so its left edge is the half's boundary rather than the
+  inset column edge the other tiles sit on.
+*/
+.cell--bare {
+  margin: calc(var(--page-margin) * -1);
+}

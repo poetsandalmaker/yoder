@@ -1,0 +1,57 @@
+/*
+  Design tokens. One unit of scale: --u = 1% of viewport height, so the whole
+  launcher keeps its proportions on any resolution. Type sizes are clamped so
+  the layout does not explode on desktop-sized previews.
+*/
+:root {
+  color-scheme: dark;
+
+  --u: 1vh;
+  --k: 1;
+
+  --bar-h: calc(var(--u) * 14 * var(--k));
+  /* every tile carries this margin on all sides: gaps are 2x, screen edges 1x */
+  --page-margin: calc(var(--u) * 2 * var(--k));
+  --shade-bg: rgba(4, 8, 13, 0.42);
+  --shade-blur: calc(var(--u) * 2.6 * var(--k));
+  --pad-x: calc(var(--u) * 2.4 * var(--k));
+  --radius: 0;
+
+  /* top bar: pure black in the dark theme */
+  --bar-bg: #000;
+  --bar-ink: #f4f4f6;
+
+  --card-border: rgba(214, 218, 238, 0.88);
+  --card-top: #0c0f11;
+
+  --ink: #f3f2ff;
+  --ink-2: rgba(243, 242, 255, 0.78);
+  --ink-3: rgba(243, 242, 255, 0.52);
+  --line: rgba(226, 230, 250, 0.3);
+
+  --gold: #d9c87a;
+
+  /* the centre line inside the doubled gap between the halves */
+  --divider: rgba(228, 232, 242, 0.16);
+  --glass: rgba(104, 112, 134, 0.72);
+
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /*
+    One type ladder. Everything on screen uses one of these seven steps; no
+    per-component sizes and no em multipliers, so nothing lands at 18 and 19.
+  */
+  --fs-micro: clamp(9px, calc(var(--u) * 2.4 * var(--k)), 30px);
+  --fs-caption: clamp(10px, calc(var(--u) * 2.8 * var(--k)), 34px);
+  --fs-body: clamp(11px, calc(var(--u) * 3.9 * var(--k)), 46px);
+  --fs-head: clamp(12px, calc(var(--u) * 5 * var(--k)), 58px);
+  --fs-display: clamp(16px, calc(var(--u) * 6.9 * var(--k)), 80px);
+  --fs-time: clamp(20px, calc(var(--u) * 10 * var(--k)), 116px);
+  --fs-clock: clamp(34px, calc(var(--u) * 14.4 * var(--k)), 190px);
+
+  /* glyphs follow the same idea: four sizes, no one-offs */
+  --glyph-sm: calc(var(--u) * 3.6 * var(--k));
+  --glyph-md: calc(var(--u) * 5 * var(--k));
+  --glyph-lg: calc(var(--u) * 6.2 * var(--k));
+  --glyph-xl: calc(var(--u) * 7.4 * var(--k));
+}
