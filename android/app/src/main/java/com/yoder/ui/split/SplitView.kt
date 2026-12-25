@@ -757,10 +757,25 @@ class SplitView(context: Context) : View(context) {
                 pickOpen = it.animatedValue as Float
                 setScroll(scroll())
                 invalidate()
+                if (pickOpen >= 1f) revealPicker()
             }
             start()
         }
         invalidate()
+    }
+
+    /**
+     * A picker near the fold opens below it, so without this the press would show its choices
+     * off the edge of the panel. Matches the mockup, which pulls the block up once it unrolls.
+     */
+    private fun revealPicker() {
+        val rows = liveRows() ?: return
+        val row = rows.getOrNull(pickRow) as? SplitRow.Pick ?: return
+        val top = ROW_PAD * mu + pickRow * rowH()
+        val height = rowH() + row.values.size * rowH()
+        val target = Reveal.target(top, height, bodyHeight(), scroll())
+        if (abs(target - scroll()) < 0.5f) return
+        animateScrollTo(target.coerceIn(0f, maxScroll(rows, 1f)))
     }
 
     private fun closePick() {
