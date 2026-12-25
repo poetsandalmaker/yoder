@@ -14,23 +14,20 @@ import { MenuView, type MenuId } from './views/MenuView';
 import { SetupView } from './views/SetupView';
 import { isThemeId, type ThemeId } from './themes';
 import { layouts, type LayoutId } from './widgets/layouts';
+import { SettingsContext, useSettingsState, useT } from './settings';
 
 export type View = 'home' | 'map' | 'menu' | 'setup';
 
-const titles: Record<View, string> = {
-  home: 'Home',
-  menu: 'Menu',
-  setup: 'Setup',
-  map: 'Map',
-};
-
 export function App() {
   const controller = useMemo(() => new MapController(), []);
+  const settings = useSettingsState();
 
   return (
-    <MapContext.Provider value={controller}>
-      <Workbench />
-    </MapContext.Provider>
+    <SettingsContext.Provider value={settings}>
+      <MapContext.Provider value={controller}>
+        <Workbench />
+      </MapContext.Provider>
+    </SettingsContext.Provider>
   );
 }
 
@@ -41,6 +38,7 @@ export function App() {
 function Workbench() {
   const controller = useMapController();
   const { following } = useMapUi();
+  const t = useT();
 
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
   const [view, setView] = useState<View>(() => {
@@ -119,7 +117,7 @@ function Workbench() {
   const screenNode = (
     <div className="stage" data-view={view} data-theme={theme}>
       <MapSurface mode={mode} quality={isDevice ? scale : 1} />
-      <TopBar title={(view === 'setup' ? subTitle : null) ?? titles[view]} onTitle={pressHome} />
+      <TopBar title={(view === 'setup' ? subTitle : null) ?? t.nav[view]} onTitle={pressHome} />
 
       {view === 'home' && (
         <div className="view-layer" data-enter={enterDir}>

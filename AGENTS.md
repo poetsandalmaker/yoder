@@ -266,6 +266,30 @@ General has not been re-based onto it yet, and its old invented rows (Units of M
 Format, Start Screen, Auto Hide Bar, Confirm on Exit, and the launcher's own Permissions row) have
 no home in the new list.
 
+## Language and motion
+
+Two settings every screen must read **when it draws**, never when it is built. Both live in
+`src/settings.tsx`; the mockup keeps them in the URL so a reload holds them.
+
+- **Language.** English is the source, in `src/i18n/en.ts`; `fr.ts` and `es.ts` are typed as
+  `Dict`, so a missing key fails `npm run typecheck` instead of silently falling back. Rows carry
+  their words, so `SetupView` rebuilds its data when the dictionary changes. The starting value is
+  the device language when we speak it and English when we do not — there is no "follow system"
+  row, and picking a language overrides it. Never translate brands (Gracenote, DCM, Alexa, Scout,
+  QWERTY); always show language names as endonyms so a user can always get back to their own.
+  Composed strings are functions taking their values — no fragment assembly at the call site.
+- **Motion.** `settings.motion` is one flag; `<html data-motion="off">` plus one rule in
+  `global.css` stops every CSS transition and animation in the app, so a component that adds one
+  later is covered without being told. JS timings read the flag directly. On Android the same
+  switch should write `ANIMATOR_DURATION_SCALE` when we hold `WRITE_SECURE_SETTINGS` (adb or
+  priv-app only — note this is *not* the same grant as brightness, which needs `WRITE_SETTINGS`),
+  and otherwise drive our own pref while still reading the system value, so a system "off" always
+  wins and the user can still turn ours back on.
+
+Translations are mine, not a native speaker's: treat `fr.ts`/`es.ts` as unreviewed. French runs
+15–25% longer than English and the mockup already ellipsises in places ("Unité de ...") — the
+owner has deferred kerning/character-width work until the font is chosen.
+
 ## Diagnostics without adb
 
 The unit has no adb, so the launcher reports its own crashes. `Yoder` (the `Application`)

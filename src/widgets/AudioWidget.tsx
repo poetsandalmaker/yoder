@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { MusicIcon, PauseIcon, PlayIcon, SkipBackIcon, SkipForwardIcon } from '../components/icons';
+import { useT } from '../settings';
 import './widgets.css';
 
 export function AudioWidget() {
+  const t = useT();
+  const a = t.widgets.audio;
   const [playing, setPlaying] = useState(false);
 
   return (
@@ -13,20 +16,20 @@ export function AudioWidget() {
           <MusicIcon />
         </span>
       </div>
-      <p className="w-audio__state">{playing ? 'Playing your mix' : 'Ask Alexa to play music'}</p>
+      <p className="w-audio__state">{playing ? a.playing : a.idle}</p>
       <div className="w-audio__controls">
-        <button type="button" className="w-ctl" aria-label="Previous">
+        <button type="button" className="w-ctl" aria-label={a.previous}>
           <SkipBackIcon />
         </button>
         <button
           type="button"
           className="w-ctl w-ctl--main"
-          aria-label={playing ? 'Pause' : 'Play'}
+          aria-label={playing ? a.pause : a.play}
           onClick={() => setPlaying((p) => !p)}
         >
           {playing ? <PauseIcon /> : <PlayIcon />}
         </button>
-        <button type="button" className="w-ctl" aria-label="Next">
+        <button type="button" className="w-ctl" aria-label={a.next}>
           <SkipForwardIcon />
         </button>
       </div>

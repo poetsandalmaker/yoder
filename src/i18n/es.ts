@@ -1,0 +1,207 @@
+import type { Dict } from './en';
+
+export const es: Dict = {
+  nav: { home: 'Inicio', menu: 'Menú', setup: 'Ajustes', map: 'Mapa' },
+
+  languages: { en: 'English', fr: 'Français', es: 'Español' },
+
+  menu: {
+    destination: 'Destino',
+    audio: 'Audio',
+    phone: 'Teléfono',
+    apps: 'Aplicaciones',
+    info: 'Información',
+    setup: 'Ajustes',
+    display: 'Pantalla',
+  },
+
+  widgets: {
+    eco: { miles: 'millas', km: 'km', latest: 'Reciente', range: 'Autonomía' },
+    phone: {
+      title: 'Scout GPS Link',
+      offline: 'El teléfono no está conectado.',
+      sub: 'Conecta un teléfono para usar la navegación y las funciones de teléfono en esta pantalla.',
+      register: 'Registrar teléfono',
+    },
+    weather: { asOf: 'Hace 10 min', refresh: 'Actualizar el tiempo' },
+    audio: {
+      idle: 'Pide a Alexa que reproduzca música',
+      playing: 'Reproduciendo tu mezcla',
+      play: 'Reproducir',
+      pause: 'Pausa',
+      next: 'Siguiente',
+      previous: 'Anterior',
+    },
+  },
+
+  map: { back: 'Volver al inicio', zoomIn: 'Acercar', zoomOut: 'Alejar' },
+
+  sheet: {
+    more: 'Más',
+    previousPage: 'Página anterior',
+    nextPage: 'Página siguiente',
+    back: 'Atrás',
+    dismiss: 'Cerrar',
+    android: 'Pantalla del sistema Android',
+    deny: 'Denegar',
+    allow: 'Permitir',
+  },
+
+  setup: {
+    categories: {
+      general: 'General',
+      bluetooth: 'Bluetooth',
+      audio: 'Audio',
+      phone: 'Teléfono',
+      voice: 'Voz',
+      display: 'Pantalla',
+      navigation: 'Navegación',
+      data: 'Datos',
+    },
+
+    pages: {
+      clock: 'Reloj',
+      permissions: 'Permisos',
+      customize: 'Personalizar pantalla de inicio',
+      pair: 'Vincular dispositivo',
+      paired: 'Dispositivos vinculados',
+      contacts: 'Sincronización de contactos',
+      tutorial: 'Tutorial',
+      projection: 'Ajustes de proyección',
+      keyboardHistory: 'Borrar historial del teclado',
+      driver: 'Ajustes del conductor',
+      personalData: 'Borrar datos personales',
+      software: 'Actualización de software',
+      gracenote: 'Actualización de la base de datos Gracenote',
+      softwareInfo: 'Información de software',
+      mapUpdate: 'Actualización de mapas',
+      calibrate: 'Calibrar posición',
+      dataPlan: 'Plan de datos',
+    },
+
+    rows: {
+      clock: 'Reloj',
+      language: 'Idioma',
+      customize: 'Personalizar pantalla de inicio',
+      projection: 'Ajustes de proyección',
+      beep: 'Pitido',
+      theme: 'Ajuste de tema',
+      units: 'Unidad de medida',
+      keyboard: 'Distribución del teclado',
+      deleteKeyboardHistory: 'Borrar historial del teclado',
+      memorizeKeyboardHistory: 'Memorizar historial del teclado',
+      animation: 'Animación',
+      driver: 'Ajustes del conductor',
+      deletePersonalData: 'Borrar datos personales',
+      softwareUpdate: 'Actualización de software',
+      gracenoteUpdate: 'Actualización de la base de datos Gracenote',
+      softwareInfo: 'Información de software',
+      swSensitivity: 'Nivel de sensibilidad del software',
+
+      bluetooth: 'Bluetooth',
+      pair: 'Vincular dispositivo',
+      paired: 'Dispositivos vinculados',
+      autoConnect: 'Conexión automática',
+      deviceName: 'Nombre del dispositivo',
+      showNotifications: 'Mostrar notificaciones',
+
+      balance: 'Balance / Fader',
+      equalizer: 'Ecualizador',
+      speedVolume: 'Volumen según la velocidad',
+      sourcePriority: 'Prioridad de la fuente',
+      surround: 'Surround',
+
+      autoAnswer: 'Respuesta automática',
+      autoTransfer: 'Transferencia automática',
+      contactSync: 'Sincronización de contactos',
+      ringtoneVolume: 'Volumen del tono',
+      messageNotifications: 'Notificaciones de mensajes',
+
+      wakeWord: 'Palabra de activación',
+      voiceVolume: 'Volumen de voz',
+      spokenHints: 'Avisos hablados',
+      tutorial: 'Tutorial',
+
+      brightness: 'Brillo',
+      autoDimmer: 'Atenuación automática',
+      cameraDelay: 'Retardo de cámara',
+      screenOff: 'Apagado de pantalla',
+
+      showTraffic: 'Mostrar tráfico',
+      mapDetail: 'Detalle del mapa',
+      mapUpdate: 'Actualización de mapas',
+      calibrate: 'Calibrar posición',
+
+      dcm: 'DCM',
+      dataPlan: 'Plan de datos',
+      connection: 'Conexión',
+      sendDiagnostics: 'Enviar diagnósticos',
+
+      defaultHome: 'Aplicación de inicio predeterminada',
+      location: 'Ubicación',
+      installApps: 'Instalar aplicaciones',
+
+      timeZone: 'Zona horaria',
+      daylightSaving: 'Horario de verano',
+      autoGps: 'Ajuste automático por GPS',
+      hour24: 'Formato de 24 horas',
+
+      widgetLayout: 'Diseño de widgets',
+      showEco: 'Mostrar puntuación eco',
+      showAudio: 'Mostrar información de audio',
+
+      availableDevice: 'Dispositivo disponible',
+      device: 'Dispositivo',
+      phoneBook: 'Sincronización de la agenda',
+      messageAccess: 'Acceso a mensajes',
+
+      autoSync: 'Sincronización automática',
+      syncFrequency: 'Frecuencia de sincronización',
+      showPhotos: 'Mostrar fotos',
+
+      topic: 'Tema',
+      showHints: 'Mostrar avisos',
+
+      updateSource: 'Origen de la actualización',
+      autoUpdate: 'Actualización automática',
+      autoCalibrate: 'Calibración automática',
+      showCompass: 'Mostrar brújula',
+      roaming: 'Itinerancia',
+      automaticUpdates: 'Actualizaciones automáticas',
+    },
+
+    values: {
+      central: 'Central',
+      eastern: 'Este',
+      pacific: 'Pacífico',
+      daily: 'Diario',
+      weekly: 'Semanal',
+      manual: 'Manual',
+      basicOps: 'Operaciones básicas',
+      wifi: 'Wi-Fi',
+      usb: 'USB',
+      clockEco: 'Reloj · Eco',
+      clockScoutEco: 'Reloj · Scout · Eco',
+      naviHalf: 'Navi mitad',
+      phoneAudio: 'Teléfono · Audio',
+      qwerty: 'QWERTY',
+      abc: 'ABC',
+    },
+
+    units: {
+      kmL: 'km (km/L)',
+      l100: 'km (l/100 km)',
+      mpgUs: 'millas (MPG EE. UU.)',
+      mpgImp: 'millas (MPG imperial)',
+    },
+
+    themes: { blue: 'Azul', amber: 'Ámbar', red: 'Rojo', green: 'Verde' },
+
+    headers: {
+      installed: (v) => `Instalado: ${v}`,
+      satellites: (v) => `Satélites: ${v}`,
+      plan: (v) => `Plan: ${v}`,
+      lastChecked: (v) => `Última comprobación: ${v}`,
+    },
+  },
+};
