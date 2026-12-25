@@ -47,6 +47,9 @@ class SplitView(context: Context) : FrameLayout(context) {
     var customView: ((String) -> View?)? = null
 
     private var customChild: View? = null
+
+    /** a hosted page's modal shades this column, so nothing here may answer a touch */
+    var modal: Boolean = false
     private var customId: String? = null
 
     init {
@@ -910,6 +913,11 @@ class SplitView(context: Context) : FrameLayout(context) {
         child.alpha = subSlide.coerceIn(0f, 1f)
     }
 
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (modal && event.x > width - scrollWidth()) return true
+        return super.dispatchTouchEvent(event)
+    }
+
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         super.onLayout(changed, left, top, right, bottom)
         val child = customChild ?: return
@@ -921,6 +929,7 @@ class SplitView(context: Context) : FrameLayout(context) {
             MeasureSpec.makeMeasureSpec(panelWidth, MeasureSpec.EXACTLY),
             MeasureSpec.makeMeasureSpec(height - panelTop, MeasureSpec.EXACTLY),
         )
+        (child as? HostedPage)?.shadeReach = scrollWidth().toInt()
         child.layout(0, panelTop, panelWidth, height)
         slideCustom()
     }
