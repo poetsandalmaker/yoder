@@ -13,6 +13,7 @@ import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
 import android.view.animation.DecelerateInterpolator
+import android.widget.FrameLayout
 import android.widget.OverScroller
 import com.yoder.design.Glyph
 import com.yoder.design.Icons
@@ -36,7 +37,21 @@ import kotlin.math.roundToInt
  * choices in place; a toggle carries a switch; a nav row opens a page over the split; a header
  * is a bold label with nothing to press.
  */
-class SplitView(context: Context) : View(context) {
+class SplitView(context: Context) : FrameLayout(context) {
+
+    /**
+     * Builds the real view for a page that is not rows, keyed by [SplitPanel.view]. The host owns
+     * that view — it keeps its state across visits, which a rebuilt one could not.
+     */
+    var customView: ((String) -> View?)? = null
+
+    private var customChild: View? = null
+    private var customId: String? = null
+
+    init {
+        setWillNotDraw(false)
+    }
+
 
     /** null while the split is showing, the open page's title while a page is over it */
     var onTitle: ((String?) -> Unit)? = null
@@ -130,6 +145,7 @@ class SplitView(context: Context) : View(context) {
         sub = null
         subSlide = 1f
         subScroll = 0f
+        syncCustom()
         onTitle?.invoke(null)
         invalidate()
     }
@@ -147,6 +163,7 @@ class SplitView(context: Context) : View(context) {
         subSlide = 1f
         subScroll = 0f
         closePickNow()
+        syncCustom()
         invalidate()
     }
 
@@ -504,6 +521,7 @@ class SplitView(context: Context) : View(context) {
         open: Float,
         live: Boolean,
         back: Boolean,
+        plain: Boolean = false,
     ) {
         val w = scrollWidth()
         val x = width - w
@@ -512,6 +530,16 @@ class SplitView(context: Context) : View(context) {
         val max = maxScroll(rows, open)
 
         if (back) {
+            // a view page has no rows to page, so the column carries the return chip and stops
+            if (plain) {
+                val h = 10.8f * mu
+                val rect = RectF(x + 0.6f * mu, bodyTop() + pad, x + w - 0.6f * mu, bodyTop() + pad + h)
+                surface.color = alpha(palette.accent, 0.62f)
+                canvas.drawRect(rect, surface)
+                glyph(canvas, Icons.back, rect.centerX(), rect.centerY(), 6f * mu, Color.WHITE)
+                if (live) hits += rect to Hit.Back
+                return
+            }
             val h = 10.8f * mu
             val rect = RectF(x + 0.6f * mu, bodyTop() + pad, x + w - 0.6f * mu, bodyTop() + pad + h)
             surface.color = alpha(palette.accent, 0.62f)
@@ -559,11 +587,16 @@ class SplitView(context: Context) : View(context) {
 
     private fun drawSub(canvas: Canvas, id: String) {
         val panel = data.pages[id] ?: return
+        val hosted = panel.view != null
         canvas.save()
         canvas.translate(width * (1f - subSlide), 0f)
         wash(canvas)
-        drawPanel(canvas, panel.rows, 0f, width - scrollWidth(), subScroll, pickOpen, live = true)
-        drawScrollColumn(canvas, panel.rows, subScroll, pickOpen, live = true, back = true)
+        if (!hosted) {
+            drawPanel(canvas, panel.rows, 0f, width - scrollWidth(), subScroll, pickOpen, live = true)
+        }
+        drawScrollColumn(
+            canvas, panel.rows, subScroll, pickOpen, live = true, back = true, plain = hosted,
+        )
         if (id == "clock") drawClockReadout(canvas, panel)
         canvas.restore()
     }
@@ -812,6 +845,7 @@ class SplitView(context: Context) : View(context) {
         sub = id
         subScroll = 0f
         subSlide = 0f
+        syncCustom()
         onTitle?.invoke(panel.title)
         slide?.cancel()
         slide = ValueAnimator.ofFloat(0f, 1f).apply {
@@ -819,6 +853,7 @@ class SplitView(context: Context) : View(context) {
             interpolator = DecelerateInterpolator()
             addUpdateListener {
                 subSlide = it.animatedValue as Float
+                slideCustom()
                 invalidate()
             }
             start()
@@ -836,11 +871,49 @@ class SplitView(context: Context) : View(context) {
             duration = 240L
             addUpdateListener {
                 subSlide = it.animatedValue as Float
-                if (subSlide <= 0f) sub = null
+                slideCustom()
+                if (subSlide <= 0f) {
+                    sub = null
+                    syncCustom()
+                }
                 invalidate()
             }
             start()
         }
+    }
+
+    // ---- hosted view ---------------------------------------------------------------------
+
+    private fun syncCustom() {
+        val wanted = sub?.let { data.pages[it]?.view }
+        if (wanted == customId) return
+
+        customChild?.let { removeView(it) }
+        customChild = null
+        customId = wanted
+
+        val build = customView
+        if (wanted != null && build != null) {
+            val child = build(wanted) ?: return
+            addView(child, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+            customChild = child
+        }
+        requestLayout()
+        invalidate()
+    }
+
+    /** the panel is the hosted view's frame; the slide is the same 260ms the rows get */
+    private fun slideCustom() {
+        val child = customChild ?: return
+        child.translationX = width * (1f - subSlide)
+        child.alpha = subSlide.coerceIn(0f, 1f)
+    }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        super.onLayout(changed, left, top, right, bottom)
+        val child = customChild ?: return
+        child.layout(0, bodyTop().toInt(), (width - scrollWidth()).toInt(), height)
+        slideCustom()
     }
 
     // ---- helpers -------------------------------------------------------------------------

@@ -269,6 +269,13 @@ edge on the centre line — and its control rail sits flush against that left ed
 so the rail lands on the screen edge when the tile is in the left half and on the
 centre line when it is in the right half.
 
+## The app updates itself
+
+The Android app (not the mockup) checks this repository's releases, downloads the APK and hands
+it to the system installer. The mockup's Software Update page is the design for it; AGENTS.md
+records the mechanics — the tag-derived `versionCode`, the download path, and why the installer
+is a system screen we never draw.
+
 ## Not done yet
 
 - Remaining launcher pages: Audio, Apps and the rest.

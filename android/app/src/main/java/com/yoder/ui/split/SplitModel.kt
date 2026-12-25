@@ -34,7 +34,16 @@ sealed interface SplitRow {
 
 enum class GrantSystem { HOME, LOCATION, INSTALL }
 
-data class SplitPanel(val title: String, val rows: List<SplitRow>)
+/**
+ * A page is rows, or — when [view] is set — a real view the host builds for it. Rows and a view
+ * are alternatives: the update page is not rows, and forcing it into them would mean drawing
+ * buttons on a canvas.
+ */
+data class SplitPanel(
+    val title: String,
+    val rows: List<SplitRow>,
+    val view: String? = null,
+)
 
 data class SplitCategory(
     val id: String,
