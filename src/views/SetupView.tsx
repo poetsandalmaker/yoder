@@ -21,17 +21,18 @@ import {
 import { themes, type ThemeId } from '../themes';
 import { createPortal } from 'react-dom';
 import {
+  AppsIcon,
   BluetoothIcon,
+  CarIcon,
   ChevronIcon,
-  DisplayIcon,
   DoubleChevronIcon,
   GearIcon,
   MusicIcon,
   PhoneIcon,
   PinIcon,
   ReturnIcon,
-  SignalIcon,
   SpeakerIcon,
+  WifiIcon,
 } from '../components/icons';
 import { langs, type Dict } from '../i18n';
 import { unitIds, useSettings, useT } from '../settings';
@@ -65,9 +66,11 @@ type Row =
   | { kind: 'toggle'; label: string; on: boolean; bind?: 'motion'; id?: string }
   | { kind: 'grant'; label: string; on: boolean; system: 'home' | 'location' | 'install' };
 
-/* a page either renders its rows or hands over to one of the update panes */
 type PanelView = 'software' | 'softwareDetail' | 'softwareTerms';
-type Panel = { title: string; rows: Row[]; footer?: 'clock'; view?: PanelView };
+
+/* a page either renders its rows or hands over to one of the update panes. It is panel-wide
+   unless it is marked full, which is the exception and has to be asked for. */
+type Panel = { title: string; rows: Row[]; footer?: 'clock'; view?: PanelView; full?: boolean };
 type Category = { id: string; label: string; icon: ReactNode; panel: Panel };
 
 /* the pages, in the language we are in: rebuilt whenever it changes */
@@ -192,6 +195,45 @@ function buildPages(t: Dict): Record<string, Panel> {
     personaldata: { title: t.setup.pages.personalData, rows: [] },
     gracenote: { title: t.setup.pages.gracenote, rows: [] },
     softwareinfo: { title: t.setup.pages.softwareInfo, rows: [] },
+
+    /* the owner's list: pages that exist but are not designed yet. A page's title is its row's own
+       words, so one string serves both and the two cannot drift apart. */
+    softwareupdatesetting: { title: r.softwareUpdateSetting, rows: [] },
+
+    registereddevice: { title: r.registeredDevice, rows: [] },
+    adddevice: { title: r.addNewDevice, rows: [] },
+    removedevice: { title: r.removeDevice, rows: [] },
+
+    audiocommon: {
+      title: r.common,
+      rows: [
+        { kind: 'pick', label: r.balance, values: ['Center', 'Driver'], value: 0 },
+        { kind: 'pick', label: r.equalizer, values: ['Flat', 'Pop', 'Rock'], value: 0 },
+        { kind: 'toggle', label: r.speedVolume, on: true },
+        { kind: 'pick', label: r.sourcePriority, values: ['Bluetooth', 'USB', 'FM'], value: 0 },
+        { kind: 'toggle', label: r.surround, on: false },
+      ],
+    },
+    radio: { title: r.radio, rows: [] },
+
+    connectphone: { title: r.connectPhone, rows: [] },
+    sounds: { title: r.sounds, rows: [] },
+    notificationsdisplay: { title: r.notificationsDisplay, rows: [] },
+    messaging: { title: r.messaging, rows: [] },
+
+    trainvoice: { title: r.trainRecognition, rows: [] },
+    voicedefault: { title: r.resetDefault, rows: [] },
+
+    maintenance: { title: r.maintenance, rows: [] },
+    vehiclecustom: { title: r.vehicleCustomization, rows: [] },
+    valetmode: { title: r.valetMode, rows: [] },
+
+    navhome: { title: r.navHome, rows: [] },
+    navfavorites: { title: r.favorites, rows: [] },
+    navareas: { title: r.areasToAvoid, rows: [] },
+    navsettings: { title: r.detailedNavi, rows: [] },
+
+    howtoconnect: { title: r.howToConnect, rows: [] },
   };
 }
 
@@ -221,6 +263,7 @@ function buildCategories(t: Dict): Category[] {
           { kind: 'nav', label: r.projection, page: 'projection' },
           { kind: 'toggle', label: r.beep, on: true },
           { kind: 'pick', label: r.theme, values: themeNames, value: 0, preview: 'theme' },
+          { kind: 'pick', label: r.temperature, values: [v.celsius, v.fahrenheit], value: 0 },
           {
             kind: 'pick',
             label: r.units,
@@ -228,16 +271,19 @@ function buildCategories(t: Dict): Category[] {
             value: 2,
             bind: 'units',
           },
-          { kind: 'pick', label: r.keyboard, values: [v.qwerty, v.abc], value: 0 },
+          { kind: 'toggle', label: r.autoChangeScreen, on: true },
+          { kind: 'pick', label: r.keyboard, values: [v.qwerty, v.qwertz, v.abc], value: 0 },
           { kind: 'nav', label: r.deleteKeyboardHistory, page: 'keyboardhistory' },
           { kind: 'toggle', label: r.memorizeKeyboardHistory, on: true },
           { kind: 'toggle', label: r.animation, on: true, bind: 'motion' },
           { kind: 'nav', label: r.driver, page: 'driver' },
           { kind: 'nav', label: r.deletePersonalData, page: 'personaldata' },
           { kind: 'nav', label: r.softwareUpdate, page: 'software' },
+          { kind: 'nav', label: r.softwareUpdateSetting, page: 'softwareupdatesetting' },
           { kind: 'nav', label: r.gracenoteUpdate, page: 'gracenote' },
           { kind: 'nav', label: r.softwareInfo, page: 'softwareinfo' },
-          { kind: 'pick', label: r.swSensitivity, values: ['1', '2', '3', '4', '5'], value: 2 },
+          { kind: 'pick', label: r.swSensitivity, values: [v.high, v.normal, v.low], value: 1 },
+          { kind: 'nav', label: r.permissions, page: 'permissions' },
         ],
       },
     },
@@ -248,12 +294,9 @@ function buildCategories(t: Dict): Category[] {
       panel: {
         title: c.bluetooth,
         rows: [
-          { kind: 'toggle', label: r.bluetooth, on: true },
-          { kind: 'nav', label: r.pair, page: 'pair' },
-          { kind: 'nav', label: r.paired, page: 'paired' },
-          { kind: 'toggle', label: r.autoConnect, on: true },
-          { kind: 'pick', label: r.deviceName, values: ['Sienna', 'Highlander'], value: 0 },
-          { kind: 'toggle', label: r.showNotifications, on: false },
+          { kind: 'nav', label: r.registeredDevice, page: 'registereddevice' },
+          { kind: 'nav', label: r.addNewDevice, page: 'adddevice' },
+          { kind: 'nav', label: r.removeDevice, page: 'removedevice' },
         ],
       },
     },
@@ -264,11 +307,8 @@ function buildCategories(t: Dict): Category[] {
       panel: {
         title: c.audio,
         rows: [
-          { kind: 'pick', label: r.balance, values: ['Center', 'Driver'], value: 0 },
-          { kind: 'pick', label: r.equalizer, values: ['Flat', 'Pop', 'Rock'], value: 0 },
-          { kind: 'toggle', label: r.speedVolume, on: true },
-          { kind: 'pick', label: r.sourcePriority, values: ['Bluetooth', 'USB', 'FM'], value: 0 },
-          { kind: 'toggle', label: r.surround, on: false },
+          { kind: 'nav', label: r.common, page: 'audiocommon' },
+          { kind: 'nav', label: r.radio, page: 'radio' },
         ],
       },
     },
@@ -279,11 +319,11 @@ function buildCategories(t: Dict): Category[] {
       panel: {
         title: c.phone,
         rows: [
-          { kind: 'toggle', label: r.autoAnswer, on: false },
-          { kind: 'toggle', label: r.autoTransfer, on: true },
-          { kind: 'nav', label: r.contactSync, page: 'contacts' },
-          { kind: 'pick', label: r.ringtoneVolume, values: ['3', '4', '5'], value: 1 },
-          { kind: 'toggle', label: r.messageNotifications, on: true },
+          { kind: 'nav', label: r.connectPhone, page: 'connectphone' },
+          { kind: 'nav', label: r.sounds, page: 'sounds' },
+          { kind: 'nav', label: r.notificationsDisplay, page: 'notificationsdisplay' },
+          { kind: 'nav', label: r.contactsCallHistory, page: 'contacts' },
+          { kind: 'nav', label: r.messaging, page: 'messaging' },
         ],
       },
     },
@@ -294,24 +334,15 @@ function buildCategories(t: Dict): Category[] {
       panel: {
         title: c.voice,
         rows: [
-          { kind: 'pick', label: r.wakeWord, values: ['Hey Toyota'], value: 0 },
-          { kind: 'pick', label: r.voiceVolume, values: ['3', '4', '5'], value: 0 },
-          { kind: 'toggle', label: r.spokenHints, on: true },
-          { kind: 'nav', label: r.tutorial, page: 'tutorial' },
-        ],
-      },
-    },
-    {
-      id: 'display',
-      label: c.display,
-      icon: <DisplayIcon />,
-      panel: {
-        title: c.display,
-        rows: [
-          { kind: 'pick', label: r.brightness, values: ['Auto', 'Day', 'Night'], value: 0 },
-          { kind: 'toggle', label: r.autoDimmer, on: true },
-          { kind: 'toggle', label: r.cameraDelay, on: false },
-          { kind: 'pick', label: r.screenOff, values: ['Never', '30 s', '1 min'], value: 0 },
+          { kind: 'pick', label: r.voiceVolume, values: ['1', '2', '3', '4', '5'], value: 2 },
+          { kind: 'toggle', label: r.automaticGuidance, on: true },
+          { kind: 'toggle', label: r.guidanceAllModes, on: false },
+          { kind: 'pick', label: r.recognitionPrompts, values: [v.long, v.short], value: 0 },
+          { kind: 'nav', label: r.trainRecognition, page: 'trainvoice' },
+          { kind: 'nav', label: r.recognitionTutorial, page: 'tutorial' },
+          { kind: 'pick', label: r.guidanceTone, values: [v.tone1, v.tone2, v.tone3], value: 0 },
+          { kind: 'toggle', label: r.promptInterrupt, on: true },
+          { kind: 'nav', label: r.resetDefault, page: 'voicedefault' },
         ],
       },
     },
@@ -322,24 +353,49 @@ function buildCategories(t: Dict): Category[] {
       panel: {
         title: c.navigation,
         rows: [
-          { kind: 'toggle', label: r.showTraffic, on: true },
-          { kind: 'pick', label: r.mapDetail, values: ['Normal', 'High'], value: 0 },
-          { kind: 'nav', label: r.mapUpdate, page: 'mapupdate' },
-          { kind: 'nav', label: r.calibrate, page: 'calibrate' },
+          { kind: 'nav', label: r.navHome, page: 'navhome' },
+          { kind: 'nav', label: r.favorites, page: 'navfavorites' },
+          { kind: 'nav', label: r.areasToAvoid, page: 'navareas' },
+          { kind: 'nav', label: r.detailedNavi, page: 'navsettings' },
         ],
       },
     },
     {
-      id: 'data',
-      label: c.data,
-      icon: <SignalIcon />,
+      id: 'vehicle',
+      label: c.vehicle,
+      icon: <CarIcon />,
       panel: {
-        title: c.data,
+        title: c.vehicle,
         rows: [
-          { kind: 'toggle', label: r.dcm, on: true },
-          { kind: 'nav', label: r.dataPlan, page: 'dataplan' },
-          { kind: 'pick', label: r.connection, values: ['4G', '3G', 'Off'], value: 0 },
-          { kind: 'toggle', label: r.sendDiagnostics, on: false },
+          { kind: 'nav', label: r.maintenance, page: 'maintenance' },
+          { kind: 'nav', label: r.vehicleCustomization, page: 'vehiclecustom' },
+          { kind: 'nav', label: r.valetMode, page: 'valetmode' },
+        ],
+      },
+    },
+    {
+      id: 'wifi',
+      label: c.wifi,
+      icon: <WifiIcon />,
+      panel: {
+        title: c.wifi,
+        rows: [
+          { kind: 'toggle', label: r.hotspot, on: false },
+          { kind: 'pick', label: r.password, values: [v.on, v.off], value: 0 },
+          { kind: 'nav', label: r.howToConnect, page: 'howtoconnect' },
+        ],
+      },
+    },
+    {
+      id: 'apps',
+      label: c.apps,
+      icon: <AppsIcon />,
+      panel: {
+        title: c.apps,
+        rows: [
+          { kind: 'pick', label: r.dataUsageMessage, values: [v.on, v.off], value: 0 },
+          { kind: 'toggle', label: r.autoDetectIphone, on: true },
+          { kind: 'toggle', label: r.usbEnhanced, on: false },
         ],
       },
     },
@@ -794,7 +850,7 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
       </div>
 
       {subPanel && (
-        <div className={`setup__sub${pageId ? '' : ' is-closing'}`}>
+        <div className={`setup__sub${subPanel.full ? ' setup__sub--full' : ''}${pageId ? '' : ' is-closing'}`}>
           <div className="setup__panel-col">
             <div
               className={`setup__panel${subPanel.view ? ' setup__panel--view' : ''}`}

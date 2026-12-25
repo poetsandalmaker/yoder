@@ -95,9 +95,10 @@ export const esMX: Dict = {
       audio: 'Audio',
       phone: 'Teléfono',
       voice: 'Voz',
-      display: 'Pantalla',
+      vehicle: 'Vehículo',
       navigation: 'Navegación',
-      data: 'Datos',
+      wifi: 'Wi-Fi',
+      apps: 'Aplicaciones',
     },
 
     pages: {
@@ -209,6 +210,51 @@ export const esMX: Dict = {
       showCompass: 'Mostrar brújula',
       roaming: 'Itinerancia',
       automaticUpdates: 'Actualizaciones automáticas',
+
+      /* la lista del propietario, 2026-12-25 */
+      temperature: 'Unidad de temperatura',
+      autoChangeScreen: 'Cambio de pantalla automático',
+      softwareUpdateSetting: 'Ajustes de actualización',
+      permissions: 'Permisos',
+
+      registeredDevice: 'Dispositivo registrado',
+      addNewDevice: 'Agregar dispositivo',
+      removeDevice: 'Quitar dispositivo',
+
+      common: 'Común',
+      radio: 'Radio',
+
+      connectPhone: 'Conectar teléfono',
+      sounds: 'Sonidos',
+      notificationsDisplay: 'Notificaciones/Pantalla',
+      contactsCallHistory: 'Contactos/Historial',
+      messaging: 'Mensajes',
+
+      automaticGuidance: 'Guía automática',
+      guidanceAllModes: 'Guía en todos los modos',
+      recognitionPrompts: 'Avisos de reconocimiento',
+      trainRecognition: 'Entrenar reconocimiento',
+      recognitionTutorial: 'Tutorial de reconocimiento',
+      guidanceTone: 'Tipo de tono',
+      promptInterrupt: 'Interrumpir el aviso',
+      resetDefault: 'Predeterminado',
+
+      maintenance: 'Mantenimiento',
+      vehicleCustomization: 'Personalización',
+      valetMode: 'Modo valet',
+
+      navHome: 'Casa',
+      favorites: 'Favoritos',
+      areasToAvoid: 'Zonas a evitar',
+      detailedNavi: 'Ajustes detallados',
+
+      hotspot: 'Punto de acceso Wi-Fi',
+      password: 'Contraseña',
+      howToConnect: 'Cómo conectar',
+
+      dataUsageMessage: 'Mensaje de datos',
+      autoDetectIphone: 'Detectar iPhone',
+      usbEnhanced: 'USB en modo mejorado.',
     },
 
     values: {
@@ -226,7 +272,20 @@ export const esMX: Dict = {
       naviHalf: 'Navi mitad',
       phoneAudio: 'Teléfono · Audio',
       qwerty: 'QWERTY',
+      qwertz: 'QWERTZ',
       abc: 'ABC',
+      celsius: 'Celsius',
+      fahrenheit: 'Fahrenheit',
+      long: 'Largos',
+      short: 'Cortos',
+      tone1: 'Tono 1',
+      tone2: 'Tono 2',
+      tone3: 'Tono 3',
+      on: 'Activado',
+      off: 'Desactivado',
+      high: 'Alta',
+      normal: 'Normal',
+      low: 'Baja',
     },
 
     units: {
