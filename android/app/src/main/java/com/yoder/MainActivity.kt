@@ -13,31 +13,75 @@ import com.yoder.design.Scale
 import com.yoder.design.Theme
 import com.yoder.ui.HomeView
 import com.yoder.ui.TopBarView
+import com.yoder.ui.menu.MenuData
+import com.yoder.ui.menu.TileGridView
 
+/**
+ * One activity and a handful of screens swapped in and out of a frame. The bar stays put
+ * across all of them; its title is the way between Home and the Menu.
+ */
 class MainActivity : Activity() {
 
+    private enum class Screen(val title: String) { HOME("Home"), MENU("Menu") }
+
     private lateinit var root: FrameLayout
+    private lateinit var content: FrameLayout
     private lateinit var topBar: TopBarView
     private lateinit var home: HomeView
+    private lateinit var menu: TileGridView
+    private var screen = Screen.HOME
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Scale.fromHeight(resources.displayMetrics.heightPixels)
         Theme.load(this)
 
+        val barHeight = Scale.i(14f)
+
+        home = HomeView(this).apply { contentTop = barHeight }
+        menu = TileGridView(this).apply {
+            contentTop = barHeight
+            tiles = MenuData.tiles
+            footer = MenuData.display
+            onTile = { tile -> open(tile.id) }
+        }
+
+        content = FrameLayout(this)
+        topBar = TopBarView(this)
+        topBar.onTitleClick = { show(if (screen == Screen.HOME) Screen.MENU else Screen.HOME) }
+
         root = FrameLayout(this)
         root.setBackgroundColor(Theme.current.panelBottom)
-
-        home = HomeView(this)
-        topBar = TopBarView(this).apply { title = "Home" }
-
-        root.addView(home, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        root.addView(content, matchParent())
         root.addView(topBar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
-        home.contentTop = Scale.i(14f)
         setContentView(root)
+        show(Screen.HOME)
         hideSystemBars()
     }
+
+    private fun show(next: Screen) {
+        screen = next
+        content.removeAllViews()
+        content.addView(
+            when (next) {
+                Screen.HOME -> home
+                Screen.MENU -> menu
+            },
+            matchParent(),
+        )
+        topBar.title = next.title
+    }
+
+    /** Each destination arrives with its screen: Setup next, then Apps, Audio and the rest. */
+    @Suppress("UNUSED_PARAMETER")
+    private fun open(id: String) {
+    }
+
+    private fun matchParent() = FrameLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT,
+        ViewGroup.LayoutParams.MATCH_PARENT,
+    )
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)

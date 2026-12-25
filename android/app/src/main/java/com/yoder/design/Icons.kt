@@ -1,0 +1,64 @@
+package com.yoder.design
+
+import com.yoder.design.Glyph.Part
+
+/** The mockup's icon set, path data copied across as is. */
+object Icons {
+
+    val pin = Glyph(
+        listOf(
+            Part.Ink("M12 21.2c3.6-4 6.4-7 6.4-10.6a6.4 6.4 0 1 0-12.8 0c0 3.6 2.8 6.6 6.4 10.6Z"),
+            Part.Circle(12f, 10.4f, 2.3f),
+        ),
+    )
+
+    val music = Glyph(
+        listOf(
+            Part.Ink("M9.2 17.4V6.2l9.6-1.9v11.2"),
+            Part.Circle(6.6f, 17.6f, 2.6f),
+            Part.Circle(16.2f, 15.7f, 2.6f),
+        ),
+    )
+
+    val phone = Glyph(
+        listOf(
+            Part.Ink(
+                "M6.4 3.6h3.1l1.6 4-2.1 1.5a12.4 12.4 0 0 0 6 6l1.5-2.1 4 1.6v3.1a2.1 2.1 0 0 1-2.3 " +
+                    "2.1A17.4 17.4 0 0 1 4.3 5.9a2.1 2.1 0 0 1 2.1-2.3Z",
+            ),
+        ),
+    )
+
+    val apps = Glyph(
+        listOf(
+            Part.Box(3.2f, 3.2f, 7.4f, 7.4f, 0.8f),
+            Part.Box(13.4f, 3.2f, 7.4f, 7.4f, 0.8f),
+            Part.Box(3.2f, 13.4f, 7.4f, 7.4f, 0.8f),
+            Part.Box(13.4f, 13.4f, 7.4f, 7.4f, 0.8f),
+        ),
+    )
+
+    val info = Glyph(
+        listOf(
+            Part.Circle(12f, 12f, 8.6f),
+            Part.Ink("M12 11.2v5.4"),
+            Part.Circle(12f, 8.1f, 0.95f, filled = true),
+        ),
+    )
+
+    val gear = Glyph(
+        listOf(
+            Part.Circle(12f, 12f, 6.3f),
+            Part.Circle(12f, 12f, 2.2f),
+            Part.Spokes(9, -9.3f, -7.4f),
+        ),
+    )
+
+    val display = Glyph(
+        listOf(
+            Part.Box(2.8f, 5f, 18.4f, 11.6f, 1.2f),
+            Part.Ink("M9.2 20.2h5.6"),
+            Part.Ink("M12 16.6v3.6"),
+        ),
+    )
+}
