@@ -197,7 +197,7 @@ function buildCategories(t: Dict): Category[] {
           {
             kind: 'pick',
             label: r.language,
-            values: [t.languages.en, t.languages.fr, t.languages.es],
+            values: langs.map((lang) => t.languages[lang]),
             value: 0,
             bind: 'lang',
           },

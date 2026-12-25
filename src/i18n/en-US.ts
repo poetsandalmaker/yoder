@@ -2,15 +2,18 @@
   English is the source. Every other language is a copy of this file with the same keys, and the
   type below makes a missing key a build error rather than a silent fallback.
 
+  Languages are named by locale, not by language: fr-CA and es-MX, because the interface is for
+  North American head units and a Quebec driver and a Paris driver do not read the same French.
+  A new region is a new file, not a rewrite of an existing one.
+
   Rules the app inherits from here: no sentence is assembled from fragments at the call site, so
   every composed string is a function taking its values; brand and proper nouns (Gracenote, DCM,
-  Alexa, Scout, QWERTY) are never translated; and the language names are always endonyms, so a
-  French user reads "English / Français / Español" and can always find their way back.
+  Alexa, Scout, QWERTY) are never translated; and the language names are always endonyms.
 */
-export const en = {
+export const enUS = {
   nav: { home: 'Home', menu: 'Menu', setup: 'Setup', map: 'Map' },
 
-  languages: { en: 'English', fr: 'Français', es: 'Español' },
+  languages: { 'en-US': 'English', 'fr-CA': 'Français', 'es-MX': 'Español' },
 
   menu: {
     destination: 'Destination',
@@ -213,4 +216,4 @@ export const en = {
   },
 };
 
-export type Dict = typeof en;
+export type Dict = typeof enUS;
