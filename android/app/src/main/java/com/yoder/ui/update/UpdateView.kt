@@ -5,6 +5,7 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -32,11 +33,22 @@ class UpdateView(context: Context) : FrameLayout(context) {
     var onPrimary: (() -> Unit)? = null
 
     private val handler = Handler(Looper.getMainLooper())
+
+    private companion object {
+        const val IDENTITY_H = 9f
+        const val HEADER_H = 7f
+        const val ROW_H = 10.8f
+        const val BUTTON_H = 9.6f
+        const val CURRENT_W = 24f
+        const val NEW_W = 18f
+    }
     private val ink = ArrayList<TextView>()
     private val muted = ArrayList<TextView>()
 
     private lateinit var currentValue: TextView
     private lateinit var newValue: TextView
+    private lateinit var currentHead: TextView
+    private lateinit var newHead: TextView
     private lateinit var primary: TextView
     private var notice: View? = null
     private var install: View? = null
@@ -54,33 +66,29 @@ class UpdateView(context: Context) : FrameLayout(context) {
             setPadding(Scale.i(4.6f), Scale.i(3.2f), Scale.i(4.6f), Scale.i(3f))
         }
 
-        body.addView(identity("Device", Build.MODEL))
-        body.addView(identity("Android", Build.VERSION.RELEASE))
+        body.addView(identity("Device", Build.MODEL), fixed(IDENTITY_H))
+        body.addView(identity("Android", Build.VERSION.RELEASE), fixed(IDENTITY_H))
 
-        body.addView(header())
+        currentValue = value(CURRENT_W)
+        newValue = value(NEW_W)
 
-        currentValue = value(24f, Theme.current.titleInk)
-        newValue = value(18f, Theme.current.titleInk)
-
-        body.addView(
-            row { line ->
-                line.addView(label("Software"), weight(1f))
-                line.addView(currentValue)
-                line.addView(newValue)
-            },
-        )
+        body.addView(header(), fixed(HEADER_H))
+        body.addView(row { line ->
+            line.addView(label("Software"), LinearLayout.LayoutParams(0, MATCH_PARENT, 1f))
+            line.addView(currentValue)
+            line.addView(newValue)
+        }, fixed(ROW_H))
 
         body.addView(View(context), LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
 
         val footer = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(0, Scale.i(3f), 0, 0)
+            addView(button("Model Info") {}, weight())
+            addView(button("History") {}, weight())
+            primary = button("Check for Update") { onPrimary?.invoke() }
+            addView(primary, weight())
         }
-        footer.addView(button("Model Info") {})
-        footer.addView(button("History") {})
-        primary = button("Check for Update") { onPrimary?.invoke() }
-        footer.addView(primary)
-        body.addView(footer)
+        body.addView(footer, fixed(BUTTON_H).apply { topMargin = Scale.i(3f) })
 
         addView(body, LayoutParams(MATCH_PARENT, MATCH_PARENT))
         paint()
@@ -89,86 +97,83 @@ class UpdateView(context: Context) : FrameLayout(context) {
     private fun identity(name: String, value: String): View = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
-        minimumHeight = Scale.i(9f)
         addView(
             TextView(context).apply {
                 text = name
-                textSize = Scale.head()
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, Scale.head())
+                gravity = Gravity.CENTER_VERTICAL
                 ink += this
-                layoutParams = LinearLayout.LayoutParams(Scale.i(36f), LinearLayout.LayoutParams.WRAP_CONTENT)
             },
+            LinearLayout.LayoutParams(Scale.i(36f), MATCH_PARENT),
         )
         addView(
             TextView(context).apply {
                 text = value
-                textSize = Scale.head()
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, Scale.head())
+                gravity = Gravity.CENTER_VERTICAL
                 ink += this
             },
+            LinearLayout.LayoutParams(0, MATCH_PARENT, 1f),
         )
     }
 
     private fun header(): View = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
-        setPadding(0, Scale.i(4.2f), 0, 0)
-        addView(View(context), weight(1f))
-        addView(column("Current", 24f))
-        addView(column("New", 18f))
+        currentHead = column("Current", CURRENT_W)
+        newHead = column("New", NEW_W)
+        addView(View(context), LinearLayout.LayoutParams(0, MATCH_PARENT, 1f))
+        addView(currentHead)
+        addView(newHead)
     }
 
-    private fun column(text: String, width: Float): View = TextView(context).apply {
+    private fun column(text: String, width: Float): TextView = TextView(context).apply {
         this.text = text
-        textSize = Scale.body()
-        gravity = Gravity.END
+        setTextSize(TypedValue.COMPLEX_UNIT_PX, Scale.body())
+        gravity = Gravity.END or Gravity.CENTER_VERTICAL
         muted += this
-        layoutParams = LinearLayout.LayoutParams(Scale.i(width), LinearLayout.LayoutParams.WRAP_CONTENT)
+        layoutParams = LinearLayout.LayoutParams(Scale.i(width), MATCH_PARENT)
     }
 
     private fun row(fill: (LinearLayout) -> Unit): View {
-        val rule = View(context)
+        val rule = View(context).apply { setBackgroundColor(Theme.current.rule) }
         val line = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = Scale.i(10.8f)
             fill(this)
         }
-        val stack = LinearLayout(context).apply {
+        return LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            rule.layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, 1)
-            rule.setBackgroundColor(Theme.current.rule)
-            addView(rule)
-            addView(line)
+            addView(rule, LinearLayout.LayoutParams(MATCH_PARENT, 1))
+            addView(line, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
         }
-        return stack
     }
 
     private fun label(text: String): TextView = TextView(context).apply {
         this.text = text
-        textSize = Scale.head()
+        setTextSize(TypedValue.COMPLEX_UNIT_PX, Scale.head())
         ink += this
     }
 
-    private fun value(width: Float, tint: Int): TextView = TextView(context).apply {
+    private fun value(width: Float): TextView = TextView(context).apply {
         text = "–"
-        textSize = Scale.head()
-        gravity = Gravity.END
+        setTextSize(TypedValue.COMPLEX_UNIT_PX, Scale.head())
+        gravity = Gravity.END or Gravity.CENTER_VERTICAL
         ink += this
-        layoutParams = LinearLayout.LayoutParams(Scale.i(width), LinearLayout.LayoutParams.WRAP_CONTENT)
+        layoutParams = LinearLayout.LayoutParams(Scale.i(width), MATCH_PARENT)
     }
 
     private fun button(text: String, press: () -> Unit): TextView = TextView(context).apply {
         this.text = text
-        textSize = Scale.head()
+        setTextSize(TypedValue.COMPLEX_UNIT_PX, Scale.head())
         gravity = Gravity.CENTER
         setOnClickListener { press() }
         ink += this
-        layoutParams = LinearLayout.LayoutParams(0, Scale.i(9.6f), 1f).apply {
-            marginStart = Scale.i(1.6f)
-            marginEnd = 0
-        }
     }
 
-    private fun weight(weight: Float) = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, weight)
+    private fun fixed(height: Float) = LinearLayout.LayoutParams(MATCH_PARENT, Scale.i(height))
+
+    private fun weight() = LinearLayout.LayoutParams(0, MATCH_PARENT, 1f).apply {
+        marginStart = Scale.i(1.6f)
+    }
 
     // ---- state -----------------------------------------------------------------------------
 
@@ -195,6 +200,7 @@ class UpdateView(context: Context) : FrameLayout(context) {
             }
             is UpdateState.Found -> {
                 newValue.text = state.release.tag
+                requestLayout()
                 primary.text = "Update Software"
                 primary.isEnabled = true
                 hideInstall()
@@ -218,6 +224,32 @@ class UpdateView(context: Context) : FrameLayout(context) {
             }
         }
         paint()
+    }
+
+    /**
+     * A version label is not a module number: "alpha-2026.12.25.0627" is four times the width of
+     * "1162", so the two columns take the width their own text needs and stay a column. It has to
+     * happen before the children are measured, hence in onMeasure — setting params from
+     * onSizeChanged would only take effect a frame later, with a visibly wrong first draw.
+     */
+    private fun applyColumnWidth(available: Int) {
+        if (available <= 0) return
+        val paint = currentValue.paint
+        val widest = maxOf(
+            paint.measureText(currentValue.text.toString()),
+            paint.measureText(newValue.text.toString()),
+            paint.measureText(currentHead.text.toString()),
+        )
+        val size = (widest + Scale.px(2.4f)).toInt().coerceAtMost((available * 0.42f).toInt())
+        for (view in listOf(currentValue, newValue, currentHead, newHead)) {
+            (view.layoutParams as? LinearLayout.LayoutParams)?.width = size
+        }
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val available = View.MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
+        applyColumnWidth(available)
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
     // ---- notice and confirm ----------------------------------------------------------------
@@ -253,11 +285,12 @@ class UpdateView(context: Context) : FrameLayout(context) {
         val box = box(lines.joinToString("\n"))
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(0, Scale.i(3.4f), 0, 0)
+            addView(dialogButton(yes) { dismissNotice(); onYes() })
+            addView(dialogButton(no) { dismissNotice() })
         }
-        row.addView(dialogButton(yes) { dismissNotice(); onYes() })
-        row.addView(dialogButton(no) { dismissNotice() })
-        box.addView(row)
+        box.addView(row, LinearLayout.LayoutParams(MATCH_PARENT, Scale.i(BUTTON_H)).apply {
+            topMargin = Scale.i(3.4f)
+        })
 
         val dim = dim(box)
         addView(dim, LayoutParams(MATCH_PARENT, MATCH_PARENT))
@@ -274,7 +307,7 @@ class UpdateView(context: Context) : FrameLayout(context) {
         addView(
             TextView(context).apply {
                 this.text = text
-                textSize = Scale.head()
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, Scale.head())
                 gravity = Gravity.CENTER
                 setTextColor(Theme.current.titleInk)
                 setLineSpacing(0f, 1.28f)
@@ -296,7 +329,7 @@ class UpdateView(context: Context) : FrameLayout(context) {
 
     private fun dialogButton(text: String, press: () -> Unit): TextView = TextView(context).apply {
         this.text = text
-        textSize = Scale.head()
+        setTextSize(TypedValue.COMPLEX_UNIT_PX, Scale.head())
         gravity = Gravity.CENTER
         setTextColor(Theme.current.titleInk)
         background = GradientDrawable().apply {
@@ -347,7 +380,7 @@ class UpdateView(context: Context) : FrameLayout(context) {
         column.addView(
             TextView(context).apply {
                 text = "Downloading the new software…"
-                textSize = Scale.head()
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, Scale.head())
                 setTextColor(palette.titleInk)
             },
         )
@@ -362,7 +395,7 @@ class UpdateView(context: Context) : FrameLayout(context) {
 
         percent = TextView(context).apply {
             text = "0%"
-            textSize = Scale.body()
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, Scale.body())
             setTextColor(palette.titleInk)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -382,7 +415,7 @@ class UpdateView(context: Context) : FrameLayout(context) {
             TextView(context).apply {
                 text = "Please keep the media inserted and do not turn off the engine.\n" +
                     "Do not connect or disconnect USB devices."
-                textSize = Scale.head()
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, Scale.head())
                 setTextColor(palette.titleInk)
                 setLineSpacing(Scale.px(1.8f), 1f)
                 setPadding(Scale.i(3f), 0, 0, 0)
@@ -413,7 +446,7 @@ class UpdateView(context: Context) : FrameLayout(context) {
         addView(
             TextView(context).apply {
                 text = "!"
-                textSize = Scale.glyphMd()
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, Scale.glyphMd())
                 gravity = Gravity.CENTER
                 setTextColor(Theme.current.panelBottom)
                 layoutParams = FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT)

@@ -67,6 +67,9 @@ class MainActivity : Activity() {
     private var askedLocation = false
     private var screen = Screen.HOME
 
+    /** the title of the page over the split, or null while the split itself is showing */
+    private var subTitle: String? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -97,7 +100,7 @@ class MainActivity : Activity() {
 
         content = FrameLayout(this)
         topBar = TopBarView(this)
-        topBar.onTitleClick = { show(if (screen == Screen.HOME) Screen.MENU else Screen.HOME) }
+        topBar.onTitleClick = { pressTitle() }
 
         readGrants()
         setup = SplitView(this).apply {
@@ -106,7 +109,10 @@ class MainActivity : Activity() {
             onGrant = { system -> handOff(system) }
             submit(SetupData.set())
             // a page over the split takes the bar's title, the split itself is Setup
-            onTitle = { title -> topBar.title = title ?: Screen.SETUP.title }
+            onTitle = { title ->
+                subTitle = title
+                topBar.title = title ?: Screen.SETUP.title
+            }
         }
         buildUpdater()
         setup.customView = { id -> if (id == "software") update else null }
@@ -220,6 +226,34 @@ class MainActivity : Activity() {
         }
         runCatching { startActivity(Installer.install(this, apk)) }
             .onFailure { update.alert("Could not open the installer.") }
+    }
+
+    /**
+     * The Home key, wherever it comes from: Home toggles to the Menu, and everything else goes
+     * Home. The asymmetry is the OEM's — on Home, Home is the way into the Menu.
+     */
+    private fun pressHome() {
+        show(if (screen == Screen.HOME) Screen.MENU else Screen.HOME)
+    }
+
+    /**
+     * The title is the way back up, not a second Home key: a page over the split closes to the
+     * split, the split goes to the Menu, and the Menu goes Home. Home's own title opens the Menu,
+     * so the two ends of the bar do the same thing from Home.
+     */
+    private fun pressTitle() {
+        when {
+            screen == Screen.HOME -> show(Screen.MENU)
+            screen == Screen.SETUP && subTitle != null -> setup.dismissPage()
+            screen == Screen.SETUP -> show(Screen.MENU)
+            else -> show(Screen.HOME)
+        }
+    }
+
+    /** the unit's Home button arrives as a HOME intent on this singleTask activity */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) pressHome()
     }
 
     private fun showCrash(trace: String) {
