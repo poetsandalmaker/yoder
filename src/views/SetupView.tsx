@@ -125,6 +125,14 @@ const pages: Record<string, Panel> = {
       { kind: 'toggle', label: 'Show Hints', on: true },
     ],
   },
+  software: {
+    title: 'Software Update',
+    rows: [
+      { kind: 'header', label: 'Installed: 2026.12' },
+      { kind: 'toggle', label: 'Automatic Updates', on: true },
+      { kind: 'header', label: 'Last Checked: Today 09:41' },
+    ],
+  },
   mapupdate: {
     title: 'Map Update',
     rows: [
@@ -170,6 +178,7 @@ const categories: Category[] = [
         { kind: 'pick', label: 'Start Screen', values: ['Home', 'Last Used'], value: 0 },
         { kind: 'toggle', label: 'Auto Hide Bar', on: false },
         { kind: 'toggle', label: 'Confirm on Exit', on: true },
+        { kind: 'nav', label: 'Software Update', page: 'software' },
       ],
     },
   },
