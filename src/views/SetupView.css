@@ -221,6 +221,11 @@
   scrollbar-width: none;
 }
 
+/* a pane that lays itself out owns the whole panel, so it takes the top padding too */
+.setup__panel--view {
+  padding-top: 0;
+}
+
 .setup__panel::-webkit-scrollbar {
   width: 0;
   height: 0;

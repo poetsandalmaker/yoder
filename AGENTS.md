@@ -256,6 +256,43 @@ URL params for reviewing states: `?layout=clock-eco|navi|phone`, `?view=home|map
 declared, so overriding `--u` further down the tree does not recompute them.
 See `README.md` for the file map.
 
+## Software Update (mockup, 2026-12-25)
+
+Built from seven new screenshots of the OEM update flow. It is the first screen whose content is
+not rows, so the page model grew a hook rather than a special case:
+
+- **A page can hand its body over.** `Panel` gained `view?: 'software' | 'softwareDetail' |
+  'softwareTerms'`; when it is set, `SetupView` renders that pane instead of `renderRows`, and the
+  bar title, the slide and the return chip keep working untouched. Anything new that is not rows
+  should extend `view`, not branch inside the renderer.
+- **A view pane owns the whole panel**, so it takes the panel's top padding too
+  (`.setup__panel--view`). Without that, `min-height: 100%` inside a padded scroller is always
+  over the height by the padding and the pane grows scroll furniture it does not need.
+- **One page, two states.** *Check for Update* → the banner *New software was found.* appears, the
+  `New` column goes from `–` to the build number and the button becomes *Update Software*. The
+  state lives on the view (`update` in `SetupView`), not in the page, because the flow walks across
+  three pages and has to survive them.
+- **Model Info and History are furniture.** They render, they do nothing. The owner asked for
+  that; do not invent screens behind them.
+- **The flow:** Update Software → *Software Update Detail* (notes, OK) → *Terms of Service* (the
+  same notes, Agree/Disagree) → confirm dialog (size, Yes/No) → the install screen. Disagree and
+  the return chip leave the flow; No closes the dialog.
+- **The confirm dialog is a component, not a page** (`components/Dialog.tsx`): dim, hairline box,
+  two choices. It knows nothing about updates and covers its positioned parent, so it dims the
+  pane and leaves the bar alone — which is what the reference does.
+- **The install screen is a page under the bar, not a veil over the screen.** The reference shows
+  nothing of the update page behind it, and the bar still reads *Software Update*, so it is opaque
+  `--panel-bg` from `inset: var(--bh) 0 0 0` with no return chip and no scroll column. On the unit
+  this is the moment the APK goes to the package installer, and the screen disappears with the
+  reboot; nothing here is interactive.
+- **Vertical budget.** The pane has to fit 86u (bar 14u) or it grows chevrons: ids 9u a line, table
+  rows 10.8u, header 7u, buttons 9.6u. The `Current`/`New` columns are 24u/18u wide, which is what
+  French needs — *Actuelle* and *Nouvelle* collide at 22u/15u.
+- **The check is fake**: it always finds build 1225, and the dialog's size is a constant. The real
+  one reads `releases/latest` and compares `versionCode` (see the release rules above).
+- Strings live under `update` in the three dictionaries; the dialog's size is composed by a
+  function. `?update=found|detail|terms|dialog|downloading` lands on a state for review.
+
 ## The mockup is the spec
 
 `design/reference/` holds the reference images; `src/views/SetupView.tsx` is the runnable spec and
@@ -377,6 +414,9 @@ the framework shadows — the `SecurityException` above passed it happily. Treat
   is wrapped: a ROM is allowed to refuse, and a refusal must not be fatal.
 - `RoleManager` lives in `Roles.kt`, never in `MainActivity`: a class that mentions an API-29
   type can fail verification on the unit's API 28 even from inside a guarded branch.
+- Software Update (mockup): one page with a found state, then Detail → Terms → confirm → install,
+  all behind `Panel.view` so the bar and the slide keep working. Model Info and History are inert
+  on purpose. The check and the install are faked.
 - Next: Audio on the same split view, then Apps and the rest.
 
 ## The map

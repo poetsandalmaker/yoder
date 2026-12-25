@@ -32,6 +32,7 @@ npm run typecheck
 | Fullscreen map | `?view=map`, or tap the navi tile, or press `m` |
 | Menu | `?view=menu`, or press `n` |
 | Setup | `?view=setup`, the Setup tile on the Menu, or press `s` |
+| Software Update | Setup → General → Software Update, or `?view=setup&update=found` |
 
 The controls live in a rail *below* the screen, never over it. `?dev=0` hides the
 rail entirely. Keys: `d` toggles the rail, `n` opens the menu, `s` opens Setup,
@@ -45,6 +46,7 @@ rail entirely. Keys: `d` toggles the rail, `n` opens the menu, `s` opens Setup,
 | `theme` | `blue` (default) \| `amber` \| `red` \| `green` |
 | `screen` | `fill` (default) \| `1024x600` \| `1280x480` \| any `WxH` |
 | `dev` | `1` \| `0` |
+| `update` | with `view=setup`: `found` \| `detail` \| `terms` \| `dialog` \| `downloading` |
 
 ## Menu
 
@@ -131,6 +133,30 @@ Only the first category is reference-matched: Clock, Language, Theme Setting,
 Beep and Units of Measurement come straight off the screenshot. The rest are
 plausible stand-ins, along with the sub-page contents. Permissions is ours, not
 the OEM's.
+
+## Software Update
+
+Setup → General → Software Update is the OEM update screen, off the seven screenshots in the
+reference folder. It is one page with two states, not two pages: *Check for Update* becomes
+*Update Software* once a check finds something, the `New` column goes from a dash to the build
+number, and the banner *New software was found.* appears. Model Info and History render and do
+nothing — they are furniture until the owner asks for the screens behind them.
+
+From there: *Update Software* → **Software Update Detail** (release notes, OK) → **Terms of
+Service** (the same notes, Agree/Disagree) → a confirm dialog naming the size, Yes/No → the
+install screen. Disagree and the return chip leave the flow; No closes the dialog.
+
+The install screen is a page under the bar rather than a veil over the screen, because the
+reference shows none of the update page behind it and the bar still reads *Software Update*. It
+has no return chip, no scroll column and nothing to press: on the unit that is the moment the
+APK goes to the package installer and the screen goes away with the reboot.
+
+The three panes are plain components in `views/SoftwareUpdate.tsx`, mounted by a `view` on the
+page, so the bar title, the slide and the return chip are still the split view's. The dialog is
+`components/Dialog.tsx` and knows nothing about updates.
+
+Both the check and the install are faked: the check always finds build 1225, and the size in the
+dialog is a constant.
 
 ## The bench
 

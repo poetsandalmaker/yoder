@@ -1,0 +1,198 @@
+/*
+  The Software Update flow: three panes in the Setup sub-page and the install screen over the lot.
+  The panes fill the panel and pin their button row to the bottom, so the buttons sit on the
+  screen edge the way the reference does it rather than floating under the content.
+*/
+.update {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: calc(var(--u) * 3.2) calc(var(--u) * 4.6) calc(var(--u) * 3);
+  color: var(--ink);
+  font-size: var(--fs-head);
+  line-height: 1.25;
+}
+
+.update__body {
+  flex: 1;
+  min-height: 0;
+}
+
+/* the model IDs: two lines, values in their own column so they align */
+.update__id {
+  display: flex;
+  align-items: center;
+  height: calc(var(--u) * 9);
+  margin: 0;
+}
+
+.update__id span:first-child {
+  flex: none;
+  width: calc(var(--u) * 36);
+}
+
+.update__found {
+  margin: calc(var(--u) * 1.6) 0 0;
+  padding: calc(var(--u) * 1.8) calc(var(--u) * 2);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  text-align: center;
+}
+
+/* Current and New are fixed columns: the numbers line up down the page */
+.update__table {
+  margin-top: calc(var(--u) * 4.2);
+}
+
+.update__head,
+.update__row {
+  display: grid;
+  grid-template-columns: 1fr calc(var(--u) * 24) calc(var(--u) * 18);
+  align-items: center;
+}
+
+.update__head {
+  height: calc(var(--u) * 7);
+  font-size: var(--fs-body);
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--rule);
+}
+
+.update__head span {
+  text-align: right;
+}
+
+.update__row {
+  height: calc(var(--u) * 10.8);
+}
+
+.update__cur {
+  display: flex;
+  justify-content: space-between;
+  padding-right: calc(var(--u) * 1);
+}
+
+/* the OEM's colon, marking the value column rather than punctuating the number */
+.update__cur i {
+  font-style: normal;
+}
+
+.update__next {
+  text-align: right;
+}
+
+.update__foot {
+  display: flex;
+  gap: calc(var(--u) * 1.6);
+  padding-top: calc(var(--u) * 3);
+}
+
+.update__btn {
+  flex: 1;
+  height: calc(var(--u) * 9.6);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--fs-head);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.update__btn:active {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.update__btn--primary {
+  background: var(--accent-chip);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.update__btn--primary:active {
+  background: var(--accent);
+}
+
+/* the detail and terms pages: a rule under the bar, notes, a rule, then the buttons */
+.update__rule {
+  height: 1px;
+  margin-bottom: calc(var(--u) * 3.6);
+  background: var(--rule);
+}
+
+.update__notes p {
+  margin: 0 0 calc(var(--u) * 1.4);
+}
+
+.update__foot--end,
+.update__foot--pair {
+  border-top: 1px solid var(--rule);
+  padding-top: calc(var(--u) * 2.8);
+}
+
+.update__foot--end {
+  justify-content: flex-end;
+}
+
+.update__foot--end .update__btn {
+  flex: none;
+  width: calc(var(--u) * 14);
+}
+
+/* the install: its own page under the bar, with none of the update page's furniture */
+.download {
+  position: absolute;
+  inset: var(--bh, var(--bar-h)) 0 0 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(var(--u) * 5) calc(var(--u) * 4.6) calc(var(--u) * 6);
+  background: var(--panel-bg);
+  color: var(--ink);
+}
+
+.download__title {
+  margin: 0;
+  font-size: var(--fs-head);
+}
+
+.download__spin {
+  width: calc(var(--u) * 7);
+  height: calc(var(--u) * 7);
+  margin-top: calc(var(--u) * 2.6);
+  animation: download-spin 1s steps(12) infinite;
+}
+
+@keyframes download-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.download__warn {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 3);
+  width: 100%;
+  margin-top: auto;
+}
+
+.download__warn-icon {
+  flex: none;
+  width: calc(var(--u) * 7.4);
+  height: calc(var(--u) * 7.4);
+}
+
+.download__lines p {
+  margin: 0 0 calc(var(--u) * 1.8);
+}
+
+.download__lines p:last-child {
+  margin-bottom: 0;
+}
+
+.download__rule {
+  width: 100%;
+  height: 1px;
+  margin-top: calc(var(--u) * 6);
+  background: var(--rule);
+}
