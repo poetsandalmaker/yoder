@@ -966,6 +966,6 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         const val LIST_PAD = 3.5f
 
         /** OverScroller's friction: lower than the platform's 0.015, so a flick carries further */
-        const val FLING_FRICTION = 0.010f
+        const val FLING_FRICTION = 0.012f
     }
 }
