@@ -353,6 +353,10 @@ always install over an earlier one.
 - `public/tuner.html` is the menu grid tuner, served at `/tuner.html` on the dev server. Four
   sliders — tile, gap, top, bottom, all in u — with live readouts and a 1024x600 / 2400x1080
   switch, so the numbers can be found on the mockup before either codebase changes.
+  The reference sits beside the stage at the same size rather than over it: the screenshot
+  is askew, so an overlay never lines up well enough to judge. `public/reference/menu.png` is
+  `design/reference/01-menu-tile-grid.png` cropped to its screen (bezel 27px left, 34 right,
+  40 bottom, ~1 top) and scaled to 1024x600, so both panels are directly comparable.
 - `ui/HomeView.kt` draws a stand-in map and the widget frame. MapLibre replaces `onDraw` later.
   The grid rule, straight from the mockup: two equal halves, each carrying the page margin on
   all sides, so the gap where they meet is twice the edge margin and carries a 1px divider down

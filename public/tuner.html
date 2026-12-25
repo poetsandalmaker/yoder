@@ -39,8 +39,8 @@
   button.on { background: #2f3550; border-color: #4a5480; color: #fff; }
   .note { margin: 0; color: #7e8598; font-size: 11.5px; }
 
-  main { display: grid; place-items: center; padding: 20px; overflow: hidden; }
-  .frame { position: relative; }
+  main { display: flex; align-items: center; justify-content: center; padding: 20px; overflow: hidden; }
+  .frame { position: relative; flex: none; }
   .stage {
     position: absolute; top: 0; left: 0; transform-origin: top left;
     overflow: hidden; background: #0e1218;
@@ -95,6 +95,16 @@
     -webkit-tap-highlight-color: transparent;
   }
   .pill:active { background: rgba(200,208,232,0.72); color: #0b0d14; }
+
+  /* the reference sits beside the stage at the same size, for a glance while tuning */
+  .pair { display: flex; gap: 18px; align-items: flex-start; justify-content: center; min-width: 0; }
+  .ref-frame { margin: 0; }
+  .ref-frame img { display: block; width: 100%; height: 100%; max-width: 100%; }
+  .pair.no-ref .ref-frame { display: none; }
+  .cap {
+    position: absolute; left: 0; bottom: -18px; font-size: 11px; letter-spacing: 0.02em;
+    color: #7e8598; text-transform: uppercase;
+  }
 </style>
 </head>
 <body>
@@ -126,27 +136,39 @@
     <button id="aspect2">2400×1080</button>
   </div>
   <div class="row">
+    <button id="refOn" class="on">Reference beside</button>
+    <button id="refOff">Reference off</button>
+  </div>
+
+  <div class="row">
     <button id="reset">Reset</button>
     <button id="copy">Copy values</button>
   </div>
-  <p class="note">The grid sits at the top value, the pill at the bottom value, and whatever is left is the space between them.</p>
+  <p class="note">The grid sits at the top value, the pill at the bottom value, and whatever is left is the space between them. The reference is cropped to its screen and scaled to 1024×600, so the two panels are the same size.</p>
 </aside>
 
 <main>
-  <div class="frame" id="frame">
-    <div class="stage" id="stage">
-      <div class="map"></div>
-      <div class="shade"></div>
-      <div class="bar" id="bar">
-        <span class="bar__title">Menu</span>
-        <span class="bar__right">
-          <span class="bar__time">12:03</span>
-          <span class="chip"><span class="chip__badge">DCM</span></span>
-        </span>
+  <div class="pair" id="pair">
+    <div class="frame" id="frame">
+      <div class="stage" id="stage">
+        <div class="map"></div>
+        <div class="shade"></div>
+        <div class="bar" id="bar">
+          <span class="bar__title">Menu</span>
+          <span class="bar__right">
+            <span class="bar__time">12:03</span>
+            <span class="chip"><span class="chip__badge">DCM</span></span>
+          </span>
+        </div>
+        <div class="grid" id="grid"></div>
+        <div class="pill" id="pill"></div>
       </div>
-      <div class="grid" id="grid"></div>
-      <div class="pill" id="pill"></div>
+      <span class="cap">tuned</span>
     </div>
+    <figure class="frame ref-frame" id="refFrame">
+      <img src="/reference/menu.png" alt="Reference screenshot" />
+      <span class="cap">reference</span>
+    </figure>
   </div>
 </main>
 
@@ -255,13 +277,16 @@ function render() {
     <div><span>space to pill</span><span class="${leftover < 0 ? 'warn' : ''}">${leftover.toFixed(1)}u · ${Math.round(leftover * u)}px</span></div>
     <div><span>tile px</span><span>${Math.round(tile * u)} × ${Math.round(tile * u)}</span></div>`;
 
-  frame.style.width = W + 'px';
-  frame.style.height = H + 'px';
-  const box = frame.parentElement.getBoundingClientRect();
-  const k = Math.min(1, (box.width - 40) / W, (box.height - 40) / H);
+  const main = frame.closest('main');
+  const across = main.clientWidth - 40 - (showRef ? 18 : 0);
+  const down = main.clientHeight - 40 - 26;
+  const k = Math.min(1, across / (showRef ? W * 2 : W), down / H);
   stage.style.transform = `scale(${k})`;
   frame.style.width = W * k + 'px';
   frame.style.height = H * k + 'px';
+  el('refFrame').style.width = W * k + 'px';
+  el('refFrame').style.height = H * k + 'px';
+  el('pair').style.width = (showRef ? W * 2 * k + 18 : W * k) + 'px';
 }
 
 Object.entries(inputs).forEach(([key, input]) => {
@@ -273,6 +298,17 @@ Object.entries(inputs).forEach(([key, input]) => {
 
 el('aspect1').addEventListener('click', () => { state.aspect = 'a'; el('aspect1').classList.add('on'); el('aspect2').classList.remove('on'); render(); });
 el('aspect2').addEventListener('click', () => { state.aspect = 'b'; el('aspect2').classList.add('on'); el('aspect1').classList.remove('on'); render(); });
+
+let showRef = true;
+const setRef = (on) => {
+  showRef = on;
+  el('pair').classList.toggle('no-ref', !on);
+  el('refOff').classList.toggle('on', !on);
+  el('refOn').classList.toggle('on', on);
+  render();
+};
+el('refOff').addEventListener('click', () => setRef(false));
+el('refOn').addEventListener('click', () => setRef(true));
 
 el('reset').addEventListener('click', () => {
   Object.assign(state, CURRENT);
