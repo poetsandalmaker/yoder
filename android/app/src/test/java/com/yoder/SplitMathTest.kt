@@ -69,7 +69,8 @@ class SplitMathTest {
         val content = 10 * SplitMath.rowHeight(unit)
         val fits = content + SplitMath.ROW_PAD * unit + 1.2f * unit
         assertEquals(0f, SplitMath.maxScroll(rows, 0f, -1, unit, bodyHeight = fits), 0.01f)
-        assertEquals(307f, SplitMath.maxScroll(rows, 0f, -1, unit, bodyHeight = 1000f), 0.01f)
+        // ten rows of 126 in a 1000 body: the rail shows 7, so 3 rows of travel
+        assertEquals(378f, SplitMath.maxScroll(rows, 0f, -1, unit, bodyHeight = 1000f), 0.01f)
     }
 
     @Test
@@ -92,5 +93,16 @@ class SplitMathTest {
         assertEquals("at the top", 0f, SplitMath.pageLanding(0f, 50f, 3, -1, 400f), 0.01f)
         assertEquals("at the bottom", 400f, SplitMath.pageLanding(400f, 50f, 3, 1, 400f), 0.01f)
         assertEquals("past the end", 400f, SplitMath.pageLanding(390f, 50f, 3, 1, 400f), 0.01f)
+    }
+
+    @Test
+    fun `the panel comes to rest level with the rail's last row`() {
+        val unit = 6f
+        val body = 516f
+        val rows = List(40) { SplitRow.Toggle("row $it", on = false) }
+        val content = SplitMath.contentHeight(rows, open = 0f, pickRow = -1, unit = unit)
+        val grid = SplitMath.slots(body, unit) * SplitMath.rowHeight(unit)
+        val max = SplitMath.maxScroll(rows, 0f, -1, unit, bodyHeight = body)
+        assertEquals("what is left on screen is exactly the rail's grid", grid, content - max, 0.01f)
     }
 }

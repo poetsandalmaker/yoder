@@ -44,8 +44,14 @@ internal object SplitMath {
         return h
     }
 
+    /**
+     * How far the panel can travel. It comes to rest level with the rail's last row: both columns
+     * share the 3.5u pad and the row grid, so the travel is the content less the rows the rail
+     * shows. The bottom margin is therefore whatever the rail leaves below its last row, never a
+     * fixed inset — a fixed inset leaves the panel's last row lower than the last category.
+     */
     fun maxScroll(rows: List<SplitRow>, open: Float, pickRow: Int, unit: Float, bodyHeight: Float): Float =
-        max(0f, ROW_PAD * unit + 1.2f * unit + contentHeight(rows, open, pickRow, unit) - bodyHeight)
+        max(0f, contentHeight(rows, open, pickRow, unit) - slots(bodyHeight, unit) * rowHeight(unit))
 
     /** how many rows a screenful holds; the 0.8 keeps the chevron's own height in view */
     fun rowsPerScreen(bodyHeight: Float, unit: Float): Int {
