@@ -258,7 +258,11 @@ class UpdateView(context: Context) : FrameLayout(context), HostedPage {
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val available = View.MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
         applyColumnWidth(available)
-        (notice?.layoutParams as? LayoutParams)?.width = available + shadeReach
+        notice?.let { dim ->
+            (dim.layoutParams as? LayoutParams)?.width = available + shadeReach
+            // the shade reaches over the column, the box stays centred on the panel
+            dim.setPadding(0, 0, shadeReach, 0)
+        }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
