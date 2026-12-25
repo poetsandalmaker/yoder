@@ -289,6 +289,10 @@ the framework shadows — the `SecurityException` above passed it happily. Treat
   The panel scrolls like any scroller (OverScroller, with momentum); the category list is pages,
   so any drag moves exactly one page. Only the chevrons page the panel, and they land on the row
   grid so the two columns stay level.
+- Opening a picker reveals it: once the choices finish unrolling, the panel scrolls so the whole
+  block (row + choices) is in view, or so the row sits at the top when the block cannot fit. The
+  rule is `Reveal.target`, a pure function with its own JVM tests — keep geometry decisions out
+  of the view where they can be tested without a device.
 - Permissions rows read the real system state (`RoleManager`, `checkSelfPermission`,
   `canRequestPackageInstalls`), cached in the activity and re-read in `onResume` and after a
   permission result. Pressing one hands off to the owning system screen; nothing here can grant.
