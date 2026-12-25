@@ -255,6 +255,19 @@ URL params for reviewing states: `?layout=clock-eco|navi|phone`, `?view=home|map
 declared, so overriding `--u` further down the tree does not recompute them.
 See `README.md` for the file map.
 
+## Diagnostics without adb
+
+The unit has no adb, so the launcher reports its own crashes. `Yoder` (the `Application`)
+installs an uncaught handler that writes the trace to `filesDir/crash.txt`; the next start shows
+it full screen in monospace, and Dismiss clears it. `MainActivity.onCreate` also wraps its own
+body, so a crash on *this* start is drawn immediately instead of killing the process silently.
+
+`./gradlew testDebugUnitTest` runs `LaunchTest`, which launches the activity and draws Home,
+Menu and Setup at 1024x600 under Robolectric on **API 28 and 34**. It catches JVM-visible
+failures (bad state, missing view, drawing exceptions) but not ART-level ones and not anything
+the framework shadows — the `SecurityException` above passed it happily. Treat a green run as
+"not obviously broken", never as "verified".
+
 ## Status
 
 - Home widgets view and fullscreen map view are built and reviewed.
@@ -279,6 +292,13 @@ See `README.md` for the file map.
 - Permissions rows read the real system state (`RoleManager`, `checkSelfPermission`,
   `canRequestPackageInstalls`), cached in the activity and re-read in `onResume` and after a
   permission result. Pressing one hands off to the owning system screen; nothing here can grant.
+- **`canRequestPackageInstalls()` throws `SecurityException` if the manifest does not declare
+  `REQUEST_INSTALL_PACKAGES`** — not "returns false". That took the launcher down before its
+  first frame, because the permission rows are read in `onCreate`. Both
+  `REQUEST_INSTALL_PACKAGES` and `ACCESS_FINE_LOCATION` are now declared, and every grant read
+  is wrapped: a ROM is allowed to refuse, and a refusal must not be fatal.
+- `RoleManager` lives in `Roles.kt`, never in `MainActivity`: a class that mentions an API-29
+  type can fail verification on the unit's API 28 even from inside a guarded branch.
 - Next: Audio on the same split view, then Apps and the rest.
 
 ## User clarifications (2026-12-24)
