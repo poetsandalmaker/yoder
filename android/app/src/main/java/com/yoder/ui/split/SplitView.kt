@@ -9,6 +9,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
+import android.view.Gravity
 import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
@@ -38,7 +39,7 @@ import kotlin.math.roundToInt
  * choices in place; a toggle carries a switch; a nav row opens a page over the split; a header
  * is a bold label with nothing to press.
  */
-class SplitView(context: Context) : FrameLayout(context) {
+class SplitView(context: Context) : FrameLayout(context), ModalHost {
 
     /**
      * Builds the real view for a page that is not rows, keyed by [SplitPanel.view]. The host owns
@@ -48,8 +49,7 @@ class SplitView(context: Context) : FrameLayout(context) {
 
     private var customChild: View? = null
 
-    /** a hosted page's modal shades this column, so nothing here may answer a touch */
-    var modal: Boolean = false
+    private var scrim: View? = null
     private var customId: String? = null
 
     init {
@@ -192,6 +192,23 @@ class SplitView(context: Context) : FrameLayout(context) {
     private fun rowH(): Float = 12.6f * mu
     /** 30% of the width at any aspect: 307px at 1024x600, and still 30% on a wide phone */
     private fun listWidth(): Float = width * 0.30f
+    override fun presentModal(content: View): View {
+        dismissModal()
+        val layer = FrameLayout(context).apply {
+            setBackgroundColor(0x9403050A.toInt())
+            isClickable = true
+            addView(content, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+        }
+        addView(layer, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        scrim = layer
+        return layer
+    }
+
+    override fun dismissModal() {
+        scrim?.let { removeView(it) }
+        scrim = null
+    }
+
     private fun scrollWidth(): Float = 17f * mu
     private fun bodyTop(): Float = contentTop.toFloat()
     private fun bodyHeight(): Float = height - contentTop.toFloat()
@@ -235,6 +252,8 @@ class SplitView(context: Context) : FrameLayout(context) {
     // ---- drawing -------------------------------------------------------------------------
 
     override fun onDraw(canvas: Canvas) {
+        // a clipRect left behind here would also clip the hosted page, which draws after this
+        val save = canvas.save()
         hits.clear()
         wash(canvas)
 
@@ -251,6 +270,7 @@ class SplitView(context: Context) : FrameLayout(context) {
         sub?.let { drawSub(canvas, it) }
 
         if (sub == "clock") postInvalidateDelayed(1000)
+        canvas.restoreToCount(save)
     }
 
     private fun wash(canvas: Canvas) {
@@ -913,11 +933,6 @@ class SplitView(context: Context) : FrameLayout(context) {
         child.alpha = subSlide.coerceIn(0f, 1f)
     }
 
-    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-        if (modal && event.x > width - scrollWidth()) return true
-        return super.dispatchTouchEvent(event)
-    }
-
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         super.onLayout(changed, left, top, right, bottom)
         val child = customChild ?: return
@@ -925,8 +940,6 @@ class SplitView(context: Context) : FrameLayout(context) {
         // weighted buttons and its right-hand column hang off the panel's edge
         val panelWidth = (width - scrollWidth()).toInt()
         val panelTop = bodyTop().toInt()
-        // before the measure: the page sizes its shade from this, and a measure runs once
-        (child as? HostedPage)?.shadeReach = scrollWidth().toInt()
         child.measure(
             MeasureSpec.makeMeasureSpec(panelWidth, MeasureSpec.EXACTLY),
             MeasureSpec.makeMeasureSpec(height - panelTop, MeasureSpec.EXACTLY),
