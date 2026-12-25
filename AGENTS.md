@@ -342,6 +342,11 @@ always install over an earlier one.
   hour digit opens on the left. Clock options (seconds, 24 hour) will be settings later.
   The title is a button: its target is the full bar height and runs 4u past the word. Tapping
   it toggles Home and Menu, in the app and in the mockup (`TopBar`'s `onTitle`).
+
+Navigation: pages slide in from the side they live on. Home is leftmost, so it always arrives
+from the left — from the Menu or from anywhere deeper — and the Menu and anything deeper arrive
+from the right. The page underneath does not move, and neither does the map. 280ms decelerating
+in the app, 0.34s `cubic-bezier(0.33, 0, 0.2, 1)` in the mockup (`data-enter` on `.view-layer`).
 - `ui/MapBackdrop.kt` is the stand-in map, shared by every screen that sits on the map.
 - `ui/CardSurface.kt` paints the card: gradient, bottom glow, hairline border, halftone band.
 - `ui/menu/TileGridView.kt` is the tile grid, four across and as many rows as the list needs,
