@@ -37,7 +37,9 @@
   padding: 0 calc(var(--u) * 4) 0 0;
   background: none;
   border: 0;
-  font: inherit;
+  /* the button brings its own font shorthand; only the family needs taking back, or it
+     would also reset the size and weight that .topbar__title sets */
+  font-family: inherit;
   color: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
