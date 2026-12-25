@@ -66,6 +66,8 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         rail.onUp = { pageScroll(-1) }
         rail.onDown = { pageScroll(1) }
         subRail.onBack = { closeSub() }
+        rail.onScroll = { at -> abortScroll(); setScroll(at); invalidate() }
+        subRail.onScroll = { at -> abortScroll(); setScroll(at); invalidate() }
         addView(rail, LayoutParams(0, 0))
         addView(subRail, LayoutParams(0, 0))
     }

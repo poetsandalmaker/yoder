@@ -36,6 +36,9 @@ class ScrollRail(context: Context) : View(context) {
     var onDown: (() -> Unit)? = null
     var onBack: (() -> Unit)? = null
 
+    /** the panel's new offset while the pill is dragged, in the split's own units */
+    var onScroll: ((Float) -> Unit)? = null
+
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
@@ -47,6 +50,9 @@ class ScrollRail(context: Context) : View(context) {
 
     private var downY = 0f
     private var pressed: (() -> Unit)? = null
+    private var dragging = false
+    private var dragFrom = 0f
+    private var dragY = 0f
 
     init {
         isClickable = true
@@ -71,21 +77,17 @@ class ScrollRail(context: Context) : View(context) {
             chevron(canvas, rect, up = true, enabled = s.offset > 1f)
         }
 
-        val topY = pad + if (s.back) 10.8f * unit else chip
         val bottomY = h - pad - chip
-        val trackTop = topY + unit
-        val trackBottom = bottomY - unit
 
         if (s.max > 0f) {
             hair.color = TRACK
             hair.strokeWidth = 2f
-            canvas.drawLine(w / 2f, trackTop, w / 2f, trackBottom, hair)
-            val span = trackBottom - trackTop
-            val thumb = span * h / (h + s.max)
-            val travel = span - thumb
-            val at = trackTop + travel * (s.offset / s.max).coerceIn(0f, 1f)
+            canvas.drawLine(w / 2f, trackTop(), w / 2f, trackBottom(), hair)
+            val at = thumbTop() ?: 0f
             solid.color = Theme.current.accentLit
-            canvas.drawRoundRect(RectF(w / 2f - unit, at, w / 2f + unit, at + thumb), unit, unit, solid)
+            canvas.drawRoundRect(
+                RectF(w / 2f - unit, at, w / 2f + unit, at + thumbHeight()), unit, unit, solid,
+            )
         }
 
         rect.set(0f, bottomY, w, bottomY + chip)
@@ -97,15 +99,55 @@ class ScrollRail(context: Context) : View(context) {
             MotionEvent.ACTION_DOWN -> {
                 downY = event.y
                 pressed = actionAt(event.y)
+                dragging = pressed == null && event.y >= trackTop() && event.y <= trackBottom()
+                dragFrom = state.offset
+                dragY = event.y
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (dragging) {
+                    val travel = trackBottom() - trackTop() - thumbHeight()
+                    if (travel > 0f) {
+                        val moved = dragFrom + (event.y - dragY) * state.max / travel
+                        onScroll?.invoke(moved.coerceIn(0f, state.max))
+                    }
+                }
             }
             MotionEvent.ACTION_UP -> {
                 val action = pressed
+                val tapped = abs(event.y - downY) <= 1.2f * unit
                 pressed = null
-                if (action != null && abs(event.y - downY) <= 1.2f * unit) action.invoke()
+                when {
+                    action != null && tapped -> action.invoke()
+                    dragging && tapped -> pageTowards(event.y)
+                }
+                dragging = false
             }
-            MotionEvent.ACTION_CANCEL -> pressed = null
+            MotionEvent.ACTION_CANCEL -> {
+                pressed = null
+                dragging = false
+            }
         }
         return true
+    }
+
+    /** the track, between the chevrons; the pill travels inside it */
+    private fun trackTop(): Float = 1.4f * unit + (if (state.back) 10.8f * unit else 8.8f * unit) + unit
+
+    private fun trackBottom(): Float = height - 1.4f * unit - 8.8f * unit - unit
+
+    private fun thumbHeight(): Float = (trackBottom() - trackTop()) * height / (height + state.max)
+
+    private fun thumbTop(): Float? {
+        if (state.max <= 0f) return null
+        val travel = trackBottom() - trackTop() - thumbHeight()
+        return trackTop() + travel * (state.offset / state.max).coerceIn(0f, 1f)
+    }
+
+    /** a tap in the track moves one screen, the way a scrollbar's track does */
+    private fun pageTowards(y: Float) {
+        val at = thumbTop() ?: return
+        if (y >= at && y <= at + thumbHeight()) return
+        if (y < at) onUp?.invoke() else onDown?.invoke()
     }
 
     /** the chip or chip-less slot under a y, in this view's own coordinates */
