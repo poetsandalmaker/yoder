@@ -53,10 +53,18 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
 
     /** the panel: its rect, its surface, and the rect a hosted page is allowed to fill */
     private val panelPage = SplitPage()
+
+    private val rail = ScrollRail(context)
+    private val subRail = ScrollRail(context)
     private var customId: String? = null
 
     init {
         setWillNotDraw(false)
+        rail.onUp = { pageScroll(-1) }
+        rail.onDown = { pageScroll(1) }
+        subRail.onBack = { closeSub() }
+        addView(rail, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        addView(subRail, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
 
 
@@ -270,7 +278,18 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
 
         drawList(canvas, listW)
         drawPanel(canvas, splitRows, listW, panelW, panelScroll, splitOpen, splitLive)
-        drawScrollColumn(canvas, splitRows, panelScroll, splitOpen, splitLive, back = false)
+
+        rail.unit = mu
+        subRail.unit = mu
+        rail.state = RailState(panelScroll, maxScroll(splitRows, splitOpen))
+        rail.visibility = VISIBLE
+        val subRows = sub?.let { data.pages[it]?.rows.orEmpty() }.orEmpty()
+        subRail.state = RailState(
+            subScroll, maxScroll(subRows, splitOpen),
+            back = true, plain = sub?.let { data.pages[it]?.view != null } == true,
+        )
+        subRail.translationX = width * (1f - subSlide)
+        subRail.visibility = if (sub == null) INVISIBLE else VISIBLE
 
         sub?.let { drawSub(canvas, it) }
 
@@ -554,77 +573,6 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         }
     }
 
-    private fun drawScrollColumn(
-        canvas: Canvas,
-        rows: List<SplitRow>,
-        offset: Float,
-        open: Float,
-        live: Boolean,
-        back: Boolean,
-        plain: Boolean = false,
-    ) {
-        val w = scrollWidth()
-        val x = width - w
-        val pad = 1.4f * mu
-        val chip = 8.8f * mu
-        val max = maxScroll(rows, open)
-
-        if (back) {
-            // a view page has no rows to page, so the column carries the return chip and stops
-            if (plain) {
-                val h = 10.8f * mu
-                val rect = RectF(x + 0.6f * mu, bodyTop() + pad, x + w - 0.6f * mu, bodyTop() + pad + h)
-                surface.color = alpha(palette.accent, 0.62f)
-                canvas.drawRect(rect, surface)
-                glyph(canvas, Icons.back, rect.centerX(), rect.centerY(), 6f * mu, Color.WHITE)
-                if (live) hits += rect to Hit.Back
-                return
-            }
-            val h = 10.8f * mu
-            val rect = RectF(x + 0.6f * mu, bodyTop() + pad, x + w - 0.6f * mu, bodyTop() + pad + h)
-            surface.color = alpha(palette.accent, 0.62f)
-            canvas.drawRect(rect, surface)
-            glyph(canvas, Icons.back, rect.centerX(), rect.centerY(), 6f * mu, Color.WHITE)
-            if (live) hits += rect to Hit.Back
-        } else {
-            val top = RectF(x, bodyTop() + pad, x + w, bodyTop() + pad + chip)
-            drawChip(canvas, top, up = true, enabled = offset > 1f)
-            if (live) hits += top to Hit.Chip(-1)
-        }
-
-        val topY = bodyTop() + pad + if (back) 10.8f * mu else chip
-        val bottomY = height - pad - chip
-        val track = RectF(x, topY + mu, x + w, bottomY - mu)
-        if (max > 0f) {
-            hair.color = OPTS_RADIO
-            hair.strokeWidth = 2f
-            canvas.drawLine(track.centerX(), track.top, track.centerX(), track.bottom, hair)
-            hair.strokeWidth = 1f
-
-            val thumbH = track.height() * bodyHeight() / (bodyHeight() + max)
-            val travel = track.height() - thumbH
-            val top = track.top + travel * (offset / max).coerceIn(0f, 1f)
-            solid.color = palette.accentLit
-            canvas.drawRoundRect(
-                RectF(track.centerX() - mu, top, track.centerX() + mu, top + thumbH),
-                mu, mu, solid,
-            )
-        }
-
-        val bottom = RectF(x, bottomY, x + w, bottomY + chip)
-        drawChip(canvas, bottom, up = false, enabled = offset < max - 1f)
-        if (live) hits += bottom to Hit.Chip(1)
-    }
-
-    private fun drawChip(canvas: Canvas, rect: RectF, up: Boolean, enabled: Boolean) {
-        solid.color = 0x12FFFFFF
-        canvas.drawCircle(rect.centerX(), rect.centerY(), 4.4f * mu, solid)
-        glyph(
-            canvas, Icons.chevron, rect.centerX(), rect.centerY(), Scale.glyphMd(),
-            if (enabled) 0xD9E2E8FF.toInt() else 0x52E2E8FF, if (up) 180f else 0f,
-        )
-    }
-
     private fun drawSub(canvas: Canvas, id: String) {
         val panel = data.pages[id] ?: return
         val hosted = panel.view != null
@@ -634,9 +582,6 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         if (!hosted) {
             drawPanel(canvas, panel.rows, 0f, width - scrollWidth(), subScroll, pickOpen, live = true)
         }
-        drawScrollColumn(
-            canvas, panel.rows, subScroll, pickOpen, live = true, back = true, plain = hosted,
-        )
         if (id == "clock") drawClockReadout(canvas, panel)
         canvas.restore()
     }
@@ -766,8 +711,6 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
             is Hit.Page -> pageList(target.dir)
             is Hit.Row -> pressRow(target.index)
             is Hit.Option -> choose(target.row, target.index)
-            is Hit.Chip -> pageScroll(target.dir)
-            Hit.Back -> closeSub()
             Hit.ListArea, Hit.Panel -> Unit
         }
     }
@@ -955,6 +898,9 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         // measured at the panel, not at the split: laid out narrower than it was measured, its
         // weighted buttons and its right-hand column hang off the panel's edge
         pageBounds()
+        val column = scrollWidth().toInt()
+        rail.layout(width - column, bodyTop().toInt(), width, height)
+        subRail.layout(width - column, bodyTop().toInt(), width, height)
         val content = panelPage.content
         child.measure(
             MeasureSpec.makeMeasureSpec(content.width().toInt(), MeasureSpec.EXACTLY),
@@ -997,8 +943,6 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         data class Page(val dir: Int) : Hit
         data class Row(val index: Int) : Hit
         data class Option(val row: Int, val index: Int) : Hit
-        data class Chip(val dir: Int) : Hit
-        data object Back : Hit
         data object ListArea : Hit
         data object Panel : Hit
     }
