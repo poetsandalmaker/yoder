@@ -257,7 +257,7 @@ class UpdateView(context: Context) : FrameLayout(context) {
     private fun notice(text: String, fade: Boolean) {
         dismissNotice()
         val box = box(text)
-        if (!fade) box.addView(dialogButton("OK") { dismissNotice() })
+        if (!fade) box.addView(dialogButton("OK") { dismissNotice() }, boxButton())
         val dim = dim(box)
         addView(dim, LayoutParams(MATCH_PARENT, MATCH_PARENT))
         notice = dim
@@ -273,7 +273,7 @@ class UpdateView(context: Context) : FrameLayout(context) {
     fun alert(text: String, onOk: (() -> Unit)? = null) {
         dismissNotice()
         val box = box(text)
-        box.addView(dialogButton("OK") { dismissNotice(); onOk?.invoke() })
+        box.addView(dialogButton("OK") { dismissNotice(); onOk?.invoke() }, boxButton())
         val dim = dim(box)
         addView(dim, LayoutParams(MATCH_PARENT, MATCH_PARENT))
         notice = dim
@@ -285,8 +285,8 @@ class UpdateView(context: Context) : FrameLayout(context) {
         val box = box(lines.joinToString("\n"))
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
-            addView(dialogButton(yes) { dismissNotice(); onYes() })
-            addView(dialogButton(no) { dismissNotice() })
+            addView(dialogButton(yes) { dismissNotice(); onYes() }, rowButton())
+            addView(dialogButton(no) { dismissNotice() }, rowButton())
         }
         box.addView(row, LinearLayout.LayoutParams(MATCH_PARENT, Scale.i(BUTTON_H)).apply {
             topMargin = Scale.i(3.4f)
@@ -337,10 +337,15 @@ class UpdateView(context: Context) : FrameLayout(context) {
             setStroke(Scale.i(0.12f).coerceAtLeast(1), 0x59FFFFFF)
         }
         setOnClickListener { press() }
-        layoutParams = LinearLayout.LayoutParams(0, Scale.i(9.6f), 1f).apply {
-            marginStart = Scale.i(0.8f)
-            marginEnd = Scale.i(0.8f)
-        }
+    }
+
+    private fun rowButton() = LinearLayout.LayoutParams(0, MATCH_PARENT, 1f).apply {
+        marginStart = Scale.i(0.8f)
+        marginEnd = Scale.i(0.8f)
+    }
+
+    private fun boxButton() = LinearLayout.LayoutParams(MATCH_PARENT, Scale.i(BUTTON_H)).apply {
+        topMargin = Scale.i(3.4f)
     }
 
     private fun dismissNotice() {

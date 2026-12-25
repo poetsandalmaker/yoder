@@ -2,6 +2,8 @@ package com.yoder.update
 
 import java.io.File
 import java.io.IOException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 
 /** What the update page is showing. Everything the view needs is in here, nothing else. */
 sealed interface UpdateState {
@@ -64,7 +66,7 @@ class UpdateController(
                     else -> UpdateState.UpToDate
                 }
             } catch (error: IOException) {
-                UpdateState.Failed(error.message ?: "Could not reach GitHub")
+                UpdateState.Failed(reason(error, "check for updates"))
             }
         }
     }
@@ -88,8 +90,16 @@ class UpdateController(
                 UpdateState.Ready(release, apk)
             } catch (error: IOException) {
                 target.delete()
-                UpdateState.Failed(error.message ?: "Could not download the update")
+                UpdateState.Failed(reason(error, "download the update"))
             }
         }
+    }
+
+    /** what a driver reads, instead of an exception's message */
+    private fun reason(error: IOException, what: String): String = when (error) {
+        is UnknownHostException ->
+            "No network connection. Connect the unit to Wi-Fi or data and try again."
+        is SocketTimeoutException -> "The server did not answer. Try again."
+        else -> "Could not $what. Try again later."
     }
 }

@@ -60,7 +60,7 @@ class UpdateControllerTest {
     fun `a failed check is reported, never thrown at the view`() {
         val controller = controller({ throw IOException("GitHub answered 500") })
         controller.check()
-        assertEquals(UpdateState.Failed("GitHub answered 500"), controller.state)
+        assertEquals(UpdateState.Failed("Could not check for updates. Try again later."), controller.state)
         assertFalse(controller.isBusy)
     }
 
@@ -103,7 +103,7 @@ class UpdateControllerTest {
 
         controller.download(release)
 
-        assertEquals(UpdateState.Failed("connection reset"), controller.state)
+        assertEquals(UpdateState.Failed("Could not download the update. Try again later."), controller.state)
         assertEquals(0, File(dir, "${release.tag}.apk").let { if (it.exists()) it.length() else 0L })
     }
 }
