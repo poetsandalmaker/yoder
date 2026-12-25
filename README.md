@@ -45,6 +45,7 @@ rail entirely. Keys: `d` toggles the rail, `n` opens the menu, `s` opens Setup,
 | `theme` | `blue` (default) \| `amber` \| `red` \| `green` |
 | `screen` | `fill` (default) \| `1024x600` \| `1280x480` \| any `WxH` |
 | `dev` | `1` \| `0` |
+| `tiles` | a `.pmtiles` archive URL, local or remote; omitted means OpenFreeMap's hosted tiles |
 
 ## Menu
 
@@ -190,10 +191,10 @@ src/
     layouts.ts           which widget sits in which grid area
     Clock/Phone/Eco/Audio/Weather/Navi widgets
   map/
-    MapController.ts     owns the single camera, follow sim, drag, zoom
-    renderMap.ts         procedural vector map renderer (canvas 2D)
-    palettes.ts          day/night map colours
-    MapSurface.tsx       the one canvas
+    MapController.ts     the camera, follow sim, compass states, zoom
+    style.ts             Bright plus the night transform, hosted or PMTiles
+    styles/bright.json   OpenFreeMap's Bright, vendored whole
+    MapSurface.tsx       the one MapLibre map
   views/
     HomeView.tsx         widgets subview
     MapView.tsx          fullscreen subview (no top bar)
@@ -206,10 +207,11 @@ src/
 multiple of it, so the launcher keeps its proportions at 1024x600, on a 21:9
 phone, or on anything else. Type is clamped so desktop previews stay sane.
 
-**One map.** `MapController` holds one camera and `MapSurface` renders one
-canvas behind everything. The navi tile is a bare grid cell: it has no card
-background and no shade, so it is literally a window onto that same map. It is
-not a second map instance.
+**One map.** `MapSurface` mounts one MapLibre map behind everything, and
+`MapController` drives its camera. The navi tile is a bare grid cell: it has no
+card background and no shade, so it is literally a window onto that same map —
+it tells the camera its rectangle and the camera pads itself to centre the car
+in it. It is not a second map instance.
 
 ## Widget model
 
@@ -240,8 +242,11 @@ centre line when it is in the right half.
 
 ## Not done yet
 
-- Menu page (next up), and the remaining launcher pages.
+- Remaining launcher pages: Audio, Apps and the rest.
 - Widget customisation / long-press edit.
-- Real map data: `renderMap` is procedural on purpose — no API keys, no network,
-  works offline. Swap the renderer behind `MapSurface` when real tiles arrive.
+- Night map styling: currently a luminance transform of Bright rather than a
+  palette of its own, so it reads sepia. It works, it just is not designed.
+- Real map data: the mockup draws real MapLibre tiles from OpenFreeMap's hosted
+  planet, so it needs network. The four-tier offline PMTiles plan is not built;
+  `?tiles=` is the hook it will use.
 - Hardware integration: DCM/signal/wifi/battery are static mockups.

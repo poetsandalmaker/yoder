@@ -96,28 +96,6 @@ export function DevBar({
         <button type="button" className={mode === 'night' ? 'is-on' : ''} onClick={() => onMode('night')}>
           night
         </button>
-        <button
-          type="button"
-          onClick={() => {
-            const c = document.querySelector('.maplibregl-canvas') as HTMLElement | null;
-            if (!c) return;
-            const r = c.getBoundingClientRect();
-            const base = {
-              bubbles: true,
-              pointerId: 1,
-              pointerType: 'mouse',
-              button: 0,
-              isPrimary: true,
-              clientX: r.left + r.width / 2,
-              clientY: r.top + r.height / 2,
-            };
-            c.dispatchEvent(new PointerEvent('pointerdown', base));
-            c.dispatchEvent(new PointerEvent('pointermove', { ...base, clientX: base.clientX + 140 }));
-            c.dispatchEvent(new PointerEvent('pointerup', { ...base, clientX: base.clientX + 140 }));
-          }}
-        >
-          pan
-        </button>
         <button type="button" onClick={onRecenter} title="Resume following the vehicle">
           {following ? 'following' : 'recenter'}
         </button>

@@ -36,7 +36,6 @@ export function MapRail({ side }: Props) {
         title={label}
       >
         <CompassNeedle bearing={bearing} />
-        <span style={{ fontSize: 6, position: 'absolute', bottom: 0 }}>compass</span>
       </button>
 
       <div className="rail__rule" />
