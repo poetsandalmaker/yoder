@@ -323,13 +323,17 @@ not rows, so the page model grew a hook rather than a special case:
 ## The mockup is the spec
 
 `design/reference/` holds the reference images; `src/views/SetupView.tsx` is the runnable spec and
-is edited before the Android code, not after. A row's furniture says what it is: a chevron is a
-picker (its choices unroll under it), a switch is a toggle, neither opens a page of its own.
+is edited before the Android code, not after. A row's furniture is the whole rule: a chevron is a
+picker (its choices unroll under it), a switch is a toggle, and neither opens a page of its own.
+Category chevrons mean nothing — the rail pages, it does not select — and a category change is
+instant: there is no animation anywhere on that screen.
 
-Setup > General's row list came from the owner's reference and is authoritative — the app's
-General has not been re-based onto it yet, and its old invented rows (Units of Measurement, Date
-Format, Start Screen, Auto Hide Bar, Confirm on Exit, and the launcher's own Permissions row) have
-no home in the new list.
+The owner's list is authoritative and both codebases carry it now: nine categories (General,
+Bluetooth, Audio, Phone, Voice, Vehicle, Navigation, Wi-Fi, Apps) and their rows in the owner's
+order and spelling. Display and Data are gone; the launcher's own display settings belong behind
+the Menu's Display pill. Permissions is the last row of General. A page with no design yet is
+empty on purpose: the app derives it from the nav row that opens it, so the page is titled with
+its row's words and the two cannot drift, and the mockup lists the same pages by hand.
 
 ## Language and motion
 
@@ -427,6 +431,11 @@ the framework shadows — the `SecurityException` above passed it happily. Treat
   the list's top pad slot, the down one right after the last row of the page), filled with the
   list background, and the page slides *behind* them inside a clip. Never draw a chevron as part
   of the sliding page: it then travels with the list and gets replaced mid-flight.
+- **A page is the panel's width.** The rail stays where it is and keeps working behind the page,
+  and the slide travels the page's own width, not the screen's. Full width is the exception and
+  has to be asked for: `SplitPanel.full`, which nothing sets yet. `SplitLayout` hands out
+  `panelPageLeft` and `fullPageLeft`; the mockup's `.setup__sub` carries the same offset, with
+  `.setup__sub--full` for the exception.
 - Opening a picker reveals it: once the choices finish unrolling, the panel scrolls so the whole
   block (row + choices) is in view, or so the row sits at the top when the block cannot fit. The
   rule is `Reveal.target`, a pure function with its own JVM tests — keep geometry decisions out
@@ -446,7 +455,11 @@ the framework shadows — the `SecurityException` above passed it happily. Treat
   on purpose. The check and the install are faked.
 - Software Update in the app: check against GitHub releases, download with progress, hand the
   APK to the system installer. The page is the first that is not rows (see the updater section).
-- Next: Audio on the same split view, then Apps and the rest.
+- `SetupDataTest` pins the list's shape without a device: every nav row opens a page, a blank page
+  carries its row's words, no page asks for full width, the categories are the owner's nine in
+  order, and Permissions is last in General.
+- Next: the Menu's Display pill takes the display settings that lost their category, then the
+  empty pages — Radio first — as the owner designs them.
 
 ## The map
 
@@ -628,6 +641,23 @@ and `build-tools;35.0.0` at `~/android-sdk`, and `android/local.properties` poin
 separate Gradle install to restore. Two traps: `unzip` is not installed (use Python's `zipfile`,
 then `chmod +x` the SDK's `bin/`, because it does not restore the executable bit), and
 `aapt2`/`apksigner` live under `~/android-sdk/build-tools/35.0.0`.
+
+The three downloads, in one go, after a reset:
+
+    curl -sL -o /tmp/jdk.tgz "https://api.adoptium.net/v3/binary/latest/17/ga/linux/x64/jdk/hotspot/normal/eclipse"
+    curl -sL -o /tmp/clt.zip "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip"
+    mkdir -p ~/jdk ~/android-sdk/cmdline-tools && tar xzf /tmp/jdk.tgz -C ~/jdk --strip-components=1
+    python3 -c "import zipfile;zipfile.ZipFile('/tmp/clt.zip').extractall('/home/openhands/android-sdk/cmdline-tools')"
+    mv ~/android-sdk/cmdline-tools/cmdline-tools ~/android-sdk/cmdline-tools/latest
+    chmod +x ~/android-sdk/cmdline-tools/latest/bin/*
+    export JAVA_HOME=~/jdk ANDROID_HOME=~/android-sdk
+    yes | ~/android-sdk/cmdline-tools/latest/bin/sdkmanager --licenses
+    ~/android-sdk/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+**The reset takes the mockup's dev server with it, and `node_modules` survives.** `npm run dev`
+on port 12000, which the host serves at
+`https://work-1-xxwlgqufsefeipir.prod-runtime.all-hands.dev/`. Restart it before telling the owner
+anything is reviewable — a dead URL reads as a broken build.
 
 Verified: `./gradlew assembleRelease` produces a 4.4 MB APK, `versionName
 alpha-2026.12.25.0357`, `versionCode 515757`, signed with the committed key (SHA-256 `1b538071…`).

@@ -109,70 +109,9 @@ function buildPages(t: Dict): Record<string, Panel> {
         { kind: 'toggle', label: r.showAudio, on: true },
       ],
     },
-    pair: {
-      title: t.setup.pages.pair,
-      rows: [
-        {
-          kind: 'pick',
-          label: r.availableDevice,
-          values: ['iPhone 15', 'Pixel 8', 'Galaxy S24'],
-          value: 0,
-        },
-        { kind: 'toggle', label: r.autoConnect, on: true },
-      ],
-    },
-    paired: {
-      title: t.setup.pages.paired,
-      rows: [
-        { kind: 'pick', label: r.device, values: ['iPhone 15'], value: 0 },
-        { kind: 'toggle', label: r.phoneBook, on: true },
-        { kind: 'toggle', label: r.messageAccess, on: false },
-      ],
-    },
-    contacts: {
-      title: t.setup.pages.contacts,
-      rows: [
-        { kind: 'toggle', label: r.autoSync, on: true },
-        { kind: 'pick', label: r.syncFrequency, values: [v.daily, v.weekly, v.manual], value: 0 },
-        { kind: 'toggle', label: r.showPhotos, on: false },
-      ],
-    },
-    tutorial: {
-      title: t.setup.pages.tutorial,
-      rows: [
-        {
-          kind: 'pick',
-          label: r.topic,
-          values: [v.basicOps, t.setup.categories.navigation, t.setup.categories.bluetooth],
-          value: 0,
-        },
-        { kind: 'toggle', label: r.showHints, on: true },
-      ],
-    },
-    mapupdate: {
-      title: t.setup.pages.mapUpdate,
-      rows: [
-        { kind: 'header', label: t.setup.headers.installed('2026.1') },
-        { kind: 'pick', label: r.updateSource, values: [v.wifi, v.usb], value: 0 },
-        { kind: 'toggle', label: r.autoUpdate, on: true },
-      ],
-    },
-    calibrate: {
-      title: t.setup.pages.calibrate,
-      rows: [
-        { kind: 'header', label: t.setup.headers.satellites('12') },
-        { kind: 'toggle', label: r.autoCalibrate, on: true },
-        { kind: 'toggle', label: r.showCompass, on: false },
-      ],
-    },
-    dataplan: {
-      title: t.setup.pages.dataPlan,
-      rows: [
-        { kind: 'header', label: t.setup.headers.plan('Connected Services') },
-        { kind: 'toggle', label: r.roaming, on: false },
-        { kind: 'toggle', label: r.sendDiagnostics, on: false },
-      ],
-    },
+    /* Phone and Voice open these two, and nothing in the owner's list fills them yet */
+    contacts: { title: r.contactsCallHistory, rows: [] },
+    tutorial: { title: r.recognitionTutorial, rows: [] },
     software: {
       title: t.setup.pages.software,
       rows: [],

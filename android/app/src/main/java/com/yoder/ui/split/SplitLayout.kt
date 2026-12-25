@@ -28,8 +28,10 @@ class SplitLayout(width: Int, height: Int, contentTop: Int, unit: Float) {
     val contentLeft = panelLeft
     val contentRight = scrollBarLeft
 
-    /** a sub page covers the rail too, and still stops at the column */
-    val pageLeft = left
+    /** a page starts at the panel's edge, so the rail stays; one marked full takes the rail too.
+     *  Either way it stops at the column. */
+    val panelPageLeft = panelLeft
+    val fullPageLeft = left
     val pageRight = scrollBarLeft
 
     private companion object {

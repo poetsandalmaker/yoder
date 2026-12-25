@@ -83,6 +83,24 @@ object Icons {
         ),
     )
 
+    val wifi = Glyph(
+        listOf(
+            Part.Ink("M4 9.4a12 12 0 0 1 16 0"),
+            Part.Ink("M7 12.8a7.6 7.6 0 0 1 10 0"),
+            Part.Ink("M9.8 16.2a3.4 3.4 0 0 1 4.4 0"),
+            Part.Circle(12f, 19.4f, 0.7f),
+        ),
+    )
+
+    val car = Glyph(
+        listOf(
+            Part.Ink("M4.4 15.4h15.2v2.4H4.4z"),
+            Part.Ink("M5.8 15.4 7.6 9.6h8.8l1.8 5.8"),
+            Part.Circle(7.6f, 17.8f, 1.4f),
+            Part.Circle(16.4f, 17.8f, 1.4f),
+        ),
+    )
+
     /** points down; rotate 180 to point up, -90 to point right */
     val chevron = Glyph(
         listOf(Part.Ink("M6.5 9.5 12 15.2l5.5-5.7")),
