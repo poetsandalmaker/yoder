@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { applyFontFile, applyFontUrl, clearFontFile } from './font';
 import { detectLang, dicts, isLang, type Dict, type Lang } from './i18n';
 
 /*
@@ -22,6 +23,10 @@ export type Settings = {
   /** false means every transition lands at once instead of travelling */
   motion: boolean;
   setMotion: (on: boolean) => void;
+  /** the loaded face's display name, empty while the bundled font is in use */
+  font: string;
+  loadFont: (file: File) => Promise<void>;
+  resetFont: () => void;
 };
 
 const SettingsContext = createContext<Settings | null>(null);
@@ -105,6 +110,23 @@ export function useSettingsState(): Settings {
     return defaultUnits(isLang(chosen) ? chosen : detectLang());
   });
   const [motion, setMotion] = useState(() => params.get('motion') !== '0');
+  const [font, setFont] = useState('');
+
+  const loadFont = useCallback(async (file: File) => {
+    setFont(await applyFontFile(file));
+  }, []);
+
+  const resetFont = useCallback(() => {
+    clearFontFile();
+    setFont('');
+  }, []);
+
+  /* ?font=<url> tries a candidate face without downloading it first */
+  useEffect(() => {
+    const url = params.get('font');
+    if (!url) return;
+    applyFontUrl(url).then(setFont).catch(() => setFont(''));
+  }, [params]);
 
   useLayoutEffect(() => {
     const root = document.documentElement;
@@ -121,8 +143,8 @@ export function useSettingsState(): Settings {
   }, [lang, units, motion]);
 
   return useMemo(
-    () => ({ lang, setLang, units, setUnits, motion, setMotion }),
-    [lang, units, motion],
+    () => ({ lang, setLang, units, setUnits, motion, setMotion, font, loadFont, resetFont }),
+    [lang, units, motion, font, loadFont, resetFont],
   );
 }
 

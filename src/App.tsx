@@ -14,7 +14,7 @@ import { MenuView, type MenuId } from './views/MenuView';
 import { SetupView } from './views/SetupView';
 import { isThemeId, type ThemeId } from './themes';
 import { layouts, type LayoutId } from './widgets/layouts';
-import { SettingsContext, useSettingsState, useT } from './settings';
+import { SettingsContext, useSettings, useSettingsState, useT } from './settings';
 
 export type View = 'home' | 'map' | 'menu' | 'setup';
 
@@ -39,6 +39,7 @@ function Workbench() {
   const controller = useMapController();
   const { following } = useMapUi();
   const t = useT();
+  const settings = useSettings();
 
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
   const [view, setView] = useState<View>(() => {
@@ -172,6 +173,9 @@ function Workbench() {
             onRecenter={() => controller.recenter()}
             screen={screen}
             onScreen={setScreen}
+            font={settings.font}
+            onFont={settings.loadFont}
+            onResetFont={settings.resetFont}
           />
           <span className="bench__hint">d hide · n menu · s setup · m map · h home</span>
         </div>

@@ -35,7 +35,8 @@
   --divider: rgba(228, 232, 242, 0.16);
   --glass: rgba(104, 112, 134, 0.72);
 
-  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* --ui-font is set by the font picker; unset means the bundled face */
+  --font: var(--ui-font, 'Roboto Flex Variable'), system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /*
     One type ladder. Everything on screen uses one of these seven steps; no
