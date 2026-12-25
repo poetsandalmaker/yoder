@@ -2,9 +2,11 @@ package com.yoder.ui.setup
 
 import com.yoder.design.Icons
 import com.yoder.design.Theme
+import com.yoder.ui.split.GrantSystem
 import com.yoder.ui.split.SplitCategory
 import com.yoder.ui.split.SplitPanel
 import com.yoder.ui.split.SplitRow
+import com.yoder.ui.split.SplitRow.Grant
 import com.yoder.ui.split.SplitRow.Nav
 import com.yoder.ui.split.SplitRow.Pick
 import com.yoder.ui.split.SplitRow.Toggle
@@ -29,6 +31,14 @@ object SetupData {
                 Toggle("Daylight Saving Time", true),
                 Toggle("Auto Adjust by GPS", true),
                 Toggle("24-Hour Time Format", false),
+            ),
+        ),
+        "permissions" to SplitPanel(
+            "Permissions",
+            listOf(
+                Grant("Default Home App", GrantSystem.HOME),
+                Grant("Location", GrantSystem.LOCATION),
+                Grant("Install Apps", GrantSystem.INSTALL),
             ),
         ),
         "customize" to SplitPanel(
@@ -116,6 +126,7 @@ object SetupData {
                         Pick("Language", listOf("English", "Español", "Français"), 0),
                         Nav("Customize Home Screen", "customize"),
                         theme,
+                        Nav("Permissions", "permissions"),
                         Toggle("Beep", true),
                         Pick("Units of Measurement", listOf("mi", "km"), 0),
                         Pick("Date Format", listOf("MM/DD/YYYY", "DD/MM/YYYY"), 0),

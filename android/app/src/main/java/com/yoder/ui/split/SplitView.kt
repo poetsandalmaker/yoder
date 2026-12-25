@@ -10,8 +10,10 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.view.MotionEvent
+import android.view.VelocityTracker
 import android.view.View
 import android.view.animation.DecelerateInterpolator
+import android.widget.OverScroller
 import com.yoder.design.Glyph
 import com.yoder.design.Icons
 import com.yoder.design.Palette
@@ -23,6 +25,7 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 /**
  * The settings split: a paged category column on the left, the panel of rows beside it and a
@@ -37,6 +40,12 @@ class SplitView(context: Context) : View(context) {
 
     /** null while the split is showing, the open page's title while a page is over it */
     var onTitle: ((String?) -> Unit)? = null
+
+    /** what the system currently says about a permission, asked again on every draw */
+    var grantState: ((GrantSystem) -> Boolean)? = null
+
+    /** a permission row was pressed: hand off to the screen that owns the grant */
+    var onGrant: ((GrantSystem) -> Unit)? = null
 
     /** the top bar overlays this view, so both columns start below it */
     var contentTop: Int = 0
@@ -58,10 +67,26 @@ class SplitView(context: Context) : View(context) {
     private var subSlide = 1f
     private var subScroll = 0f
 
-    private var press: Hit? = null
+    private var candidate: Hit? = null
+    private var zone = Zone.OTHER
     private var downY = 0f
     private var dragFrom = 0f
     private var dragged = false
+
+    private val tracker = VelocityTracker.obtain()
+    private val scroller = OverScroller(context)
+    private var flingInSub = false
+    private var scrollAnim: ValueAnimator? = null
+
+    private val flingStep = object : Runnable {
+        override fun run() {
+            if (!scroller.computeScrollOffset()) return
+            val y = scroller.currY.toFloat()
+            if (flingInSub) subScroll = y else panelScroll = y
+            invalidate()
+            postOnAnimation(this)
+        }
+    }
 
     private val hits = ArrayList<Pair<RectF, Hit>>()
     private var unroll: ValueAnimator? = null
@@ -107,8 +132,14 @@ class SplitView(context: Context) : View(context) {
         invalidate()
     }
 
+    /** re-reads the permission rows, which the system may have changed while we were away */
+    fun refreshGrants() {
+        invalidate()
+    }
+
     /** drops any page over the split, so coming back to Setup starts at the split again */
     fun dismissPage() {
+        abortScroll()
         slide?.cancel()
         sub = null
         subSlide = 1f
@@ -127,13 +158,16 @@ class SplitView(context: Context) : View(context) {
         unroll?.cancel()
         slide?.cancel()
         pager?.cancel()
+        abortScroll()
+        tracker.recycle()
         super.onDetachedFromWindow()
     }
 
     // ---- geometry ------------------------------------------------------------------------
 
     private fun rowH(): Float = 12.6f * mu
-    private fun listWidth(): Float = min(55f * mu, width * 0.42f)
+    /** 30% of the width at any aspect: 307px at 1024x600, and still 30% on a wide phone */
+    private fun listWidth(): Float = width * 0.30f
     private fun scrollWidth(): Float = 17f * mu
     private fun bodyTop(): Float = contentTop.toFloat()
     private fun bodyHeight(): Float = height - contentTop.toFloat()
@@ -162,7 +196,7 @@ class SplitView(context: Context) : View(context) {
     }
 
     private fun maxScroll(rows: List<SplitRow>, open: Float): Float =
-        max(0f, 1.2f * mu + contentHeight(rows, open) - bodyHeight())
+        max(0f, ROW_PAD * mu + 1.2f * mu + contentHeight(rows, open) - bodyHeight())
 
     private fun scroll(): Float = if (sub != null) subScroll else panelScroll
 
@@ -280,7 +314,7 @@ class SplitView(context: Context) : View(context) {
         canvas.save()
         canvas.clipRect(x, bodyTop(), x + w, height.toFloat())
 
-        var y = bodyTop() + 0.6f * mu - offset
+        var y = bodyTop() + ROW_PAD * mu - offset
         rows.forEachIndexed { i, row ->
             val isOpen = live && i == pickRow && open > 0f
             drawRow(canvas, row, i, x, y, w, isOpen, live)
@@ -347,6 +381,7 @@ class SplitView(context: Context) : View(context) {
                 )
             }
             is SplitRow.Toggle -> drawSwitch(canvas, right, mid, row.on)
+            is SplitRow.Grant -> drawSwitch(canvas, right, mid, grantState?.invoke(row.system) == true)
             else -> Unit
         }
 
@@ -505,7 +540,7 @@ class SplitView(context: Context) : View(context) {
 
     private fun drawChip(canvas: Canvas, rect: RectF, up: Boolean, enabled: Boolean) {
         solid.color = 0x12FFFFFF
-        canvas.drawCircle(rect.centerX(), rect.centerY(), rect.width() / 2f, solid)
+        canvas.drawCircle(rect.centerX(), rect.centerY(), 4.4f * mu, solid)
         glyph(
             canvas, Icons.chevron, rect.centerX(), rect.centerY(), Scale.glyphMd(),
             if (enabled) 0xD9E2E8FF.toInt() else 0x52E2E8FF, if (up) 180f else 0f,
@@ -553,33 +588,88 @@ class SplitView(context: Context) : View(context) {
     // ---- touch ---------------------------------------------------------------------------
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        tracker.addMovement(event)
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                press = hitAt(event.x, event.y)
+                candidate = hitAt(event.x, event.y)
+                zone = when (candidate) {
+                    is Hit.Category, is Hit.Page, Hit.ListArea -> Zone.LIST
+                    is Hit.Row, is Hit.Option, Hit.Panel -> Zone.PANEL
+                    else -> Zone.OTHER
+                }
                 downY = event.y
                 dragFrom = scroll()
                 dragged = false
+                abortScroll()
                 parent?.requestDisallowInterceptTouchEvent(true)
             }
             MotionEvent.ACTION_MOVE -> {
-                if (abs(event.y - downY) > Scale.px(1.2f)) dragged = true
-                if (dragged && press is Hit.Panel) {
+                if (!dragged && abs(event.y - downY) > Scale.px(1.2f)) dragged = true
+                if (dragged && zone == Zone.PANEL) {
                     setScroll(dragFrom - (event.y - downY))
                     invalidate()
                 }
             }
             MotionEvent.ACTION_UP -> {
-                val target = press
-                press = null
-                if (dragged) {
-                    if (target is Hit.ListArea) pageList(if (event.y < downY) 1 else -1)
-                } else {
+                val target = candidate
+                candidate = null
+                if (!dragged) {
                     target?.let { activate(it) }
+                } else {
+                    when (zone) {
+                        // the list is pages, not a scroll: any drag moves exactly one page
+                        Zone.LIST -> pageList(if (event.y < downY) 1 else -1)
+                        // the panel scrolls like any scroller, momentum and all
+                        Zone.PANEL -> fling()
+                        Zone.OTHER -> Unit
+                    }
                 }
             }
-            MotionEvent.ACTION_CANCEL -> press = null
+            MotionEvent.ACTION_CANCEL -> candidate = null
         }
         return true
+    }
+
+    private fun fling() {
+        val rows = liveRows() ?: return
+        val max = maxScroll(rows, pickOpen)
+        if (max <= 0f) return
+        tracker.computeCurrentVelocity(1000)
+        val velocity = tracker.yVelocity
+        if (abs(velocity) < Scale.px(40f)) return
+        flingInSub = sub != null
+        scroller.fling(0, scroll().roundToInt(), 0, -velocity.roundToInt(), 0, 0, 0, max.roundToInt())
+        postOnAnimation(flingStep)
+    }
+
+    private fun abortScroll() {
+        scroller.abortAnimation()
+        scrollAnim?.cancel()
+    }
+
+    /** the chevrons move a screenful and land on the row grid, so the columns stay level */
+    private fun pageScroll(direction: Int) {
+        val rows = liveRows() ?: return
+        val h = rowH()
+        val rowsPerPage = max(1, (bodyHeight() * 0.8f / h).toInt())
+        val landing = (scroll() / h).roundToInt() + direction * rowsPerPage
+        animateScrollTo((landing * h).coerceIn(0f, maxScroll(rows, pickOpen)))
+    }
+
+    private fun animateScrollTo(target: Float) {
+        abortScroll()
+        val inSub = sub != null
+        val from = scroll()
+        scrollAnim = ValueAnimator.ofFloat(from, target).apply {
+            duration = 260L
+            interpolator = DecelerateInterpolator()
+            addUpdateListener {
+                val value = it.animatedValue as Float
+                if (inSub) subScroll = value else panelScroll = value
+                invalidate()
+            }
+            start()
+        }
     }
 
     private fun hitAt(x: Float, y: Float): Hit? =
@@ -639,6 +729,7 @@ class SplitView(context: Context) : View(context) {
                 row.on = !row.on
                 invalidate()
             }
+            is SplitRow.Grant -> onGrant?.invoke(row.system)
             else -> Unit
         }
     }
@@ -689,6 +780,7 @@ class SplitView(context: Context) : View(context) {
 
     private fun openSub(id: String) {
         val panel = data.pages[id] ?: return
+        abortScroll()
         closePickNow()
         sub = id
         subScroll = 0f
@@ -709,6 +801,7 @@ class SplitView(context: Context) : View(context) {
 
     private fun closeSub() {
         if (sub == null) return
+        abortScroll()
         closePickNow()
         onTitle?.invoke(null)
         slide?.cancel()
@@ -721,12 +814,6 @@ class SplitView(context: Context) : View(context) {
             }
             start()
         }
-    }
-
-    private fun pageScroll(direction: Int) {
-        val rows = liveRows() ?: return
-        setScroll((scroll() + bodyHeight() * 0.8f * direction).coerceIn(0f, maxScroll(rows, pickOpen)))
-        invalidate()
     }
 
     // ---- helpers -------------------------------------------------------------------------
@@ -755,6 +842,8 @@ class SplitView(context: Context) : View(context) {
     private fun alpha(color: Int, amount: Float): Int =
         (color and 0x00FFFFFF) or ((amount.coerceIn(0f, 1f) * 255).toInt() shl 24)
 
+    private enum class Zone { LIST, PANEL, OTHER }
+
     private sealed interface Hit {
         data class Category(val index: Int) : Hit
         data class Page(val dir: Int) : Hit
@@ -772,5 +861,8 @@ class SplitView(context: Context) : View(context) {
         const val OPTS_INK = 0xFF16131A.toInt()
         const val OPTS_RULE = 0x2916131A
         const val OPTS_RADIO = 0x73FFFFFF
+
+        /** the panel's top margin, the same 3.5u the list pads its first row by */
+        const val ROW_PAD = 3.5f
     }
 }
