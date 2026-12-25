@@ -39,7 +39,15 @@ export const esMX: Dict = {
     },
   },
 
-  map: { back: 'Volver al inicio', zoomIn: 'Acercar', zoomOut: 'Alejar' },
+  map: {
+    back: 'Volver al inicio',
+    zoomIn: 'Acercar',
+    zoomOut: 'Alejar',
+    view2dNorth: 'Mapa: 2D, norte arriba',
+    view2dBearing: 'Mapa: 2D, rumbo arriba',
+    view3d: 'Mapa: 3D, rumbo arriba',
+    recentre: 'Centrar en el vehículo',
+  },
 
   sheet: {
     more: 'Más',

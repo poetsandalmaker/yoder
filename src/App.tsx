@@ -37,7 +37,7 @@ export function App() {
  */
 function Workbench() {
   const controller = useMapController();
-  const { following } = useMapUi();
+  const { centred } = useMapUi();
   const t = useT();
   const settings = useSettings();
 
@@ -117,7 +117,7 @@ function Workbench() {
 
   const screenNode = (
     <div className="stage" data-view={view} data-theme={theme}>
-      <MapSurface mode={mode} quality={isDevice ? scale : 1} />
+      <MapSurface mode={mode} />
       <TopBar title={(view === 'setup' ? subTitle : null) ?? t.nav[view]} onTitle={pressHome} />
 
       {view === 'home' && (
@@ -169,7 +169,7 @@ function Workbench() {
             onLayout={setLayout}
             mode={mode}
             onMode={setMode}
-            following={following}
+            following={centred}
             onRecenter={() => controller.recenter()}
             screen={screen}
             onScreen={setScreen}
