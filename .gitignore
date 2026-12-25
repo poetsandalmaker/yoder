@@ -8,6 +8,7 @@ dist/
 # android build output and machine-specific SDK path
 android/local.properties
 android/.gradle/
+android/.kotlin/
 android/build/
 android/app/build/
 *.iml

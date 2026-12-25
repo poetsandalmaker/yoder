@@ -26,6 +26,13 @@ distribution and update channel: one universal APK per release, published as an 
 - Gradle derives both from `ZonedDateTime.now(ZoneId.of("America/Denver"))`, never from the
   machine clock, which is UTC here. The zone handles DST: the label can repeat during the
   fall-back hour, the code cannot.
+- **The tag is the APK's own `versionName`**, read back out of the built file, never from
+  `date -u` or the shell clock:
+  `aapt2 dump badging app-release.apk | sed -n "s/.*versionName='\([^']*\)'.*/\1/p"`.
+  A build at 17:42 on the 24th in Denver was once published as `alpha-2026.12.25.0043` while
+  the APK inside said `alpha-2026.12.24.1742`.
+- **The asset is `yoder-<versionName>.apk`**, copied from Gradle's `app-release.apk` before
+  upload. GitHub cannot rename an asset, so a wrong name means delete and re-upload.
 - The updater reads `releases/latest`, compares `versionCode`, downloads the APK and hands it
   to the package installer. `latest` ignores drafts and pre-releases, so those are safe to use
   while a build is being checked.
@@ -39,6 +46,17 @@ distribution and update channel: one universal APK per release, published as an 
   (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`); the remedy is uninstall and reinstall, losing the
   launcher's settings and nothing else. It does **not** wipe the unit — that is only true of
   apps in the system image, and ours is a normal user app.
+
+### Cutting a release
+
+1. Merge the PR to `main` first. Releases are cut from `main`, never from a feature branch.
+2. `cd android && gradle assembleRelease`, with `JAVA_HOME=~/jdk` and `ANDROID_HOME=~/android-sdk`.
+3. Read the tag back out of the APK (the command above), never off the clock.
+4. `git tag -a "$TAG" -m "<what changed>" <main sha> && git push origin "$TAG"`.
+5. `cp app/build/outputs/apk/release/app-release.apk /tmp/yoder-$TAG.apk`, then
+   `gh release create "$TAG" /tmp/yoder-$TAG.apk --title "yoder $TAG" --notes ...`.
+6. Check it: the asset is `yoder-<TAG>.apk` and the release's `tagName` equals the APK's
+   `versionName`. If they differ, delete the release and tag and redo it.
 
 ## Reference materials (IMPORTANT)
 
