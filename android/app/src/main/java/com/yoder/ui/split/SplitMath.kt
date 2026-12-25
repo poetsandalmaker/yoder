@@ -1,6 +1,7 @@
 package com.yoder.ui.split
 
 import kotlin.math.max
+import kotlin.math.roundToInt
 
 /**
  * The split's arithmetic: how tall a row is, how many fit, how the rail's pages fall, how far
@@ -45,6 +46,22 @@ internal object SplitMath {
 
     fun maxScroll(rows: List<SplitRow>, open: Float, pickRow: Int, unit: Float, bodyHeight: Float): Float =
         max(0f, ROW_PAD * unit + 1.2f * unit + contentHeight(rows, open, pickRow, unit) - bodyHeight)
+
+    /** how many rows a screenful holds; the 0.8 keeps the chevron's own height in view */
+    fun rowsPerScreen(bodyHeight: Float, unit: Float): Int {
+        val row = rowHeight(unit)
+        return if (row <= 0f) 1 else max(1, (bodyHeight * 0.8f / row).toInt())
+    }
+
+    /**
+     * Where a chevron press lands: a screenful further on, rounded onto the row grid so the two
+     * columns stay level, and never past either end.
+     */
+    fun pageLanding(offset: Float, rowHeight: Float, rowsPerScreen: Int, direction: Int, max: Float): Float {
+        if (rowHeight <= 0f) return 0f
+        val rows = (offset / rowHeight).roundToInt() + direction * rowsPerScreen
+        return (rows * rowHeight).coerceIn(0f, max)
+    }
 
     /** the pill's height: the share of the content that is on screen, times the track */
     fun thumbHeight(track: Float, viewport: Float, max: Float): Float =

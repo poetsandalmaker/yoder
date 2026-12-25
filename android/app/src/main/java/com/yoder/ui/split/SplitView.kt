@@ -6,12 +6,10 @@ import android.graphics.Canvas
 import android.graphics.RectF
 import android.view.Gravity
 import android.view.MotionEvent
-import android.view.VelocityTracker
 import android.view.View
 import android.view.View.MeasureSpec
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
-import android.widget.OverScroller
 import com.yoder.design.Icons
 import com.yoder.design.Palette
 import com.yoder.design.Scale
@@ -19,7 +17,6 @@ import com.yoder.design.Theme
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.roundToInt
 
 /**
  * The settings split: a paged category column on the left, the panel of rows beside it and a
@@ -95,28 +92,18 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
     private var subSlide = 1f
     private var subScroll = 0f
 
-    private var candidate: Hit? = null
-    private var zone = Zone.OTHER
-    private var downY = 0f
-    private var dragFrom = 0f
-    private var dragged = false
-
-    // obtained on demand: the view detaches whenever we leave Setup, and a recycled tracker
-    // must never be handed a second gesture
-    private var tracker: VelocityTracker? = null
-    private val scroller = OverScroller(context).apply { setFriction(FLING_FRICTION) }
-    private var flingInSub = false
-    private var scrollAnim: ValueAnimator? = null
-
-    private val flingStep = object : Runnable {
-        override fun run() {
-            if (!scroller.computeScrollOffset()) return
-            val y = scroller.currY.toFloat()
-            if (flingInSub) subScroll = y else panelScroll = y
-            invalidate()
-            postOnAnimation(this)
+    // the finger: zone, slop, fling and settle all live in SplitGestures, which reports intents
+    private val gestures = SplitGestures(context, object : SplitGestures.Host {
+        override fun offset(): Float = scroll()
+        override fun offsetTo(value: Float) = setScroll(value)
+        override fun maxOffset(): Float = liveRows()?.let { maxScroll(it, pickOpen) } ?: 0f
+        override fun rowHeight(): Float = rowH()
+        override fun rowsPerScreen(): Int = SplitMath.rowsPerScreen(bodyHeight(), mu)
+        override fun invalidate() = this@SplitView.invalidate()
+        override fun postFrame(step: Runnable) {
+            this@SplitView.postOnAnimation(step)
         }
-    }
+    })
 
     private val hits = ArrayList<Pair<RectF, Hit>>()
     private var unroll: ValueAnimator? = null
@@ -172,9 +159,7 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         unroll?.cancel()
         slide?.cancel()
         pager?.cancel()
-        abortScroll()
-        tracker?.recycle()
-        tracker = null
+        gestures.release()
         super.onDetachedFromWindow()
     }
 
@@ -305,94 +290,27 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
     // ---- touch ---------------------------------------------------------------------------
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        val tracker = tracker ?: VelocityTracker.obtain().also { tracker = it }
-        tracker.addMovement(event)
-        when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> {
-                candidate = hitAt(event.x, event.y)
-                zone = when (candidate) {
-                    is Hit.Category, is Hit.Page, Hit.ListArea -> Zone.LIST
-                    is Hit.Row, is Hit.Option, Hit.Panel -> Zone.PANEL
-                    else -> Zone.OTHER
-                }
-                downY = event.y
-                dragFrom = scroll()
-                dragged = false
-                abortScroll()
-                parent?.requestDisallowInterceptTouchEvent(true)
-            }
-            MotionEvent.ACTION_MOVE -> {
-                if (!dragged && abs(event.y - downY) > Scale.px(1.2f)) dragged = true
-                if (dragged && zone == Zone.PANEL) {
-                    setScroll(dragFrom - (event.y - downY))
-                    invalidate()
-                }
-            }
-            MotionEvent.ACTION_UP -> {
-                val target = candidate
-                candidate = null
-                if (!dragged) {
-                    target?.let { activate(it) }
-                } else {
-                    when (zone) {
-                        // the list is pages, not a scroll: any drag moves exactly one page
-                        Zone.LIST -> pageList(if (event.y < downY) 1 else -1)
-                        // the panel scrolls like any scroller, momentum and all
-                        Zone.PANEL -> fling()
-                        Zone.OTHER -> Unit
-                    }
-                }
-            }
-            MotionEvent.ACTION_CANCEL -> candidate = null
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) parent?.requestDisallowInterceptTouchEvent(true)
+        when (val release = gestures.onTouch(event, hits)) {
+            is Release.Tap -> activate(release.hit)
+            is Release.PageList -> pageList(release.direction)
+            else -> Unit
         }
         return true
     }
 
-    private fun fling() {
-        val rows = liveRows() ?: return
-        val max = maxScroll(rows, pickOpen)
-        if (max <= 0f) return
-        val tracker = tracker ?: return
-        tracker.computeCurrentVelocity(1000)
-        val velocity = tracker.yVelocity
-        if (abs(velocity) < Scale.px(20f)) return
-        flingInSub = sub != null
-        scroller.fling(0, scroll().roundToInt(), 0, -velocity.roundToInt(), 0, 0, 0, max.roundToInt())
-        postOnAnimation(flingStep)
-    }
-
     private fun abortScroll() {
-        scroller.abortAnimation()
-        scrollAnim?.cancel()
+        gestures.abort()
     }
 
     /** the chevrons move a screenful and land on the row grid, so the columns stay level */
     private fun pageScroll(direction: Int) {
-        val rows = liveRows() ?: return
-        val h = rowH()
-        val rowsPerPage = max(1, (bodyHeight() * 0.8f / h).toInt())
-        val landing = (scroll() / h).roundToInt() + direction * rowsPerPage
-        animateScrollTo((landing * h).coerceIn(0f, maxScroll(rows, pickOpen)))
+        gestures.page(direction)
     }
 
     private fun animateScrollTo(target: Float) {
-        abortScroll()
-        val inSub = sub != null
-        val from = scroll()
-        scrollAnim = ValueAnimator.ofFloat(from, target).apply {
-            duration = 260L
-            interpolator = DecelerateInterpolator()
-            addUpdateListener {
-                val value = it.animatedValue as Float
-                if (inSub) subScroll = value else panelScroll = value
-                invalidate()
-            }
-            start()
-        }
+        gestures.settleTo(target)
     }
-
-    private fun hitAt(x: Float, y: Float): Hit? =
-        hits.firstOrNull { it.first.contains(x, y) }?.second
 
     private fun activate(target: Hit) {
         when (target) {
@@ -603,8 +521,6 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
 
     // ---- helpers -------------------------------------------------------------------------
 
-    private enum class Zone { LIST, PANEL, OTHER }
-
     private companion object {
 
         /** the panel's top margin, the same 3.5u the list pads its first row by */
@@ -612,8 +528,5 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
 
         /** the list's own top margin, above its first row or its up chevron */
         const val LIST_PAD = SplitMath.LIST_PAD
-
-        /** OverScroller's friction: lower than the platform's 0.015, so a flick carries further */
-        const val FLING_FRICTION = 0.012f
     }
 }
