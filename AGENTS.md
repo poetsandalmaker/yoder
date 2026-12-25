@@ -255,6 +255,17 @@ URL params for reviewing states: `?layout=clock-eco|navi|phone`, `?view=home|map
 declared, so overriding `--u` further down the tree does not recompute them.
 See `README.md` for the file map.
 
+## The mockup is the spec
+
+`design/reference/` holds the reference images; `src/views/SetupView.tsx` is the runnable spec and
+is edited before the Android code, not after. A row's furniture says what it is: a chevron is a
+picker (its choices unroll under it), a switch is a toggle, neither opens a page of its own.
+
+Setup > General's row list came from the owner's reference and is authoritative — the app's
+General has not been re-based onto it yet, and its old invented rows (Units of Measurement, Date
+Format, Start Screen, Auto Hide Bar, Confirm on Exit, and the launcher's own Permissions row) have
+no home in the new list.
+
 ## Diagnostics without adb
 
 The unit has no adb, so the launcher reports its own crashes. `Yoder` (the `Application`)
