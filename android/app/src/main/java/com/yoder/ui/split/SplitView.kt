@@ -73,7 +73,9 @@ class SplitView(context: Context) : View(context) {
     private var dragFrom = 0f
     private var dragged = false
 
-    private val tracker = VelocityTracker.obtain()
+    // obtained on demand: the view detaches whenever we leave Setup, and a recycled tracker
+    // must never be handed a second gesture
+    private var tracker: VelocityTracker? = null
     private val scroller = OverScroller(context)
     private var flingInSub = false
     private var scrollAnim: ValueAnimator? = null
@@ -159,7 +161,8 @@ class SplitView(context: Context) : View(context) {
         slide?.cancel()
         pager?.cancel()
         abortScroll()
-        tracker.recycle()
+        tracker?.recycle()
+        tracker = null
         super.onDetachedFromWindow()
     }
 
@@ -588,6 +591,7 @@ class SplitView(context: Context) : View(context) {
     // ---- touch ---------------------------------------------------------------------------
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        val tracker = tracker ?: VelocityTracker.obtain().also { tracker = it }
         tracker.addMovement(event)
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
@@ -634,6 +638,7 @@ class SplitView(context: Context) : View(context) {
         val rows = liveRows() ?: return
         val max = maxScroll(rows, pickOpen)
         if (max <= 0f) return
+        val tracker = tracker ?: return
         tracker.computeCurrentVelocity(1000)
         val velocity = tracker.yVelocity
         if (abs(velocity) < Scale.px(40f)) return

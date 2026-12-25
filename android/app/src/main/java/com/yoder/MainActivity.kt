@@ -2,9 +2,10 @@ package com.yoder
 
 import android.Manifest
 import android.app.Activity
-import android.app.role.RoleManager
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
+import android.graphics.Typeface
 import android.content.res.Configuration
 import android.os.Build
 import android.net.Uri
@@ -15,7 +16,11 @@ import android.view.WindowInsets
 import android.provider.Settings
 import android.view.WindowInsetsController
 import android.view.animation.DecelerateInterpolator
+import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
 import com.yoder.design.Scale
 import com.yoder.design.Theme
 import com.yoder.ui.HomeView
@@ -48,6 +53,19 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // A crash that killed the last run is worth more on screen than in logcat, and there is
+        // no adb on the unit. Same for a crash that happens on this run: catch it, show it.
+        Yoder.pending(this)?.let { return showCrash(it) }
+        try {
+            build()
+        } catch (error: Throwable) {
+            Yoder.record(this, error)
+            showCrash(Yoder.pending(this) ?: error.toString())
+        }
+    }
+
+    private fun build() {
         Scale.fromHeight(resources.displayMetrics.heightPixels)
         Theme.load(this)
 
@@ -127,20 +145,55 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun showCrash(trace: String) {
+        val version = runCatching {
+            packageManager.getPackageInfo(packageName, 0).versionName
+        }.getOrNull().orEmpty()
+
+        val body = TextView(this).apply {
+            text = "yoder $version\n\n$trace"
+            typeface = Typeface.MONOSPACE
+            setTextColor(Color.WHITE)
+            textSize = 11f
+            setPadding(32, 32, 32, 48)
+        }
+        val dismiss = Button(this).apply {
+            text = "Dismiss"
+            setOnClickListener {
+                Yoder.clear(this@MainActivity)
+                recreate()
+            }
+        }
+        setContentView(
+            ScrollView(this).apply {
+                setBackgroundColor(0xFF101218.toInt())
+                addView(
+                    LinearLayout(this@MainActivity).apply {
+                        orientation = LinearLayout.VERTICAL
+                        addView(dismiss)
+                        addView(body)
+                    },
+                )
+            },
+        )
+    }
+
     // ---- permissions ---------------------------------------------------------------------
 
     private fun readGrants() {
-        grants[GrantSystem.HOME] = holdsHome()
-        grants[GrantSystem.LOCATION] =
-            checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        grants[GrantSystem.INSTALL] = packageManager.canRequestPackageInstalls()
+        // every one of these asks the system a question it is allowed to refuse
+        grants[GrantSystem.HOME] = runCatching { holdsHome() }.getOrDefault(false)
+        grants[GrantSystem.LOCATION] = runCatching {
+            checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
+                PackageManager.PERMISSION_GRANTED
+        }.getOrDefault(false)
+        grants[GrantSystem.INSTALL] = runCatching {
+            packageManager.canRequestPackageInstalls()
+        }.getOrDefault(false)
     }
 
     private fun holdsHome(): Boolean {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val roles = getSystemService(RoleManager::class.java)
-            return roles?.isRoleHeld(RoleManager.ROLE_HOME) == true
-        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) return Roles.holdsHome(this)
         val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
         val resolved = packageManager.resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)
         return resolved?.activityInfo?.packageName == packageName
