@@ -261,7 +261,16 @@ See `README.md` for the file map.
 - Single map instance: `MapController` camera + one canvas; the navi tile is a bare grid cell
   that acts as a window onto it (no card background, no shade).
 - Map is procedural (canvas), day+night palettes, live follow simulation, drag/zoom.
-- Next: Menu page (real upcoming screen, see clarification 1), then remaining pages.
+- Menu page: tiles on the tuned grid, page slides in from the right.
+- Setup page: the split view (`ui/split/SplitView.kt`), driven entirely by `SplitSet` data
+  (`ui/setup/SetupData.kt`) so Audio can reuse it. Category column is paged, rows come in four
+  shapes (header, nav page, picker, toggle), the scroll column pages and tracks the panel.
+  Geometry from the mockup: row 12.6u, list 55u capped at 42%, list top pad 3.5u, panel top pad
+  0.6u, row padding 3.7u/2.7u, rule inset 2.4u, scroll column 17u, chip 8.8u, back chip 10.8u.
+  At 1024x600 that is a 330px list, a 592px panel and a 102px column, 5 categories + a chevron
+  per list page. Not ported yet: the Permissions rows (they need real system handoffs) and the
+  theme swatch is drawn from the palette rather than the mockup's card art.
+- Next: Audio on the same split view, then Apps and the rest.
 
 ## User clarifications (2026-12-24)
 

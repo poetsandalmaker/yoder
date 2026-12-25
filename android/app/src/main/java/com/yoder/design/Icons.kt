@@ -61,4 +61,37 @@ object Icons {
             Part.Ink("M12 16.6v3.6"),
         ),
     )
+
+    val bluetooth = Glyph(
+        listOf(Part.Ink("M7.2 7.6 16.8 16.2 12 21V3l4.8 4.8L7.2 16.4")),
+    )
+
+    val speaker = Glyph(
+        listOf(
+            Part.Ink("M4 9.4h3.1L11.4 6v12L7.1 14.6H4z"),
+            Part.Ink("M14.8 9.2a4.2 4.2 0 0 1 0 5.6"),
+            Part.Ink("M17.9 6.6a8.2 8.2 0 0 1 0 10.8"),
+        ),
+    )
+
+    val signal = Glyph(
+        listOf(
+            Part.Ink("M4.5 19v-4"),
+            Part.Ink("M9.5 19v-7"),
+            Part.Ink("M14.5 19v-10"),
+            Part.Ink("M19.5 19V5"),
+        ),
+    )
+
+    /** points down; rotate 180 to point up, -90 to point right */
+    val chevron = Glyph(
+        listOf(Part.Ink("M6.5 9.5 12 15.2l5.5-5.7")),
+    )
+
+    val back = Glyph(
+        listOf(
+            Part.Ink("M9 8h6.9a4.1 4.1 0 0 1 0 8.2h-4.6"),
+            Part.Ink("M9.6 3.9 4.4 8l5.2 4.1z"),
+        ),
+    )
 }
