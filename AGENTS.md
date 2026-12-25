@@ -594,8 +594,10 @@ cuts it along four seams, in three PRs:
 2. **Painter** — everything that draws, taking state in and touching nothing else. **Done:**
    `RowPainter` (2a, #41), `ScreenPainter` (2b, #42).
 3. **Gestures** — one place that decides drag versus tap, owns the scroller and the fling, and
-   turns events into intents. **This is the only step that changes behaviour rather than moving
-   code**, so it ships with tests for tap-versus-drag and chevron paging, and a check on the unit.
+   turns events into intents. **Done:** `SplitGestures` (#45, `alpha-2026.12.25.1638`); the view's
+   touch method is eight lines and performs `Tap`/`PageList`/`Fling`, and the chevron landing
+   arithmetic is `SplitMath.pageLanding`. This was the only step that changed behaviour, so it
+   carries the tap-versus-drag and paging tests.
 4. **The view itself** — glue, roughly 150 lines. Not a PR of its own.
 
 **Each step ships its own alpha, and the owner checks that nothing looks or feels different before
