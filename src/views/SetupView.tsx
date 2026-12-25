@@ -10,7 +10,14 @@ import {
   type RefObject,
 } from 'react';
 import { splitTime, useNow } from '../components/useNow';
+import { Dialog } from '../components/Dialog';
 import { SystemSheet, type SheetSpec } from '../components/SystemSheet';
+import {
+  SoftwareDetail,
+  SoftwareDownload,
+  SoftwareTerms,
+  SoftwareUpdate,
+} from './SoftwareUpdate';
 import { themes, type ThemeId } from '../themes';
 import { createPortal } from 'react-dom';
 import {
@@ -58,7 +65,9 @@ type Row =
   | { kind: 'toggle'; label: string; on: boolean; bind?: 'motion'; id?: string }
   | { kind: 'grant'; label: string; on: boolean; system: 'home' | 'location' | 'install' };
 
-type Panel = { title: string; rows: Row[]; footer?: 'clock' };
+/* a page either renders its rows or hands over to one of the update panes */
+type PanelView = 'software' | 'softwareDetail' | 'softwareTerms';
+type Panel = { title: string; rows: Row[]; footer?: 'clock'; view?: PanelView };
 type Category = { id: string; label: string; icon: ReactNode; panel: Panel };
 
 /* the pages, in the language we are in: rebuilt whenever it changes */
@@ -163,11 +172,18 @@ function buildPages(t: Dict): Record<string, Panel> {
     },
     software: {
       title: t.setup.pages.software,
-      rows: [
-        { kind: 'header', label: t.setup.headers.installed('2026.12') },
-        { kind: 'toggle', label: r.automaticUpdates, on: true },
-        { kind: 'header', label: t.setup.headers.lastChecked('09:41') },
-      ],
+      rows: [],
+      view: 'software',
+    },
+    softwareDetail: {
+      title: t.update.detail,
+      rows: [],
+      view: 'softwareDetail',
+    },
+    softwareTerms: {
+      title: t.update.terms,
+      rows: [],
+      view: 'softwareTerms',
     },
     /* opened by General, not designed yet */
     projection: { title: t.setup.pages.projection, rows: [] },
@@ -390,6 +406,40 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
   const [closingPick, setClosingPick] = useState<number | null>(null);
   /* which permission row is currently handed off to the system */
   const [sheet, setSheet] = useState<number | null>(null);
+
+  /* the update flow's own state: what a check found, whether the confirm is up, and whether the
+     install is running. It outlives the pages because the flow walks across three of them. */
+  const [update, setUpdate] = useState({ found: false, dialog: false, downloading: false });
+
+  /* the found notice: shown, then faded, then dropped. It is not part of the page's state —
+     the page keeps the found state, the notice is just how the check reports itself. */
+  const [notice, setNotice] = useState<'in' | 'out' | null>(null);
+
+  useEffect(() => {
+    if (!notice) return;
+    const next = window.setTimeout(() => setNotice(notice === 'in' ? 'out' : null), notice === 'in' ? 1600 : 420);
+    return () => window.clearTimeout(next);
+  }, [notice]);
+
+  /* review states: ?update=found|detail|terms|dialog|downloading lands on that screen */
+  useEffect(() => {
+    const step = new URLSearchParams(window.location.search).get('update');
+    if (!step || !['found', 'detail', 'terms', 'dialog', 'downloading'].includes(step)) return;
+    setUpdate((u) => ({
+      ...u,
+      found: true,
+      dialog: step === 'dialog',
+      downloading: step === 'downloading',
+    }));
+    if (step === 'found') setNotice('in');
+    setPageId(
+      step === 'found' || step === 'downloading'
+        ? 'software'
+        : step === 'detail'
+          ? 'softwareDetail'
+          : 'softwareTerms',
+    );
+  }, []);
 
   const [offset, setOffset] = useState(0);
   const [slots, setSlots] = useState(6);
@@ -746,8 +796,31 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
       {subPanel && (
         <div className={`setup__sub${pageId ? '' : ' is-closing'}`}>
           <div className="setup__panel-col">
-            <div className="setup__panel" ref={pageRef} onScroll={pageRead}>
-              {renderRows(subPanel.rows, !!pageId)}
+            <div
+              className={`setup__panel${subPanel.view ? ' setup__panel--view' : ''}`}
+              ref={pageRef}
+              onScroll={pageRead}
+            >
+              {subPanel.view === 'software' && (
+                <SoftwareUpdate
+                  found={update.found}
+                  onCheck={() => {
+                    setUpdate((u) => ({ ...u, found: true }));
+                    setNotice('in');
+                  }}
+                  onUpdate={() => setPageId('softwareDetail')}
+                />
+              )}
+              {subPanel.view === 'softwareDetail' && (
+                <SoftwareDetail onOk={() => setPageId('softwareTerms')} />
+              )}
+              {subPanel.view === 'softwareTerms' && (
+                <SoftwareTerms
+                  onAgree={() => setUpdate((u) => ({ ...u, dialog: true }))}
+                  onDisagree={goBack}
+                />
+              )}
+              {!subPanel.view && renderRows(subPanel.rows, !!pageId)}
             </div>
 
             {subPanel.footer === 'clock' && <ClockPreview format24={clockFormat24} />}
@@ -767,9 +840,28 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
               onPage={scrollPanel(pageRef)}
               showTrack={pageScroll.info.max > 1}
             />
+
+            {notice && <Dialog lines={[t.update.found]} fading={notice === 'out'} />}
+
+            {update.dialog && (
+              <Dialog
+                lines={[t.update.dialog('858 MB'), t.update.dialogAsk]}
+                confirm={t.update.yes}
+                cancel={t.update.no}
+                onConfirm={() => {
+                  setUpdate((u) => ({ ...u, dialog: false, downloading: true }));
+                  setPageId('software');
+                }}
+                onCancel={() => setUpdate((u) => ({ ...u, dialog: false }))}
+              />
+            )}
           </div>
         </div>
       )}
+
+      {/* the install covers the bar too, so it leaves the view layer as well */}
+      {update.downloading &&
+        createPortal(<SoftwareDownload />, document.querySelector('.stage') ?? document.body)}
 
       {/* a system screen covers the bar too, so it has to leave the view layer */}
       {sheetSpec &&
