@@ -1,0 +1,216 @@
+/*
+  English is the source. Every other language is a copy of this file with the same keys, and the
+  type below makes a missing key a build error rather than a silent fallback.
+
+  Rules the app inherits from here: no sentence is assembled from fragments at the call site, so
+  every composed string is a function taking its values; brand and proper nouns (Gracenote, DCM,
+  Alexa, Scout, QWERTY) are never translated; and the language names are always endonyms, so a
+  French user reads "English / Français / Español" and can always find their way back.
+*/
+export const en = {
+  nav: { home: 'Home', menu: 'Menu', setup: 'Setup', map: 'Map' },
+
+  languages: { en: 'English', fr: 'Français', es: 'Español' },
+
+  menu: {
+    destination: 'Destination',
+    audio: 'Audio',
+    phone: 'Phone',
+    apps: 'Apps',
+    info: 'Info',
+    setup: 'Setup',
+    display: 'Display',
+  },
+
+  widgets: {
+    eco: { miles: 'miles', km: 'km', latest: 'Latest', range: 'Range' },
+    phone: {
+      title: 'Scout GPS Link',
+      offline: 'The phone is not connected.',
+      sub: 'Connect a phone to use navigation and phone features on this screen.',
+      register: 'Register phone',
+    },
+    weather: { asOf: 'As of 10 min. ago', refresh: 'Refresh weather' },
+    audio: {
+      idle: 'Ask Alexa to play music',
+      playing: 'Playing your mix',
+      play: 'Play',
+      pause: 'Pause',
+      next: 'Next',
+      previous: 'Previous',
+    },
+  },
+
+  map: { back: 'Back to home', zoomIn: 'Zoom in', zoomOut: 'Zoom out' },
+
+  sheet: {
+    more: 'More',
+    previousPage: 'Previous page',
+    nextPage: 'Next page',
+    back: 'Back',
+    dismiss: 'Dismiss',
+    android: 'Android system screen',
+    deny: 'Deny',
+    allow: 'Allow',
+  },
+
+  setup: {
+    categories: {
+      general: 'General',
+      bluetooth: 'Bluetooth',
+      audio: 'Audio',
+      phone: 'Phone',
+      voice: 'Voice',
+      display: 'Display',
+      navigation: 'Navigation',
+      data: 'Data',
+    },
+
+    pages: {
+      clock: 'Clock',
+      permissions: 'Permissions',
+      customize: 'Customize Home Screen',
+      pair: 'Pair New Device',
+      paired: 'Paired Devices',
+      contacts: 'Contact Sync',
+      tutorial: 'Tutorial',
+      projection: 'Projection Settings',
+      keyboardHistory: 'Delete Keyboard History',
+      driver: 'Driver Setting',
+      personalData: 'Delete Personal Data',
+      software: 'Software Update',
+      gracenote: 'Gracenote Database Update',
+      softwareInfo: 'Software Information',
+      mapUpdate: 'Map Update',
+      calibrate: 'Calibrate Position',
+      dataPlan: 'Data Plan',
+    },
+
+    rows: {
+      clock: 'Clock',
+      language: 'Language',
+      customize: 'Customize Home Screen',
+      projection: 'Projection Settings',
+      beep: 'Beep',
+      theme: 'Theme Setting',
+      units: 'Unit of Measurement',
+      keyboard: 'Keyboard Layout',
+      deleteKeyboardHistory: 'Delete Keyboard History',
+      memorizeKeyboardHistory: 'Memorize Keyboard History',
+      animation: 'Animation',
+      driver: 'Driver Setting',
+      deletePersonalData: 'Delete Personal Data',
+      softwareUpdate: 'Software Update',
+      gracenoteUpdate: 'Gracenote Database Update',
+      softwareInfo: 'Software Information',
+      swSensitivity: 'SW Sensitivity Level',
+
+      bluetooth: 'Bluetooth',
+      pair: 'Pair New Device',
+      paired: 'Paired Devices',
+      autoConnect: 'Auto Connect',
+      deviceName: 'Device Name',
+      showNotifications: 'Show Notifications',
+
+      balance: 'Balance / Fader',
+      equalizer: 'Equalizer',
+      speedVolume: 'Speed Volume Control',
+      sourcePriority: 'Source Priority',
+      surround: 'Surround',
+
+      autoAnswer: 'Auto Answer',
+      autoTransfer: 'Auto Transfer',
+      contactSync: 'Contact Sync',
+      ringtoneVolume: 'Ringtone Volume',
+      messageNotifications: 'Message Notifications',
+
+      wakeWord: 'Wake Word',
+      voiceVolume: 'Voice Volume',
+      spokenHints: 'Spoken Hints',
+      tutorial: 'Tutorial',
+
+      brightness: 'Brightness',
+      autoDimmer: 'Auto Dimmer',
+      cameraDelay: 'Camera Delay',
+      screenOff: 'Screen Off',
+
+      showTraffic: 'Show Traffic',
+      mapDetail: 'Map Detail',
+      mapUpdate: 'Map Update',
+      calibrate: 'Calibrate Position',
+
+      dcm: 'DCM',
+      dataPlan: 'Data Plan',
+      connection: 'Connection',
+      sendDiagnostics: 'Send Diagnostics',
+
+      defaultHome: 'Default Home App',
+      location: 'Location',
+      installApps: 'Install Apps',
+
+      timeZone: 'Time Zone',
+      daylightSaving: 'Daylight Saving Time',
+      autoGps: 'Auto Adjust by GPS',
+      hour24: '24-Hour Time Format',
+
+      widgetLayout: 'Widget Layout',
+      showEco: 'Show Eco Score',
+      showAudio: 'Show Audio Info',
+
+      availableDevice: 'Available Device',
+      device: 'Device',
+      phoneBook: 'Phone Book Sync',
+      messageAccess: 'Message Access',
+
+      autoSync: 'Auto Sync',
+      syncFrequency: 'Sync Frequency',
+      showPhotos: 'Show Photos',
+
+      topic: 'Topic',
+      showHints: 'Show Hints',
+
+      updateSource: 'Update Source',
+      autoUpdate: 'Auto Update',
+      autoCalibrate: 'Auto Calibrate',
+      showCompass: 'Show Compass',
+      roaming: 'Roaming',
+      automaticUpdates: 'Automatic Updates',
+    },
+
+    values: {
+      central: 'Central',
+      eastern: 'Eastern',
+      pacific: 'Pacific',
+      daily: 'Daily',
+      weekly: 'Weekly',
+      manual: 'Manual',
+      basicOps: 'Basic Operations',
+      wifi: 'Wi-Fi',
+      usb: 'USB',
+      clockEco: 'Clock · Eco',
+      clockScoutEco: 'Clock · Scout · Eco',
+      naviHalf: 'Navi half',
+      phoneAudio: 'Phone · Audio',
+      qwerty: 'QWERTY',
+      abc: 'ABC',
+    },
+
+    units: {
+      kmL: 'km (km/L)',
+      l100: 'km (L/100km)',
+      mpgUs: 'miles (MPG US)',
+      mpgImp: 'miles (MPG imperial)',
+    },
+
+    themes: { blue: 'Blue', amber: 'Amber', red: 'Red', green: 'Green' },
+
+    headers: {
+      installed: (v: string) => `Installed: ${v}`,
+      satellites: (v: string) => `Satellites: ${v}`,
+      plan: (v: string) => `Plan: ${v}`,
+      lastChecked: (v: string) => `Last Checked: ${v}`,
+    },
+  },
+};
+
+export type Dict = typeof en;

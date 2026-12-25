@@ -1,3 +1,4 @@
+import { useT } from '../settings';
 import './SystemSheet.css';
 
 /*
@@ -20,9 +21,11 @@ type Props = {
 };
 
 export function SystemSheet({ spec, onChange, onClose }: Props) {
+  const t = useT();
+
   return (
     <div className="sys" role="dialog" aria-modal="true">
-      <button type="button" className="sys__scrim" aria-label="Dismiss" onClick={onClose} />
+      <button type="button" className="sys__scrim" aria-label={t.sheet.dismiss} onClick={onClose} />
 
       {spec.kind === 'dialog' && (
         <div className="sys__card">
@@ -30,7 +33,7 @@ export function SystemSheet({ spec, onChange, onClose }: Props) {
           <p className="sys__body">{spec.body}</p>
           <div className="sys__actions">
             <button type="button" className="sys__action" onClick={onClose}>
-              Deny
+              {t.sheet.deny}
             </button>
             <button
               type="button"
@@ -40,7 +43,7 @@ export function SystemSheet({ spec, onChange, onClose }: Props) {
                 onClose();
               }}
             >
-              Allow
+              {t.sheet.allow}
             </button>
           </div>
         </div>
@@ -49,7 +52,7 @@ export function SystemSheet({ spec, onChange, onClose }: Props) {
       {spec.kind === 'toggle' && (
         <div className="sys__page">
           <div className="sys__bar">
-            <button type="button" className="sys__back" aria-label="Back" onClick={onClose}>
+            <button type="button" className="sys__back" aria-label={t.sheet.back} onClick={onClose}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2" />
               </svg>
@@ -75,7 +78,7 @@ export function SystemSheet({ spec, onChange, onClose }: Props) {
       {spec.kind === 'choice' && (
         <div className="sys__page">
           <div className="sys__bar">
-            <button type="button" className="sys__back" aria-label="Back" onClick={onClose}>
+            <button type="button" className="sys__back" aria-label={t.sheet.back} onClick={onClose}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2" />
               </svg>
@@ -100,7 +103,7 @@ export function SystemSheet({ spec, onChange, onClose }: Props) {
         </div>
       )}
 
-      <span className="sys__tag">Android system screen</span>
+      <span className="sys__tag">{t.sheet.android}</span>
     </div>
   );
 }

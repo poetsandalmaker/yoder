@@ -26,6 +26,8 @@ import {
   SignalIcon,
   SpeakerIcon,
 } from '../components/icons';
+import { langs, type Dict } from '../i18n';
+import { unitIds, useSettings, useT } from '../settings';
 import './SetupView.css';
 
 /*
@@ -44,257 +46,289 @@ import './SetupView.css';
 type Row =
   | { kind: 'header'; label: string }
   | { kind: 'nav'; label: string; page: string }
-  | { kind: 'pick'; label: string; values: string[]; value: number; preview?: 'theme' }
-  | { kind: 'toggle'; label: string; on: boolean }
+  | {
+      kind: 'pick';
+      label: string;
+      values: string[];
+      value: number;
+      preview?: 'theme';
+      /* bound rows read and write a launcher setting rather than a copy of it */
+      bind?: 'lang' | 'units';
+    }
+  | { kind: 'toggle'; label: string; on: boolean; bind?: 'motion'; id?: string }
   | { kind: 'grant'; label: string; on: boolean; system: 'home' | 'location' | 'install' };
 
 type Panel = { title: string; rows: Row[]; footer?: 'clock' };
 type Category = { id: string; label: string; icon: ReactNode; panel: Panel };
 
-const themeNames = themes.map((theme) => theme.name);
+/* the pages, in the language we are in: rebuilt whenever it changes */
+function buildPages(t: Dict): Record<string, Panel> {
+  const r = t.setup.rows;
+  const v = t.setup.values;
+  return {
+    permissions: {
+      title: t.setup.pages.permissions,
+      rows: [
+        { kind: 'grant', label: r.defaultHome, on: false, system: 'home' },
+        { kind: 'grant', label: r.location, on: false, system: 'location' },
+        { kind: 'grant', label: r.installApps, on: false, system: 'install' },
+      ],
+    },
+    clock: {
+      title: t.setup.pages.clock,
+      footer: 'clock',
+      rows: [
+        { kind: 'pick', label: r.timeZone, values: [v.central, v.eastern, v.pacific], value: 2 },
+        { kind: 'toggle', label: r.daylightSaving, on: true },
+        { kind: 'toggle', label: r.autoGps, on: true },
+        { kind: 'toggle', label: r.hour24, on: false, id: 'hour24' },
+      ],
+    },
+    customize: {
+      title: t.setup.pages.customize,
+      rows: [
+        {
+          kind: 'pick',
+          label: r.widgetLayout,
+          values: [v.clockEco, v.clockScoutEco, v.naviHalf, v.phoneAudio],
+          value: 0,
+        },
+        { kind: 'toggle', label: r.showEco, on: true },
+        { kind: 'toggle', label: r.showAudio, on: true },
+      ],
+    },
+    pair: {
+      title: t.setup.pages.pair,
+      rows: [
+        {
+          kind: 'pick',
+          label: r.availableDevice,
+          values: ['iPhone 15', 'Pixel 8', 'Galaxy S24'],
+          value: 0,
+        },
+        { kind: 'toggle', label: r.autoConnect, on: true },
+      ],
+    },
+    paired: {
+      title: t.setup.pages.paired,
+      rows: [
+        { kind: 'pick', label: r.device, values: ['iPhone 15'], value: 0 },
+        { kind: 'toggle', label: r.phoneBook, on: true },
+        { kind: 'toggle', label: r.messageAccess, on: false },
+      ],
+    },
+    contacts: {
+      title: t.setup.pages.contacts,
+      rows: [
+        { kind: 'toggle', label: r.autoSync, on: true },
+        { kind: 'pick', label: r.syncFrequency, values: [v.daily, v.weekly, v.manual], value: 0 },
+        { kind: 'toggle', label: r.showPhotos, on: false },
+      ],
+    },
+    tutorial: {
+      title: t.setup.pages.tutorial,
+      rows: [
+        {
+          kind: 'pick',
+          label: r.topic,
+          values: [v.basicOps, t.setup.categories.navigation, t.setup.categories.bluetooth],
+          value: 0,
+        },
+        { kind: 'toggle', label: r.showHints, on: true },
+      ],
+    },
+    mapupdate: {
+      title: t.setup.pages.mapUpdate,
+      rows: [
+        { kind: 'header', label: t.setup.headers.installed('2026.1') },
+        { kind: 'pick', label: r.updateSource, values: [v.wifi, v.usb], value: 0 },
+        { kind: 'toggle', label: r.autoUpdate, on: true },
+      ],
+    },
+    calibrate: {
+      title: t.setup.pages.calibrate,
+      rows: [
+        { kind: 'header', label: t.setup.headers.satellites('12') },
+        { kind: 'toggle', label: r.autoCalibrate, on: true },
+        { kind: 'toggle', label: r.showCompass, on: false },
+      ],
+    },
+    dataplan: {
+      title: t.setup.pages.dataPlan,
+      rows: [
+        { kind: 'header', label: t.setup.headers.plan('Connected Services') },
+        { kind: 'toggle', label: r.roaming, on: false },
+        { kind: 'toggle', label: r.sendDiagnostics, on: false },
+      ],
+    },
+    software: {
+      title: t.setup.pages.software,
+      rows: [
+        { kind: 'header', label: t.setup.headers.installed('2026.12') },
+        { kind: 'toggle', label: r.automaticUpdates, on: true },
+        { kind: 'header', label: t.setup.headers.lastChecked('09:41') },
+      ],
+    },
+    /* opened by General, not designed yet */
+    projection: { title: t.setup.pages.projection, rows: [] },
+    keyboardhistory: { title: t.setup.pages.keyboardHistory, rows: [] },
+    driver: { title: t.setup.pages.driver, rows: [] },
+    personaldata: { title: t.setup.pages.personalData, rows: [] },
+    gracenote: { title: t.setup.pages.gracenote, rows: [] },
+    softwareinfo: { title: t.setup.pages.softwareInfo, rows: [] },
+  };
+}
 
-const pages: Record<string, Panel> = {
-  permissions: {
-    title: 'Permissions',
-    rows: [
-      { kind: 'grant', label: 'Default Home App', on: false, system: 'home' },
-      { kind: 'grant', label: 'Location', on: false, system: 'location' },
-      { kind: 'grant', label: 'Install Apps', on: false, system: 'install' },
-    ],
-  },
-  clock: {
-    title: 'Clock',
-    footer: 'clock',
-    rows: [
-      { kind: 'pick', label: 'Time Zone', values: ['Central', 'Eastern', 'Pacific'], value: 2 },
-      { kind: 'toggle', label: 'Daylight Saving Time', on: true },
-      { kind: 'toggle', label: 'Auto Adjust by GPS', on: true },
-      { kind: 'toggle', label: '24-Hour Time Format', on: false },
-    ],
-  },
-  customize: {
-    title: 'Customize Home Screen',
-    rows: [
-      {
-        kind: 'pick',
-        label: 'Widget Layout',
-        values: ['Clock · Eco', 'Clock · Scout · Eco', 'Navi half', 'Phone · Audio'],
-        value: 0,
-      },
-      { kind: 'toggle', label: 'Show Eco Score', on: true },
-      { kind: 'toggle', label: 'Show Audio Info', on: true },
-    ],
-  },
-  pair: {
-    title: 'Pair New Device',
-    rows: [
-      {
-        kind: 'pick',
-        label: 'Available Device',
-        values: ['iPhone 15', 'Pixel 8', 'Galaxy S24'],
-        value: 0,
-      },
-      { kind: 'toggle', label: 'Auto Connect', on: true },
-    ],
-  },
-  paired: {
-    title: 'Paired Devices',
-    rows: [
-      { kind: 'pick', label: 'Device', values: ['iPhone 15'], value: 0 },
-      { kind: 'toggle', label: 'Phone Book Sync', on: true },
-      { kind: 'toggle', label: 'Message Access', on: false },
-    ],
-  },
-  contacts: {
-    title: 'Contact Sync',
-    rows: [
-      { kind: 'toggle', label: 'Auto Sync', on: true },
-      { kind: 'pick', label: 'Sync Frequency', values: ['Daily', 'Weekly', 'Manual'], value: 0 },
-      { kind: 'toggle', label: 'Show Photos', on: false },
-    ],
-  },
-  tutorial: {
-    title: 'Tutorial',
-    rows: [
-      {
-        kind: 'pick',
-        label: 'Topic',
-        values: ['Basic Operations', 'Navigation', 'Bluetooth'],
-        value: 0,
-      },
-      { kind: 'toggle', label: 'Show Hints', on: true },
-    ],
-  },
-  projection: { title: 'Projection Settings', rows: [] },
-  keyboardhistory: { title: 'Delete Keyboard History', rows: [] },
-  driver: { title: 'Driver Setting', rows: [] },
-  personaldata: { title: 'Delete Personal Data', rows: [] },
-  gracenote: { title: 'Gracenote Database Update', rows: [] },
-  softwareinfo: { title: 'Software Information', rows: [] },
-  software: {
-    title: 'Software Update',
-    rows: [
-      { kind: 'header', label: 'Installed: 2026.12' },
-      { kind: 'toggle', label: 'Automatic Updates', on: true },
-      { kind: 'header', label: 'Last Checked: Today 09:41' },
-    ],
-  },
-  mapupdate: {
-    title: 'Map Update',
-    rows: [
-      { kind: 'header', label: 'Installed: 2026.1' },
-      { kind: 'pick', label: 'Update Source', values: ['Wi-Fi', 'USB'], value: 0 },
-      { kind: 'toggle', label: 'Auto Update', on: true },
-    ],
-  },
-  calibrate: {
-    title: 'Calibrate Position',
-    rows: [
-      { kind: 'header', label: 'Satellites: 12' },
-      { kind: 'toggle', label: 'Auto Calibrate', on: true },
-      { kind: 'toggle', label: 'Show Compass', on: false },
-    ],
-  },
-  dataplan: {
-    title: 'Data Plan',
-    rows: [
-      { kind: 'header', label: 'Plan: Connected Services' },
-      { kind: 'toggle', label: 'Roaming', on: false },
-      { kind: 'toggle', label: 'Send Diagnostics', on: false },
-    ],
-  },
-};
+function buildCategories(t: Dict): Category[] {
+  const r = t.setup.rows;
+  const c = t.setup.categories;
+  const v = t.setup.values;
+  const themeNames = themes.map((item) => t.setup.themes[item.id]);
 
-const categories: Category[] = [
-  {
-    id: 'general',
-    label: 'General',
-    icon: <GearIcon />,
-    panel: {
-      title: 'General',
-      rows: [
-        { kind: 'nav', label: 'Clock', page: 'clock' },
-        { kind: 'pick', label: 'Language', values: ['English', 'Français', 'Español'], value: 0 },
-        { kind: 'nav', label: 'Customize Home Screen', page: 'customize' },
-        { kind: 'nav', label: 'Projection Settings', page: 'projection' },
-        { kind: 'toggle', label: 'Beep', on: true },
-        { kind: 'pick', label: 'Theme Setting', values: themeNames, value: 0, preview: 'theme' },
-        { kind: 'pick', label: 'Keyboard Layout', values: ['QWERTY', 'ABC'], value: 0 },
-        { kind: 'nav', label: 'Delete Keyboard History', page: 'keyboardhistory' },
-        { kind: 'toggle', label: 'Memorize Keyboard History', on: true },
-        { kind: 'toggle', label: 'Animation', on: true },
-        { kind: 'nav', label: 'Driver Setting', page: 'driver' },
-        { kind: 'nav', label: 'Delete Personal Data', page: 'personaldata' },
-        { kind: 'nav', label: 'Software Update', page: 'software' },
-        { kind: 'nav', label: 'Gracenote Database Update', page: 'gracenote' },
-        { kind: 'nav', label: 'Software Information', page: 'softwareinfo' },
-        { kind: 'pick', label: 'SW Sensitivity Level', values: ['1', '2', '3', '4', '5'], value: 2 },
-      ],
+  return [
+    {
+      id: 'general',
+      label: c.general,
+      icon: <GearIcon />,
+      panel: {
+        title: c.general,
+        rows: [
+          { kind: 'nav', label: r.clock, page: 'clock' },
+          {
+            kind: 'pick',
+            label: r.language,
+            values: [t.languages.en, t.languages.fr, t.languages.es],
+            value: 0,
+            bind: 'lang',
+          },
+          { kind: 'nav', label: r.customize, page: 'customize' },
+          { kind: 'nav', label: r.projection, page: 'projection' },
+          { kind: 'toggle', label: r.beep, on: true },
+          { kind: 'pick', label: r.theme, values: themeNames, value: 0, preview: 'theme' },
+          {
+            kind: 'pick',
+            label: r.units,
+            values: [t.setup.units.kmL, t.setup.units.l100, t.setup.units.mpgUs, t.setup.units.mpgImp],
+            value: 2,
+            bind: 'units',
+          },
+          { kind: 'pick', label: r.keyboard, values: [v.qwerty, v.abc], value: 0 },
+          { kind: 'nav', label: r.deleteKeyboardHistory, page: 'keyboardhistory' },
+          { kind: 'toggle', label: r.memorizeKeyboardHistory, on: true },
+          { kind: 'toggle', label: r.animation, on: true, bind: 'motion' },
+          { kind: 'nav', label: r.driver, page: 'driver' },
+          { kind: 'nav', label: r.deletePersonalData, page: 'personaldata' },
+          { kind: 'nav', label: r.softwareUpdate, page: 'software' },
+          { kind: 'nav', label: r.gracenoteUpdate, page: 'gracenote' },
+          { kind: 'nav', label: r.softwareInfo, page: 'softwareinfo' },
+          { kind: 'pick', label: r.swSensitivity, values: ['1', '2', '3', '4', '5'], value: 2 },
+        ],
+      },
     },
-  },
-  {
-    id: 'bluetooth',
-    label: 'Bluetooth',
-    icon: <BluetoothIcon />,
-    panel: {
-      title: 'Bluetooth',
-      rows: [
-        { kind: 'toggle', label: 'Bluetooth', on: true },
-        { kind: 'nav', label: 'Pair New Device', page: 'pair' },
-        { kind: 'nav', label: 'Paired Devices', page: 'paired' },
-        { kind: 'toggle', label: 'Auto Connect', on: true },
-        { kind: 'pick', label: 'Device Name', values: ['Sienna', 'Highlander'], value: 0 },
-        { kind: 'toggle', label: 'Show Notifications', on: false },
-      ],
+    {
+      id: 'bluetooth',
+      label: c.bluetooth,
+      icon: <BluetoothIcon />,
+      panel: {
+        title: c.bluetooth,
+        rows: [
+          { kind: 'toggle', label: r.bluetooth, on: true },
+          { kind: 'nav', label: r.pair, page: 'pair' },
+          { kind: 'nav', label: r.paired, page: 'paired' },
+          { kind: 'toggle', label: r.autoConnect, on: true },
+          { kind: 'pick', label: r.deviceName, values: ['Sienna', 'Highlander'], value: 0 },
+          { kind: 'toggle', label: r.showNotifications, on: false },
+        ],
+      },
     },
-  },
-  {
-    id: 'audio',
-    label: 'Audio',
-    icon: <MusicIcon />,
-    panel: {
-      title: 'Audio',
-      rows: [
-        { kind: 'pick', label: 'Balance / Fader', values: ['Center', 'Driver'], value: 0 },
-        { kind: 'pick', label: 'Equalizer', values: ['Flat', 'Pop', 'Rock'], value: 0 },
-        { kind: 'toggle', label: 'Speed Volume Control', on: true },
-        { kind: 'pick', label: 'Source Priority', values: ['Bluetooth', 'USB', 'FM'], value: 0 },
-        { kind: 'toggle', label: 'Surround', on: false },
-      ],
+    {
+      id: 'audio',
+      label: c.audio,
+      icon: <MusicIcon />,
+      panel: {
+        title: c.audio,
+        rows: [
+          { kind: 'pick', label: r.balance, values: ['Center', 'Driver'], value: 0 },
+          { kind: 'pick', label: r.equalizer, values: ['Flat', 'Pop', 'Rock'], value: 0 },
+          { kind: 'toggle', label: r.speedVolume, on: true },
+          { kind: 'pick', label: r.sourcePriority, values: ['Bluetooth', 'USB', 'FM'], value: 0 },
+          { kind: 'toggle', label: r.surround, on: false },
+        ],
+      },
     },
-  },
-  {
-    id: 'phone',
-    label: 'Phone',
-    icon: <PhoneIcon />,
-    panel: {
-      title: 'Phone',
-      rows: [
-        { kind: 'toggle', label: 'Auto Answer', on: false },
-        { kind: 'toggle', label: 'Auto Transfer', on: true },
-        { kind: 'nav', label: 'Contact Sync', page: 'contacts' },
-        { kind: 'pick', label: 'Ringtone Volume', values: ['3', '4', '5'], value: 1 },
-        { kind: 'toggle', label: 'Message Notifications', on: true },
-      ],
+    {
+      id: 'phone',
+      label: c.phone,
+      icon: <PhoneIcon />,
+      panel: {
+        title: c.phone,
+        rows: [
+          { kind: 'toggle', label: r.autoAnswer, on: false },
+          { kind: 'toggle', label: r.autoTransfer, on: true },
+          { kind: 'nav', label: r.contactSync, page: 'contacts' },
+          { kind: 'pick', label: r.ringtoneVolume, values: ['3', '4', '5'], value: 1 },
+          { kind: 'toggle', label: r.messageNotifications, on: true },
+        ],
+      },
     },
-  },
-  {
-    id: 'voice',
-    label: 'Voice',
-    icon: <SpeakerIcon />,
-    panel: {
-      title: 'Voice',
-      rows: [
-        { kind: 'pick', label: 'Wake Word', values: ['Hey Toyota'], value: 0 },
-        { kind: 'pick', label: 'Voice Volume', values: ['3', '4', '5'], value: 0 },
-        { kind: 'toggle', label: 'Spoken Hints', on: true },
-        { kind: 'nav', label: 'Tutorial', page: 'tutorial' },
-      ],
+    {
+      id: 'voice',
+      label: c.voice,
+      icon: <SpeakerIcon />,
+      panel: {
+        title: c.voice,
+        rows: [
+          { kind: 'pick', label: r.wakeWord, values: ['Hey Toyota'], value: 0 },
+          { kind: 'pick', label: r.voiceVolume, values: ['3', '4', '5'], value: 0 },
+          { kind: 'toggle', label: r.spokenHints, on: true },
+          { kind: 'nav', label: r.tutorial, page: 'tutorial' },
+        ],
+      },
     },
-  },
-  {
-    id: 'display',
-    label: 'Display',
-    icon: <DisplayIcon />,
-    panel: {
-      title: 'Display',
-      rows: [
-        { kind: 'pick', label: 'Brightness', values: ['Auto', 'Day', 'Night'], value: 0 },
-        { kind: 'toggle', label: 'Auto Dimmer', on: true },
-        { kind: 'toggle', label: 'Camera Delay', on: false },
-        { kind: 'pick', label: 'Screen Off', values: ['Never', '30 s', '1 min'], value: 0 },
-      ],
+    {
+      id: 'display',
+      label: c.display,
+      icon: <DisplayIcon />,
+      panel: {
+        title: c.display,
+        rows: [
+          { kind: 'pick', label: r.brightness, values: ['Auto', 'Day', 'Night'], value: 0 },
+          { kind: 'toggle', label: r.autoDimmer, on: true },
+          { kind: 'toggle', label: r.cameraDelay, on: false },
+          { kind: 'pick', label: r.screenOff, values: ['Never', '30 s', '1 min'], value: 0 },
+        ],
+      },
     },
-  },
-  {
-    id: 'navigation',
-    label: 'Navigation',
-    icon: <PinIcon />,
-    panel: {
-      title: 'Navigation',
-      rows: [
-        { kind: 'toggle', label: 'Show Traffic', on: true },
-        { kind: 'pick', label: 'Map Detail', values: ['Normal', 'High'], value: 0 },
-        { kind: 'nav', label: 'Map Update', page: 'mapupdate' },
-        { kind: 'nav', label: 'Calibrate Position', page: 'calibrate' },
-      ],
+    {
+      id: 'navigation',
+      label: c.navigation,
+      icon: <PinIcon />,
+      panel: {
+        title: c.navigation,
+        rows: [
+          { kind: 'toggle', label: r.showTraffic, on: true },
+          { kind: 'pick', label: r.mapDetail, values: ['Normal', 'High'], value: 0 },
+          { kind: 'nav', label: r.mapUpdate, page: 'mapupdate' },
+          { kind: 'nav', label: r.calibrate, page: 'calibrate' },
+        ],
+      },
     },
-  },
-  {
-    id: 'data',
-    label: 'Data',
-    icon: <SignalIcon />,
-    panel: {
-      title: 'Data',
-      rows: [
-        { kind: 'toggle', label: 'DCM', on: true },
-        { kind: 'nav', label: 'Data Plan', page: 'dataplan' },
-        { kind: 'pick', label: 'Connection', values: ['4G', '3G', 'Off'], value: 0 },
-        { kind: 'toggle', label: 'Send Diagnostics', on: false },
-      ],
+    {
+      id: 'data',
+      label: c.data,
+      icon: <SignalIcon />,
+      panel: {
+        title: c.data,
+        rows: [
+          { kind: 'toggle', label: r.dcm, on: true },
+          { kind: 'nav', label: r.dataPlan, page: 'dataplan' },
+          { kind: 'pick', label: r.connection, values: ['4G', '3G', 'Off'], value: 0 },
+          { kind: 'toggle', label: r.sendDiagnostics, on: false },
+        ],
+      },
     },
-  },
-];
+  ];
+}
 
 const FLICK = 18;
 const WHEEL_LOCK = 300;
@@ -339,8 +373,16 @@ function useScroller(ref: RefObject<HTMLDivElement | null>, resetKey: string) {
 }
 
 export function SetupView({ onTitle, theme, onTheme }: Props) {
-  const [cats, setCats] = useState<Category[]>(categories);
-  const [opened, setOpened] = useState<Record<string, Panel>>(pages);
+  const t = useT();
+  const settings = useSettings();
+  const [cats, setCats] = useState<Category[]>(() => buildCategories(t));
+  const [opened, setOpened] = useState<Record<string, Panel>>(() => buildPages(t));
+
+  /* rows carry their words, so a language change has to rebuild them */
+  useEffect(() => {
+    setCats(buildCategories(t));
+    setOpened(buildPages(t));
+  }, [t]);
   const [active, setActive] = useState(0);
   const [pageId, setPageId] = useState<string | null>(null);
   const [closingPage, setClosingPage] = useState<string | null>(null);
@@ -497,13 +539,18 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
 
   const visibleRows = subPanel ? subPanel.rows : splitRows;
 
-  /* a theme row has no value of its own: it shows the theme the launcher is in */
-  const valueOf = (row: Row) =>
-    row.kind === 'pick' && row.preview === 'theme'
-      ? Math.max(0, themes.findIndex((item) => item.id === theme))
-      : row.kind === 'pick'
-        ? row.value
-        : 0;
+  /* bound rows and the theme row show the launcher's state, not a copy of it */
+  const valueOf = (row: Row) => {
+    if (row.kind !== 'pick') return 0;
+    if (row.bind === 'lang') return Math.max(0, langs.indexOf(settings.lang));
+    if (row.bind === 'units') return Math.max(0, unitIds.indexOf(settings.units));
+    if (row.preview === 'theme') return Math.max(0, themes.findIndex((item) => item.id === theme));
+    return row.value;
+  };
+
+  /* the animation switch is the setting itself, so it is drawn from it too */
+  const shown = (row: Row) =>
+    row.kind === 'toggle' && row.bind === 'motion' ? { ...row, on: settings.motion } : row;
 
   const pressRow = (index: number) => {
     const row = visibleRows[index];
@@ -518,7 +565,8 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
         setPick(index);
       }
     } else if (row.kind === 'toggle') {
-      editRow(index, (r) => (r.kind === 'toggle' ? { ...r, on: !r.on } : r));
+      if (row.bind === 'motion') settings.setMotion(!settings.motion);
+      else editRow(index, (r) => (r.kind === 'toggle' ? { ...r, on: !r.on } : r));
     } else if (row.kind === 'grant') {
       setSheet(index);
     }
@@ -526,7 +574,11 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
 
   const choose = (index: number, value: number) => {
     const row = visibleRows[index];
-    if (row.kind === 'pick' && row.preview === 'theme') {
+    if (row.kind === 'pick' && row.bind === 'lang') {
+      settings.setLang(langs[value]);
+    } else if (row.kind === 'pick' && row.bind === 'units') {
+      settings.setUnits(unitIds[value]);
+    } else if (row.kind === 'pick' && row.preview === 'theme') {
       onTheme(themes[value].id);
     } else {
       editRow(index, (r) => (r.kind === 'pick' ? { ...r, value } : r));
@@ -577,7 +629,7 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
             type="button"
             className="setup__nav setup__nav--up"
             onClick={() => pageList(-1)}
-            aria-label="Previous"
+            aria-label={t.sheet.previousPage}
           >
             <ChevronIcon />
           </button>
@@ -606,7 +658,7 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
             type="button"
             className="setup__nav setup__nav--down"
             onClick={() => pageList(1)}
-            aria-label="More"
+            aria-label={t.sheet.more}
           >
             <ChevronIcon />
           </button>
@@ -622,7 +674,7 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
       const isClosing = live && closingPick === i;
       return (
         <Fragment key={i}>
-          <RowView row={row} open={isOpen} value={valueOf(row)} onPress={() => pressRow(i)} />
+          <RowView row={shown(row)} open={isOpen} value={valueOf(row)} onPress={() => pressRow(i)} />
 
           {row.kind === 'pick' && (isOpen || isClosing) && (
             <Options
@@ -640,7 +692,7 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
   const sheetSpec = sheetRow?.kind === 'grant' ? sheetFor(sheetRow) : null;
 
   const clockFormat24 = (subPanel?.rows ?? []).some(
-    (row) => row.kind === 'toggle' && row.label === '24-Hour Time Format' && row.on,
+    (row) => row.kind === 'toggle' && row.id === 'hour24' && row.on,
   );
 
   return (
@@ -680,7 +732,7 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
                 className="setup__chip setup__chip--up"
                 onClick={() => scrollPanel(splitRef)(-1)}
                 disabled={splitScroll.info.top <= 1}
-                aria-label="Page up"
+                aria-label={t.sheet.previousPage}
               >
                 <DoubleChevronIcon />
               </button>
@@ -707,7 +759,7 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
                   type="button"
                   className="setup__chip setup__chip--back"
                   onClick={goBack}
-                  aria-label="Back"
+                  aria-label={t.sheet.back}
                 >
                   <ReturnIcon />
                 </button>
@@ -777,6 +829,7 @@ function ScrollColumn({
   onPage: (direction: number) => void;
   showTrack: boolean;
 }) {
+  const t = useT();
   const atEnd = info.max <= 1 || info.top >= info.max - 1;
   const thumbH = Math.max(9, info.ratio * 100);
   const thumbTop = info.max > 0 ? (info.top / info.max) * (100 - thumbH) : 0;
@@ -796,7 +849,7 @@ function ScrollColumn({
             className="setup__chip setup__chip--down"
             onClick={() => onPage(1)}
             disabled={atEnd}
-            aria-label="Page down"
+            aria-label={t.sheet.nextPage}
           >
             <DoubleChevronIcon />
           </button>

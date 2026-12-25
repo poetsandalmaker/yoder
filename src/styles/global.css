@@ -97,3 +97,17 @@ button {
     transform: translateX(0);
   }
 }
+
+/*
+  Motion off: every transition and animation in the app lands at once. The setting is a single
+  attribute on the root, so nothing has to know about it — a component that adds a transition
+  later is covered without being told.
+*/
+:root[data-motion='off'] *,
+:root[data-motion='off'] *::before,
+:root[data-motion='off'] *::after {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+}
