@@ -66,16 +66,34 @@ button {
   display: block;
 }
 
-/* keeps widget/map swapping from flashing */
-.view-fade {
-  animation: view-in 0.34s cubic-bezier(0.33, 0, 0.2, 1);
+/*
+  Pages slide in from the side they live on: Home is leftmost, so it always arrives from the
+  left, and the Menu and anything deeper arrive from the right. Going Home from Setup reads
+  the same as going Home from the Menu, which is the behaviour of the real unit. The map
+  underneath never moves.
+*/
+.view-layer[data-enter='left'] {
+  animation: view-in-left 0.34s cubic-bezier(0.33, 0, 0.2, 1);
 }
 
-@keyframes view-in {
+.view-layer[data-enter='right'] {
+  animation: view-in-right 0.34s cubic-bezier(0.33, 0, 0.2, 1);
+}
+
+@keyframes view-in-left {
   from {
-    opacity: 0;
+    transform: translateX(-100%);
   }
   to {
-    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes view-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
   }
 }

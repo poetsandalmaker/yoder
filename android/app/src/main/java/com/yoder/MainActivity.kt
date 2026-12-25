@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.WindowInsetsController
+import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import com.yoder.design.Scale
 import com.yoder.design.Theme
@@ -61,21 +62,49 @@ class MainActivity : Activity() {
     }
 
     private fun show(next: Screen) {
+        val incoming = when (next) {
+            Screen.HOME -> home
+            Screen.MENU -> menu
+        }
+        if (screen == next && content.childCount > 0 && content.getChildAt(content.childCount - 1) === incoming) {
+            return
+        }
+
+        val outgoing = if (content.childCount > 0) content.getChildAt(content.childCount - 1) else null
         screen = next
-        content.removeAllViews()
-        content.addView(
-            when (next) {
-                Screen.HOME -> home
-                Screen.MENU -> menu
-            },
-            matchParent(),
-        )
         topBar.title = next.title
+        content.addView(incoming, matchParent())
+
+        val span = content.width.toFloat()
+        if (outgoing == null || span <= 0f) {
+            outgoing?.let(content::removeView)
+            return
+        }
+
+        // Home is leftmost, so it always arrives from the left; the Menu and anything deeper
+        // arrive from the right. The page underneath never moves.
+        incoming.translationX = if (next == Screen.HOME) -span else span
+        incoming.animate()
+            .translationX(0f)
+            .setDuration(SLIDE)
+            .setInterpolator(DecelerateInterpolator(1.8f))
+            .withEndAction { content.removeView(outgoing) }
+            .start()
+
+        // an interrupted slide leaves its page behind; drop anything that is not part of this one
+        for (index in content.childCount - 1 downTo 0) {
+            val child = content.getChildAt(index)
+            if (child !== incoming && child !== outgoing) content.removeView(child)
+        }
     }
 
     /** Each destination arrives with its screen: Setup next, then Apps, Audio and the rest. */
     @Suppress("UNUSED_PARAMETER")
     private fun open(id: String) {
+    }
+
+    private companion object {
+        const val SLIDE = 280L
     }
 
     private fun matchParent() = FrameLayout.LayoutParams(

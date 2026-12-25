@@ -62,6 +62,13 @@ function Workbench() {
   const [dev, setDev] = useState(() => params.get('dev') !== '0');
 
   const benchRef = useRef<HTMLDivElement>(null);
+
+  // which way the page now on screen should arrive: Home from the left, the rest from the right
+  const prevView = useRef(view);
+  const enterDir = prevView.current === view ? undefined : view === 'home' ? 'left' : 'right';
+  useEffect(() => {
+    prevView.current = view;
+  }, [view]);
   const area = useElementSize(benchRef);
 
   const isDevice = screen.mode === 'device';
@@ -115,19 +122,19 @@ function Workbench() {
       <TopBar title={(view === 'setup' ? subTitle : null) ?? titles[view]} onTitle={pressHome} />
 
       {view === 'home' && (
-        <div className="view-layer view-fade">
+        <div className="view-layer" data-enter={enterDir}>
           <HomeView layout={layout} onExpandMap={() => setView('map')} />
         </div>
       )}
 
       {view === 'menu' && (
-        <div className="view-layer view-fade">
+        <div className="view-layer" data-enter={enterDir}>
           <MenuView onOpen={openMenu} />
         </div>
       )}
 
       {view === 'setup' && (
-        <div className="view-layer view-fade">
+        <div className="view-layer" data-enter={enterDir}>
           <SetupView onTitle={setSubTitle} theme={theme} onTheme={setTheme} />
         </div>
       )}
