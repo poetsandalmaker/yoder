@@ -263,13 +263,22 @@ See `README.md` for the file map.
 - Map is procedural (canvas), day+night palettes, live follow simulation, drag/zoom.
 - Menu page: tiles on the tuned grid, page slides in from the right.
 - Setup page: the split view (`ui/split/SplitView.kt`), driven entirely by `SplitSet` data
-  (`ui/setup/SetupData.kt`) so Audio can reuse it. Category column is paged, rows come in four
-  shapes (header, nav page, picker, toggle), the scroll column pages and tracks the panel.
-  Geometry from the mockup: row 12.6u, list 55u capped at 42%, list top pad 3.5u, panel top pad
-  0.6u, row padding 3.7u/2.7u, rule inset 2.4u, scroll column 17u, chip 8.8u, back chip 10.8u.
-  At 1024x600 that is a 330px list, a 592px panel and a 102px column, 5 categories + a chevron
-  per list page. Not ported yet: the Permissions rows (they need real system handoffs) and the
-  theme swatch is drawn from the palette rather than the mockup's card art.
+  (`ui/setup/SetupData.kt`) so Audio can reuse it. Rows come in five shapes: header, nav page,
+  picker, toggle and grant.
+- **The split is 30/70 of the width**, list then panel+column. It must not be a `u` measurement:
+  `u` follows the height, so 55u was 32% of the width at 1024x600 and only 21% on the phone.
+  The scroll column stays 17u because it is a touch target.
+- Geometry from the mockup: row 12.6u, list top pad 3.5u, **panel top pad 3.5u** so row one sits
+  level with category one, row padding 3.7u/2.7u, rule inset 2.4u, column 17u, chip 8.8u across
+  (a circle, not the width of its column), back chip 10.8u. At 1024x600: 307 / 615 / 102.
+- **Gestures are decided by movement, not by what the finger landed on.** Rows cover the panel,
+  so a press always starts on a row: past the slop it becomes a drag and the tap is dropped.
+  The panel scrolls like any scroller (OverScroller, with momentum); the category list is pages,
+  so any drag moves exactly one page. Only the chevrons page the panel, and they land on the row
+  grid so the two columns stay level.
+- Permissions rows read the real system state (`RoleManager`, `checkSelfPermission`,
+  `canRequestPackageInstalls`), cached in the activity and re-read in `onResume` and after a
+  permission result. Pressing one hands off to the owning system screen; nothing here can grant.
 - Next: Audio on the same split view, then Apps and the rest.
 
 ## User clarifications (2026-12-24)

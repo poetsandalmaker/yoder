@@ -24,7 +24,15 @@ sealed interface SplitRow {
     ) : SplitRow
 
     data class Toggle(override val label: String, var on: Boolean) : SplitRow
+
+    /**
+     * A permission. The switch shows what the system says, not what we store, and pressing it
+     * hands off to whichever system screen owns the grant — nothing here can grant it itself.
+     */
+    data class Grant(override val label: String, val system: GrantSystem) : SplitRow
 }
+
+enum class GrantSystem { HOME, LOCATION, INSTALL }
 
 data class SplitPanel(val title: String, val rows: List<SplitRow>)
 

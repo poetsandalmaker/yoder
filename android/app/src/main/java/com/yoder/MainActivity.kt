@@ -1,12 +1,18 @@
 package com.yoder
 
+import android.Manifest
 import android.app.Activity
+import android.app.role.RoleManager
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Build
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
+import android.provider.Settings
 import android.view.WindowInsetsController
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
@@ -16,6 +22,7 @@ import com.yoder.ui.HomeView
 import com.yoder.ui.TopBarView
 import com.yoder.ui.menu.MenuData
 import com.yoder.ui.setup.SetupData
+import com.yoder.ui.split.GrantSystem
 import com.yoder.ui.split.SplitView
 import com.yoder.ui.menu.TileGridView
 
@@ -33,6 +40,10 @@ class MainActivity : Activity() {
     private lateinit var home: HomeView
     private lateinit var menu: TileGridView
     private lateinit var setup: SplitView
+
+    /** what the system last said about each permission; re-read whenever we come back to front */
+    private val grants = HashMap<GrantSystem, Boolean>()
+    private var askedLocation = false
     private var screen = Screen.HOME
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -54,8 +65,11 @@ class MainActivity : Activity() {
         topBar = TopBarView(this)
         topBar.onTitleClick = { show(if (screen == Screen.HOME) Screen.MENU else Screen.HOME) }
 
+        readGrants()
         setup = SplitView(this).apply {
             contentTop = barHeight
+            grantState = { system -> grants[system] == true }
+            onGrant = { system -> handOff(system) }
             submit(SetupData.set())
             // a page over the split takes the bar's title, the split itself is Setup
             onTitle = { title -> topBar.title = title ?: Screen.SETUP.title }
@@ -113,6 +127,64 @@ class MainActivity : Activity() {
         }
     }
 
+    // ---- permissions ---------------------------------------------------------------------
+
+    private fun readGrants() {
+        grants[GrantSystem.HOME] = holdsHome()
+        grants[GrantSystem.LOCATION] =
+            checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        grants[GrantSystem.INSTALL] = packageManager.canRequestPackageInstalls()
+    }
+
+    private fun holdsHome(): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val roles = getSystemService(RoleManager::class.java)
+            return roles?.isRoleHeld(RoleManager.ROLE_HOME) == true
+        }
+        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        val resolved = packageManager.resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)
+        return resolved?.activityInfo?.packageName == packageName
+    }
+
+    /**
+     * None of these can be granted from inside the launcher, so each row hands off to the screen
+     * that owns it: the home-app picker, the runtime dialog (and app settings once it has been
+     * asked), and the install-unknown-apps page.
+     */
+    private fun handOff(system: GrantSystem) {
+        val intent = when (system) {
+            GrantSystem.HOME -> Intent(Settings.ACTION_HOME_SETTINGS)
+            GrantSystem.INSTALL ->
+                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
+            GrantSystem.LOCATION -> {
+                if (!askedLocation && grants[GrantSystem.LOCATION] != true) {
+                    askedLocation = true
+                    requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), LOCATION_REQUEST)
+                    return
+                }
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+            }
+        }
+        runCatching { startActivity(intent) }
+            .onFailure { runCatching { startActivity(Intent(Settings.ACTION_SETTINGS)) } }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        readGrants()
+        setup.refreshGrants()
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        readGrants()
+        setup.refreshGrants()
+    }
+
     /** Each destination arrives with its screen: Apps next, then Audio and the rest. */
     private fun open(id: String) {
         if (id == "setup") show(Screen.SETUP)
@@ -120,6 +192,7 @@ class MainActivity : Activity() {
 
     private companion object {
         const val SLIDE = 280L
+        const val LOCATION_REQUEST = 41
     }
 
     private fun matchParent() = FrameLayout.LayoutParams(
