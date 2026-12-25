@@ -28,8 +28,15 @@
 }
 
 .setup__sub {
+  /* a page is the panel's width by default: the rail stays where it is and keeps working */
+  left: min(calc(var(--u) * 55), 42%);
   background: var(--panel-bg);
   animation: setup-sub-in 260ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* the exception, for a page that needs the whole width */
+.setup__sub--full {
+  left: 0;
 }
 
 .setup__sub.is-closing {

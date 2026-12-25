@@ -95,9 +95,10 @@ export const frCA: Dict = {
       audio: 'Audio',
       phone: 'Téléphone',
       voice: 'Voix',
-      display: 'Affichage',
+      vehicle: 'Véhicule',
       navigation: 'Navigation',
-      data: 'Données',
+      wifi: 'Wi-Fi',
+      apps: 'Applications',
     },
 
     pages: {
@@ -209,6 +210,51 @@ export const frCA: Dict = {
       showCompass: 'Afficher la boussole',
       roaming: 'Itinérance',
       automaticUpdates: 'Mises à jour automatiques',
+
+      /* la liste du propriétaire, 2026-12-25 */
+      temperature: 'Unité de température',
+      autoChangeScreen: "Changement d'écran automatique",
+      softwareUpdateSetting: 'Réglages de mise à jour',
+      permissions: 'Autorisations',
+
+      registeredDevice: 'Appareil enregistré',
+      addNewDevice: 'Ajouter un appareil',
+      removeDevice: 'Retirer un appareil',
+
+      common: 'Général',
+      radio: 'Radio',
+
+      connectPhone: 'Connecter un téléphone',
+      sounds: 'Sons',
+      notificationsDisplay: 'Notifications/Affichage',
+      contactsCallHistory: 'Contacts/Historique',
+      messaging: 'Messagerie',
+
+      automaticGuidance: 'Guidage automatique',
+      guidanceAllModes: 'Guidage dans tous les modes',
+      recognitionPrompts: 'Invites de reconnaissance',
+      trainRecognition: 'Entraîner la reconnaissance',
+      recognitionTutorial: 'Tutoriel de reconnaissance',
+      guidanceTone: 'Type de tonalité',
+      promptInterrupt: "Interruption de l'invite",
+      resetDefault: 'Par défaut',
+
+      maintenance: 'Entretien',
+      vehicleCustomization: 'Personnalisation',
+      valetMode: 'Mode voiturier',
+
+      navHome: 'Domicile',
+      favorites: 'Favoris',
+      areasToAvoid: 'Zones à éviter',
+      detailedNavi: 'Réglages détaillés',
+
+      hotspot: 'Point d’accès Wi-Fi',
+      password: 'Mot de passe',
+      howToConnect: 'Comment connecter',
+
+      dataUsageMessage: 'Message de données',
+      autoDetectIphone: "Détection de l'iPhone",
+      usbEnhanced: 'USB en mode amélioré.',
     },
 
     values: {
@@ -226,7 +272,20 @@ export const frCA: Dict = {
       naviHalf: 'Navi moitié',
       phoneAudio: 'Téléphone · Audio',
       qwerty: 'QWERTY',
+      qwertz: 'QWERTZ',
       abc: 'ABC',
+      celsius: 'Celsius',
+      fahrenheit: 'Fahrenheit',
+      long: 'Longues',
+      short: 'Courtes',
+      tone1: 'Tonalité 1',
+      tone2: 'Tonalité 2',
+      tone3: 'Tonalité 3',
+      on: 'Activé',
+      off: 'Désactivé',
+      high: 'Élevée',
+      normal: 'Normale',
+      low: 'Faible',
     },
 
     units: {

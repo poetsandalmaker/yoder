@@ -225,6 +225,18 @@ export function BluetoothIcon() {
   );
 }
 
+export function CarIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...stroke} aria-hidden>
+      <path d="M4.4 15.4h15.2v2.4H4.4z" />
+      <path d="M5.8 15.4 7.6 9.6h8.8l1.8 5.8" />
+      <path d="M7.6 9.6h8.8" />
+      <circle cx="7.6" cy="17.8" r="1.4" />
+      <circle cx="16.4" cy="17.8" r="1.4" />
+    </svg>
+  );
+}
+
 export function SpeakerIcon() {
   return (
     <svg viewBox="0 0 24 24" {...stroke} aria-hidden>

@@ -100,9 +100,10 @@ export const enUS = {
       audio: 'Audio',
       phone: 'Phone',
       voice: 'Voice',
-      display: 'Display',
+      vehicle: 'Vehicle',
       navigation: 'Navigation',
-      data: 'Data',
+      wifi: 'Wi-Fi',
+      apps: 'Apps',
     },
 
     pages: {
@@ -214,6 +215,51 @@ export const enUS = {
       showCompass: 'Show Compass',
       roaming: 'Roaming',
       automaticUpdates: 'Automatic Updates',
+
+      /* the owner's authoritative list, 2026-12-25 */
+      temperature: 'Unit of Temperature',
+      autoChangeScreen: 'Auto Change to Screen',
+      softwareUpdateSetting: 'Software Update Setting',
+      permissions: 'Permissions',
+
+      registeredDevice: 'Registered Device',
+      addNewDevice: 'Add New Device',
+      removeDevice: 'Remove Device',
+
+      common: 'Common',
+      radio: 'Radio',
+
+      connectPhone: 'Connect Phone',
+      sounds: 'Sounds',
+      notificationsDisplay: 'Notifications/Display',
+      contactsCallHistory: 'Contacts/Call History',
+      messaging: 'Messaging',
+
+      automaticGuidance: 'Automatic Navigation Guidance',
+      guidanceAllModes: 'Voice Guidance in All Modes',
+      recognitionPrompts: 'Voice Recognition Prompts',
+      trainRecognition: 'Train Voice Recognition',
+      recognitionTutorial: 'Voice Recognition Tutorial',
+      guidanceTone: 'Guidance Tone Type',
+      promptInterrupt: 'Voice Prompt Interrupt',
+      resetDefault: 'Default',
+
+      maintenance: 'Maintenance',
+      vehicleCustomization: 'Vehicle Customization',
+      valetMode: 'Valet Mode',
+
+      navHome: 'Home',
+      favorites: 'Favorites',
+      areasToAvoid: 'Areas to Avoid',
+      detailedNavi: 'Detailed Navi. Settings',
+
+      hotspot: 'Wi-Fi Hotspot',
+      password: 'Password',
+      howToConnect: 'How to Connect',
+
+      dataUsageMessage: 'Data Usage Message',
+      autoDetectIphone: 'Auto Detect iPhone App',
+      usbEnhanced: 'Connect USB in enhanced mode.',
     },
 
     values: {
@@ -231,7 +277,20 @@ export const enUS = {
       naviHalf: 'Navi half',
       phoneAudio: 'Phone · Audio',
       qwerty: 'QWERTY',
+      qwertz: 'QWERTZ',
       abc: 'ABC',
+      celsius: 'Celsius',
+      fahrenheit: 'Fahrenheit',
+      long: 'Long',
+      short: 'Short',
+      tone1: 'Tone 1',
+      tone2: 'Tone 2',
+      tone3: 'Tone 3',
+      on: 'On',
+      off: 'Off',
+      high: 'High',
+      normal: 'Normal',
+      low: 'Low',
     },
 
     units: {
