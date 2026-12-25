@@ -45,7 +45,6 @@ rail entirely. Keys: `d` toggles the rail, `n` opens the menu, `s` opens Setup,
 | `theme` | `blue` (default) \| `amber` \| `red` \| `green` |
 | `screen` | `fill` (default) \| `1024x600` \| `1280x480` \| any `WxH` |
 | `dev` | `1` \| `0` |
-| `tiles` | a `.pmtiles` archive URL, local or remote; omitted means OpenFreeMap's hosted tiles |
 
 ## Menu
 
@@ -192,9 +191,9 @@ src/
     Clock/Phone/Eco/Audio/Weather/Navi widgets
   map/
     MapController.ts     the camera, follow sim, compass states, zoom
-    style.ts             Bright plus the night transform, hosted or PMTiles
-    styles/bright.json   OpenFreeMap's Bright, vendored whole
-    MapSurface.tsx       the one MapLibre map
+    renderMap.ts         the dummy map: procedural streets on canvas 2D
+    palettes.ts          day/night map colours
+    MapSurface.tsx       the one canvas
   views/
     HomeView.tsx         widgets subview
     MapView.tsx          fullscreen subview (no top bar)
@@ -207,11 +206,14 @@ src/
 multiple of it, so the launcher keeps its proportions at 1024x600, on a 21:9
 phone, or on anything else. Type is clamped so desktop previews stay sane.
 
-**One map.** `MapSurface` mounts one MapLibre map behind everything, and
+**One map.** `MapSurface` mounts one canvas behind everything, and
 `MapController` drives its camera. The navi tile is a bare grid cell: it has no
 card background and no shade, so it is literally a window onto that same map —
-it tells the camera its rectangle and the camera pads itself to centre the car
-in it. It is not a second map instance.
+it tells the controller its rectangle and the car is drawn at that rectangle's
+centre. It is not a second map instance.
+
+The map is a **dummy**: `renderMap.ts` draws procedural streets, not real tiles.
+No map library, no network, no WebGL. The real map is the Android app's job.
 
 ## Widget model
 
@@ -244,9 +246,7 @@ centre line when it is in the right half.
 
 - Remaining launcher pages: Audio, Apps and the rest.
 - Widget customisation / long-press edit.
-- Night map styling: currently a luminance transform of Bright rather than a
-  palette of its own, so it reads sepia. It works, it just is not designed.
-- Real map data: the mockup draws real MapLibre tiles from OpenFreeMap's hosted
-  planet, so it needs network. The four-tier offline PMTiles plan is not built;
-  `?tiles=` is the hook it will use.
+- The real map: the mockup's is a dummy on purpose. The app gets MapLibre with
+  offline tiles; the mockup keeps the behaviour (one instance, navi window,
+  compass states) that the app will implement.
 - Hardware integration: DCM/signal/wifi/battery are static mockups.

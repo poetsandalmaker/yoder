@@ -163,12 +163,8 @@ URL params for reviewing states: `?layout=clock-eco|navi|phone`, `?view=home|map
   Do not move those back into design units.
 - The rail wraps and scrolls (`touch-action: pan-y`, because body is `none`), and
   the dev bar wraps per group, so narrow screens never hide a control.
-- The map is MapLibre's, so it owns drag and zoom; the old hand-scaled drag delta
-  (`MapController.quality`) went with the canvas renderer. MapLibre measures its own container,
-  so a `scale()`d stage lets it size the map before the bench transform settles: in desktop
-  device mode the navi window can show a strip of unpainted map along its bottom edge. It does
-  not appear in fill mode or on the phone, it is a bench artifact rather than a layout bug, and
-  a `map.resize()` workaround was tried and did not fix it. Do not chase it.
+- Map drag deltas are divided by the stage scale before being converted to world units, because
+  the bench `scale()`s the stage to fit and the pointer works in screen pixels.
 - Widget page spacing is one number: `--page-margin`, carried by each half on all
   sides. Screen edges get 1x, tiles stacked within a half get 1x, and the two
   halves meet for 2x, so the centre gap is widest. At 1024x600: 12 / 12 / 24.
@@ -342,13 +338,12 @@ the framework shadows — the `SecurityException` above passed it happily. Treat
 ## Status
 
 - Home widgets view and fullscreen map view are built and reviewed.
-- Single map instance: one MapLibre map behind everything; the navi tile is a bare grid cell
-  that is a window onto it (no card background, no shade), positioned by camera padding.
-- Map is MapLibre GL JS against OpenFreeMap's **Bright**, with a `?tiles=` PMTiles override.
-  Day is Bright as published; night is a luminance transformation of it, provisional — see
-  "The map" below. The 3D extrusion layer exists but stays hidden until the compass is in 3D.
-- Compass: three states (2D north up, 2D heading up, 3D heading up), and recentre-first when
-  the driver has panned away. Rotation gestures are off so they cannot fight it.
+- Single map instance: one canvas behind everything; the navi tile is a bare grid cell that is a
+  window onto it (no card background, no shade), and the car is drawn at that window's centre.
+- The map is a **dummy**: a procedural canvas renderer (`renderMap.ts`, `palettes.ts`), day and
+  night palettes, a simulated drive, drag and zoom. No map library, no tiles, no network, no WebGL.
+- Compass: three states (2D north up, 2D heading up, 3D heading up), and recentre-first when the
+  driver has panned away. 3D is a vertical squash of the plane — enough to read the state.
 - Menu page: tiles on the tuned grid, page slides in from the right.
 - Setup page: the split view (`ui/split/SplitView.kt`), driven entirely by `SplitSet` data
   (`ui/setup/SetupData.kt`) so Audio can reuse it. Rows come in five shapes: header, nav page,
@@ -386,48 +381,28 @@ the framework shadows — the `SecurityException` above passed it happily. Treat
 
 ## The map
 
-The mockup runs real MapLibre GL JS. The procedural canvas renderer (`renderMap.ts`,
-`palettes.ts`) is gone; do not resurrect it, and do not port it to Android.
+**The mockup's map is a dummy, deliberately.** `renderMap.ts` draws a procedural grid of blocks,
+a river, streets, a highway and street labels onto a 2D canvas; `palettes.ts` gives it day and
+night; `MapController` runs the simulated drive, drag, zoom and the compass. No map library, no
+tiles, no network, no WebGL, no worker.
 
-- **Style.** OpenFreeMap's **Bright**, vendored whole at `src/map/styles/bright.json`.
-  `buildStyle()` clones it per load and points the `openmaptiles` source at either the hosted
-  planet server or a `?tiles=` archive. Never hand-edit the vendored file: it is the artifact
-  the Android app will eventually load, so local changes belong in `buildStyle()`.
-- **Tiles.** Hosted `tiles.openfreemap.org/planet` by default; `?tiles=<url>` swaps in a
-  `.pmtiles` archive, local or remote. PMTiles is *data*, not styling — a style points at a
-  source, so day and night work identically against a server or an archive.
-- **Night is a transformation, not a palette**, and it is provisional. `darken()` walks Bright's
-  paint and compresses luminance into a dark band, inverting text and turning halos into
-  shadows, so the two modes cannot drift apart. The result is sepia overall, with brown
-  buildings and olive parks — a luminance filter's idea of night. The next pass replaces it with
-  real per-layer night colours (land, water, roads by class, buildings, text). Until then, do
-  not treat its numbers as chosen.
-- **Map themes are independent of the launcher's themes.** Two styles, day and night — not
-  four themes times two. The UI's hue never reaches the map.
-- **3D.** A `fill-extrusion` layer is inserted after `building-top`, hidden until the compass is
-  in its 3D state, and height comes from `render_height`. In 3D the flat roof layers are hidden
-  so they do not z-fight with the extrusion.
-- **The compass owns bearing and pitch.** Rotation gestures are disabled; the button cycles
-  2D north up → 2D heading up → 3D heading up, and recentres first if the driver has panned away.
-  The car marker turns with the map, so it always points where the car is going.
-- **One map, one canvas.** The navi tile is a window: it tells the camera its rectangle
-  (`focusOn`) and the camera pads itself so the vehicle centres in that window. A tap inside the
-  window opens the fullscreen view. This is why there is a hit test in `MapController` — it is
-  the window's tap region, not a debugging probe.
-- **Glyphs and the sprite are still fetched from OpenFreeMap**, so labels and icons need
-  network. Vendoring them into `public/map/` (22 files, ~1.7 MB, both OFL/free to
-  redistribute) was done once and lost with a sandbox; redo it with a script that reads the
-  fontstack list out of the style. Two traps: MapLibre rejects a root-relative `sprite` URL
-  (it must be absolute), and `{fontstack}` braces get percent-encoded if the glyph template is
-  passed through `new URL` — build that string by hand.
-- **Data plan, not built.** Four *nested* PMTiles tiers from the same planet build — state
-  z11–15, country z8–10, continent z5–7, world z0–4 — with each layer repeated once per band
-  under matching `minzoom`/`maxzoom`, generated from one base style rather than written four
-  times. Outside the deepest tier's coverage the map shows background: that is coverage, not
-  style. Open questions: which state to start with and its measured file sizes, where the 3D
-  pitch control lives and whether 3D is allowed in the widget-sized map, and whether routing is
-  in scope at all.
-- **Mockup only.** The app's map is still `MapBackdrop.kt`, a drawn stand-in.
+That is the point: real MapLibre was tried here and cost two sessions, so the mockup carries a
+stand-in and the real map is the app's problem, not the spec's. What the mockup owes the app is
+the *behaviour*, and all of it lives in `MapController`:
+
+- **One map, one canvas.** The navi tile is a window: it tells the controller its rectangle
+  (`focusOn`) and the renderer draws the car at that rectangle's centre, so the widget gets the
+  car. A tap inside the rectangle opens the fullscreen view — that is the only hit test, and it is
+  the window's tap region, not a probe.
+- **The car is the reticle**, drawn by the renderer at the focus centre, so it cannot drift from
+  the camera. 3D squashes the plane vertically by `cos(pitch)`; it is not a perspective.
+- **Day and night are two palettes**, not two styles, and they are independent of the launcher's
+  four themes: two palettes, not four themes times two.
+- **The real map is deferred, and it is the app's**: MapLibre with offline PMTiles, per the
+  Android target below. The app's `MapBackdrop.kt` is the equivalent of this dummy. Notes from the
+  abandoned mockup attempt — the Bright style, the night transform, glyph and sprite vendoring,
+  the four-tier PMTiles plan — are in
+  `design/reference/orientation-transcript-2026-12-25.md` if that work is ever picked up.
 
 ## User clarifications (2026-12-24)
 
@@ -465,9 +440,9 @@ Settled for v1:
 - **Widgets are dummy screens, except the clock.** The phone, eco, navi and Scout widgets
   are placeholders that look right and go nowhere. Only the clock shows real data.
 - **Map is MapLibre with offline files, but the first pass leaves the map empty.** Get a
-  working app first, then bring the map in. Do not port a renderer as a stopgap — the surface is
-  reserved and empty until MapLibre lands. The mockup now runs MapLibre, so what gets ported is
-  the style JSON and the compass/follow behaviour, not drawing code.
+  working app first, then bring the map in. Do not port the mockup's dummy canvas renderer as a
+  stopgap — the surface is reserved and empty until MapLibre lands. What gets ported from the
+  mockup is the behaviour: one map instance, the navi window, the compass states.
 - **Setup needs a permissions pane**: launcher role, location, and "install unknown apps"
   (so we can ship an updater). More permissions will follow, so build the pane to grow.
 - **The status icons in the top bar reflect the connected phone.** Wired up later; for now
