@@ -205,7 +205,7 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
 
     // ---- geometry ------------------------------------------------------------------------
 
-    private fun rowH(): Float = 12.6f * mu
+    private fun rowH(): Float = SplitMath.rowHeight(mu)
     private fun listWidth(): Float = metrics.panelLeft
     override fun presentModal(content: View, onTap: (() -> Unit)?): View {
         dismissModal()
@@ -232,33 +232,20 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
     private fun bodyTop(): Float = metrics.top
     private fun bodyHeight(): Float = metrics.bottom - metrics.top
 
-    /** whole rows that fit the list column, before one is given up to a chevron */
-    private fun slots(): Int = max(1, ((bodyHeight() - LIST_PAD * mu) / rowH()).toInt())
+    private fun slots(): Int = SplitMath.slots(bodyHeight(), mu)
 
-    private fun perPage(): Int {
-        val slots = slots()
-        if (data.categories.size <= slots) return slots
-        val single = max(1, slots - 1)
-        val pages = (data.categories.size + single - 1) / single
-        return if (pages <= 2) single else max(1, slots - 2)
-    }
+    private fun perPage(): Int = SplitMath.perPage(data.categories.size, slots())
 
-    private fun lastPage(): Int = max(0, (data.categories.size - 1) / perPage())
+    private fun lastPage(): Int = SplitMath.lastPage(data.categories.size, perPage())
 
     private fun liveRows(): List<SplitRow>? =
         sub?.let { data.pages[it]?.rows } ?: data.categories.getOrNull(active)?.panel?.rows
 
-    private fun contentHeight(rows: List<SplitRow>, open: Float): Float {
-        var h = 0f
-        rows.forEachIndexed { i, row ->
-            h += rowH()
-            if (row is SplitRow.Pick && i == pickRow) h += row.values.size * rowH() * open
-        }
-        return h
-    }
+    private fun contentHeight(rows: List<SplitRow>, open: Float): Float =
+        SplitMath.contentHeight(rows, open, pickRow, mu)
 
     private fun maxScroll(rows: List<SplitRow>, open: Float): Float =
-        max(0f, ROW_PAD * mu + 1.2f * mu + contentHeight(rows, open) - bodyHeight())
+        SplitMath.maxScroll(rows, open, pickRow, mu, bodyHeight())
 
     private fun scroll(): Float = if (sub != null) subScroll else panelScroll
 
@@ -960,10 +947,10 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         const val OPTS_RADIO = 0x73FFFFFF
 
         /** the panel's top margin, the same 3.5u the list pads its first row by */
-        const val ROW_PAD = 3.5f
+        const val ROW_PAD = SplitMath.ROW_PAD
 
         /** the list's own top margin, above its first row or its up chevron */
-        const val LIST_PAD = 3.5f
+        const val LIST_PAD = SplitMath.LIST_PAD
 
         /** OverScroller's friction: lower than the platform's 0.015, so a flick carries further */
         const val FLING_FRICTION = 0.012f
