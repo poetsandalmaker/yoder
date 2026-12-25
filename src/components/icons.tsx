@@ -251,3 +251,13 @@ export function DoubleChevronIcon() {
     </svg>
   );
 }
+
+/** points at north: the map turns under it, so the needle shows the way up */
+export function CompassNeedle({ bearing }: { bearing: number }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden style={{ transform: `rotate(${-bearing}deg)` }}>
+      <path d="M12 2.5 L16.2 12 L12 10.1 L7.8 12 Z" fill="currentColor" />
+      <path d="M12 21.5 L7.8 12 L12 13.9 L16.2 12 Z" fill="currentColor" opacity="0.42" />
+    </svg>
+  );
+}

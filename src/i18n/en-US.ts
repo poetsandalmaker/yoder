@@ -44,7 +44,15 @@ export const enUS = {
     },
   },
 
-  map: { back: 'Back to home', zoomIn: 'Zoom in', zoomOut: 'Zoom out' },
+  map: {
+    back: 'Back to home',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    view2dNorth: 'Map: 2D, north up',
+    view2dBearing: 'Map: 2D, heading up',
+    view3d: 'Map: 3D, heading up',
+    recentre: 'Recentre on the vehicle',
+  },
 
   sheet: {
     more: 'More',

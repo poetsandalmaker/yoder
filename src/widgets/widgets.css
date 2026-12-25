@@ -268,8 +268,16 @@
 }
 
 /* navi ---------------------------------------------------------------- */
+/*
+  A window, not a widget: the map is behind the whole UI and this cell is a hole in it, so
+  pointers fall through to the map and its own gestures work. Only the rail takes input.
+*/
 .w-navi {
   position: relative;
   flex: 1;
-  touch-action: none;
+  pointer-events: none;
+}
+
+.w-navi .rail {
+  pointer-events: auto;
 }

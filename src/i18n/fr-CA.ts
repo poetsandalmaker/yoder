@@ -39,7 +39,15 @@ export const frCA: Dict = {
     },
   },
 
-  map: { back: 'Retour à l’accueil', zoomIn: 'Zoom avant', zoomOut: 'Zoom arrière' },
+  map: {
+    back: 'Retour à l’accueil',
+    zoomIn: 'Zoom avant',
+    zoomOut: 'Zoom arrière',
+    view2dNorth: 'Carte : 2D, nord en haut',
+    view2dBearing: 'Carte : 2D, cap en haut',
+    view3d: 'Carte : 3D, cap en haut',
+    recentre: 'Recentrer sur le véhicule',
+  },
 
   sheet: {
     more: 'Plus',

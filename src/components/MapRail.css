@@ -74,3 +74,24 @@
   width: 58%;
   height: 58%;
 }
+
+.rail__compass {
+  position: relative;
+}
+
+.rail__compass svg {
+  transition: transform 0.1s linear;
+}
+
+/* off the car: the button turns into a way back, so it fills to say so */
+.rail__compass[data-recentre='true'] {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(255, 255, 255, 0.92);
+  color: #10131a;
+}
+
+.rail__pill[data-mode='3d'] {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(255, 255, 255, 0.92);
+  color: #10131a;
+}
