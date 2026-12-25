@@ -1,5 +1,29 @@
 # Project: Toyota-style launcher for an Android head unit
 
+## Working agreement (2026-12-25) — read before changing code
+
+These exist because of a session that produced nothing in thirty minutes while the owner
+watched. Each rule is tied to what went wrong, so it can be checked rather than admired.
+
+1. **Direct edits only.** Write the new file and delete the old code in the same edit. Never
+   script a code transformation: the script becomes the work, and its failures cost more than
+   the typing it saves. Four failed extraction scripts is how half an hour disappeared.
+2. **Read before writing.** Read a whole method before changing it. Grep the exact text and copy
+   it from the file before replacing it. A fix inserted after an unread early return is how a
+   full-screen scrollbar column shipped.
+3. **Two strikes, then change method.** If an approach fails twice, stop, say the approach is
+   wrong out loud, and switch. Do not patch the same broken thing a third time.
+4. **Measure, don't infer.** Crop and sample a photo; write a failing test; diff a render. A
+   theory shipped to the device is a broken build with a story attached.
+5. **No fix ships unverified.** Either a test that fails before and passes after, or a render
+   diff. If neither is possible, say so *before* the owner installs it.
+6. **Small steps.** One seam per PR; over ~150 lines, split it or ask first.
+7. **Report at every state change, and hard-stop.** Before starting: what, how many steps, how
+   verified, what happens on failure. Past ~5 tool calls in one step, stop and report. A second
+   failed compile: revert and report.
+8. **Stop means stop.** When the owner says stop, or is clearly unhappy: five lines of state,
+   then nothing until directed.
+
 Web-based mockup first, Android launcher later. Target display 1024x600, but layout must be
 resolution independent (testing later on a phone with a much wider aspect ratio).
 
