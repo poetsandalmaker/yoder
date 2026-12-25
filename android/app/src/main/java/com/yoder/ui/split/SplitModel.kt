@@ -43,6 +43,8 @@ data class SplitPanel(
     val title: String,
     val rows: List<SplitRow>,
     val view: String? = null,
+    /** the panel's width unless set, so the rail stays and keeps working behind the page */
+    val full: Boolean = false,
 )
 
 data class SplitCategory(

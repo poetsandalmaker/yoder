@@ -264,7 +264,7 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
             subScroll, maxScroll(subRows, splitOpen),
             back = true, plain = sub?.let { data.pages[it]?.view != null } == true,
         )
-        subScrollBar.translationX = width * (1f - subSlide)
+        subScrollBar.translationX = subPageWidth() * (1f - subSlide)
         subScrollBar.visibility = if (sub == null) INVISIBLE else VISIBLE
 
         sub?.let { drawSub(canvas, it) }
@@ -275,19 +275,25 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
 
     /** the page is the whole width for a sub page, and the panel when the scrollBar is showing */
     private fun pageBounds() {
-        val areaLeft = if (sub == null) metrics.contentLeft else metrics.pageLeft
+        val areaLeft = if (sub == null) metrics.contentLeft else subPageLeft()
         panelPage.bounds(areaLeft, metrics.top, metrics.right, metrics.bottom, metrics.scrollBarWidth)
     }
+
+    /** where the open page starts: the panel's edge, or the screen's when the page is marked full */
+    private fun subPageLeft(): Float =
+        if (sub?.let { data.pages[it]?.full } == true) metrics.fullPageLeft else metrics.panelPageLeft
+
+    private fun subPageWidth(): Float = metrics.pageRight - subPageLeft()
 
     private fun drawSub(canvas: Canvas, id: String) {
         val panel = data.pages[id] ?: return
         val hosted = panel.view != null
         canvas.save()
-        canvas.translate(width * (1f - subSlide), 0f)
-        screenPainter.wash(canvas, 0f, width.toFloat(), bodyTop(), height.toFloat())
+        canvas.translate(subPageWidth() * (1f - subSlide), 0f)
+        screenPainter.wash(canvas, subPageLeft(), width.toFloat(), bodyTop(), height.toFloat())
         if (!hosted) {
             rowPainter.paint(
-                canvas, panel.rows, metrics.pageLeft, metrics.pageRight - metrics.pageLeft,
+                canvas, panel.rows, subPageLeft(), subPageWidth(),
                 subScroll, pickOpen, pickRow, bodyTop(), height.toFloat(), live = true,
                 grant = grantState, into = hits,
             )
@@ -571,7 +577,7 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
     /** the panel is the hosted view's frame; the slide is the same 260ms the rows get */
     private fun slideCustom() {
         val child = customChild ?: return
-        child.translationX = width * (1f - subSlide)
+        child.translationX = subPageWidth() * (1f - subSlide)
         child.alpha = subSlide.coerceIn(0f, 1f)
     }
 
