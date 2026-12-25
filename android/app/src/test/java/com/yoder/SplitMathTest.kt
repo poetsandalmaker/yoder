@@ -1,6 +1,7 @@
 package com.yoder
 
 import com.yoder.ui.split.SplitMath
+import com.yoder.ui.split.SplitRow
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -22,5 +23,52 @@ class SplitMathTest {
         assertEquals("at the top", top, SplitMath.thumbTop(top, track, thumb, 0f, 4000f), 0.01f)
         assertEquals("at the bottom", top + track - thumb, SplitMath.thumbTop(top, track, thumb, 4000f, 4000f), 0.01f)
         assertEquals("halfway", top + (track - thumb) / 2f, SplitMath.thumbTop(top, track, thumb, 2000f, 4000f), 0.01f)
+    }
+
+    @Test
+    fun `a page holds every slot while the categories fit`() {
+        assertEquals(8, SplitMath.perPage(count = 6, slots = 8))
+        assertEquals(8, SplitMath.perPage(count = 8, slots = 8))
+    }
+
+    @Test
+    fun `a page gives up a slot to a chevron, and two when a third page would appear`() {
+        assertEquals("two pages", 7, SplitMath.perPage(count = 9, slots = 8))
+        assertEquals("three pages", 6, SplitMath.perPage(count = 15, slots = 8))
+    }
+
+    @Test
+    fun `the last page is the last one with something on it`() {
+        assertEquals(0, SplitMath.lastPage(count = 6, perPage = 6))
+        assertEquals(2, SplitMath.lastPage(count = 15, perPage = 6))
+    }
+
+    @Test
+    fun `slots are the whole rows that fit under the rail's pad`() {
+        assertEquals(3, SplitMath.slots(bodyHeight = 500f, unit = 10f))
+        assertEquals(7, SplitMath.slots(bodyHeight = 1000f, unit = 10f))
+    }
+
+    @Test
+    fun `an open picker adds its choices to the content`() {
+        val rows = listOf(
+            SplitRow.Pick("Language", listOf("English", "Français", "Español"), 0),
+            SplitRow.Toggle("Beep", on = true),
+        )
+        val unit = 10f
+        val row = SplitMath.rowHeight(unit)
+        assertEquals("closed", 2 * row, SplitMath.contentHeight(rows, open = 0f, pickRow = 0, unit = unit), 0.01f)
+        assertEquals("open", 5 * row, SplitMath.contentHeight(rows, open = 1f, pickRow = 0, unit = unit), 0.01f)
+        assertEquals("half unrolled", 2 * row + 1.5f * row, SplitMath.contentHeight(rows, open = 0.5f, pickRow = 0, unit = unit), 0.01f)
+    }
+
+    @Test
+    fun `a panel that fits cannot scroll`() {
+        val rows = List(10) { SplitRow.Toggle("row $it", on = false) }
+        val unit = 10f
+        val content = 10 * SplitMath.rowHeight(unit)
+        val fits = content + SplitMath.ROW_PAD * unit + 1.2f * unit
+        assertEquals(0f, SplitMath.maxScroll(rows, 0f, -1, unit, bodyHeight = fits), 0.01f)
+        assertEquals(307f, SplitMath.maxScroll(rows, 0f, -1, unit, bodyHeight = 1000f), 0.01f)
     }
 }
