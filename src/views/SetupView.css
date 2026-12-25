@@ -404,10 +404,13 @@
   text-overflow: ellipsis;
 }
 
-/* values sit in their own column, not flush against the chevron */
+/*
+  Values sit next to the chevron, not in a column a fifth of the row away from it: at this width
+  the column cost more title space than the gap was worth, and the title is what the driver reads.
+*/
 .setup-row__value {
   margin-left: auto;
-  margin-right: 20%;
+  margin-right: calc(var(--u) * 5);
   white-space: nowrap;
 }
 
@@ -415,7 +418,7 @@
   display: flex;
   align-items: center;
   margin-left: auto;
-  margin-right: 20%;
+  margin-right: calc(var(--u) * 5);
 }
 
 .setup-row__switch {

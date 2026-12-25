@@ -292,6 +292,11 @@ Two settings every screen must read **when it draws**, never when it is built. B
   and otherwise drive our own pref while still reading the system value, so a system "off" always
   wins and the user can still turn ours back on.
 
+The mockup does **not** narrow type to make a row fit — rows ellipsise and that is the accepted
+state until the font question is settled. What rows must not do is waste width: a picker's value
+sits next to its chevron (`margin-right: calc(var(--u) * 5)`), not in a column a fifth of the row
+away from it, because that column came straight out of the title's space.
+
 Translations are mine, not a native speaker's: treat `fr-CA.ts`/`es-MX.ts` as unreviewed. French
 runs 15–25% longer than English and rows ellipsise today ("Unité de ..."). Toyota's answer, which
 the owner wants eventually, is to narrow the type rather than truncate — that needs a font with a
