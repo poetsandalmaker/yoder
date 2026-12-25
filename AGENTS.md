@@ -50,7 +50,8 @@ distribution and update channel: one universal APK per release, published as an 
 ### Cutting a release
 
 1. Merge the PR to `main` first. Releases are cut from `main`, never from a feature branch.
-2. `cd android && gradle assembleRelease`, with `JAVA_HOME=~/jdk` and `ANDROID_HOME=~/android-sdk`.
+2. `cd android && ./gradlew assembleRelease`, with `JAVA_HOME=~/jdk` and `ANDROID_HOME=~/android-sdk`.
+   Use the wrapper — there is no `gradle` on `PATH`.
 3. Read the tag back out of the APK (the command above), never off the clock.
 4. `git tag -a "$TAG" -m "<what changed>" <main sha> && git push origin "$TAG"`.
 5. `cp app/build/outputs/apk/release/app-release.apk /tmp/yoder-$TAG.apk`, then
@@ -553,12 +554,19 @@ in the app, 0.34s `cubic-bezier(0.33, 0, 0.2, 1)` in the mockup (`data-enter` on
   its middle; stacked tiles sit one margin apart, the same as the edges. At 2400x1080 that is
   22px at the edges, 43px between the halves, 22px between stacked tiles.
 
-Toolchain lives outside the repo and does **not** survive a sandbox reset: JDK 17 at `~/jdk`,
-Gradle 8.9 at `~/gradle/gradle-8.9`, SDK at `~/android-sdk` (platform 35, build-tools 35.0.0).
-`android/local.properties` points at the SDK and is gitignored.
+Toolchain lives outside the repo and does **not** survive a sandbox reset. Rebuilding it takes
+about ten minutes: a JDK 17 unpacked to `~/jdk` (Temurin from Adoptium — this image has no
+`openjdk-17` package), the Android command-line tools with `platform-tools`, `platforms;android-35`
+and `build-tools;35.0.0` at `~/android-sdk`, and `android/local.properties` pointing at it
+(gitignored). Gradle comes from the wrapper: `./gradlew` fetches 8.9 on first run, so there is no
+separate Gradle install to restore. Two traps: `unzip` is not installed (use Python's `zipfile`,
+then `chmod +x` the SDK's `bin/`, because it does not restore the executable bit), and
+`aapt2`/`apksigner` live under `~/android-sdk/build-tools/35.0.0`.
 
-Verified: `assembleDebug` produces a 5.3 MB APK, `versionName alpha-2026.12.24.1629`,
-`versionCode 515069`, signed with the committed key (SHA-256 `1b538071…`).
+Verified: `./gradlew assembleRelease` produces a 4.4 MB APK, `versionName
+alpha-2026.12.25.0357`, `versionCode 515757`, signed with the committed key (SHA-256 `1b538071…`).
+`./gradlew testDebugUnitTest` passes 10 tests: `LaunchTest` launches and draws every screen on
+API 28 and 34, `RevealTest` covers the picker-reveal geometry.
 
 There is no emulator here — no KVM — so the app cannot be run in this environment. First run
 happens on the user's phone.
