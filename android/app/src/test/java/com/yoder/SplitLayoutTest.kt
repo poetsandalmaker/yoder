@@ -16,20 +16,20 @@ class SplitLayoutTest {
             val layout = SplitLayout(w, h, 0, Scale.u)
             val at = " at ${w}x$h"
 
-            assertEquals("rail width$at", w * 0.30f, layout.railRight, 0.5f)
+            assertEquals("scrollBar width$at", w * 0.30f, layout.railRight, 0.5f)
             assertEquals("column right$at", w.toFloat(), layout.right, 0f)
-            assertEquals("content ends at the column$at", layout.columnLeft, layout.contentRight, 0f)
-            assertEquals("page ends at the column$at", layout.columnLeft, layout.pageRight, 0f)
-            assertTrue("the column overlaps the rail$at", layout.columnLeft >= layout.panelLeft)
-            assertTrue("the column is empty$at", layout.columnWidth > 0f)
+            assertEquals("content ends at the column$at", layout.scrollBarLeft, layout.contentRight, 0f)
+            assertEquals("page ends at the column$at", layout.scrollBarLeft, layout.pageRight, 0f)
+            assertTrue("the column overlaps the scrollBar$at", layout.scrollBarLeft >= layout.panelLeft)
+            assertTrue("the column is empty$at", layout.scrollBarWidth > 0f)
         }
     }
 
     @Test
     fun `the column keeps its width on the sizes we ship`() {
         Scale.fromHeight(600)
-        assertEquals(102f, SplitLayout(1024, 600, 0, Scale.u).columnWidth, 0.5f)
+        assertEquals(102f, SplitLayout(1024, 600, 0, Scale.u).scrollBarWidth, 0.5f)
         Scale.fromHeight(1080)
-        assertEquals(183.6f, SplitLayout(2400, 1080, 0, Scale.u).columnWidth, 0.5f)
+        assertEquals(183.6f, SplitLayout(2400, 1080, 0, Scale.u).scrollBarWidth, 0.5f)
     }
 }

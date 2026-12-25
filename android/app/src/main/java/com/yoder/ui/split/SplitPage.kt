@@ -7,7 +7,7 @@ import android.graphics.RectF
 import android.graphics.Shader
 
 /**
- * The split's panel: the region right of the category rail. It owns its surface, so the gradient
+ * The split's panel: the region right of the category column. It owns its surface, so the gradient
  * runs under the scroll column as well, and it owns the rect a hosted page may occupy — the panel
  * minus the scroll column, never the column itself.
  */

@@ -262,14 +262,13 @@ class UpdateView(context: Context) : FrameLayout(context) {
         dismissNotice()
         val box = box(text)
         if (!fade) box.addView(dialogButton("OK") { dismissNotice() }, boxButton())
-        val shade = host?.presentModal(box) ?: return
-        notice = shade
-
-        if (fade) {
-            handler.postDelayed({
-                shade.animate().alpha(0f).setDuration(420).withEndAction { dismissNotice() }.start()
-            }, 1600)
+        // a passing message: no OK, gone on its own, and a tap anywhere waves it away
+        notice = if (fade) {
+            host?.presentModal(box) { dismissNotice() } ?: return
+        } else {
+            host?.presentModal(box) ?: return
         }
+        if (fade) handler.postDelayed({ dismissNotice() }, 1600)
     }
 
     /** something the host has to say, e.g. that installing needs a permission first */

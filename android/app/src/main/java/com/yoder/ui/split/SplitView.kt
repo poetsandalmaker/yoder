@@ -57,19 +57,19 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
     /** the panel: its rect, its surface, and the rect a hosted page is allowed to fill */
     private val panelPage = SplitPage()
 
-    private val rail = ScrollRail(context)
-    private val subRail = ScrollRail(context)
+    private val scrollBar = ScrollBar(context)
+    private val subScrollBar = ScrollBar(context)
     private var customId: String? = null
 
     init {
         setWillNotDraw(false)
-        rail.onUp = { pageScroll(-1) }
-        rail.onDown = { pageScroll(1) }
-        subRail.onBack = { closeSub() }
-        rail.onScroll = { at -> abortScroll(); setScroll(at); invalidate() }
-        subRail.onScroll = { at -> abortScroll(); setScroll(at); invalidate() }
-        addView(rail, LayoutParams(0, 0))
-        addView(subRail, LayoutParams(0, 0))
+        scrollBar.onUp = { pageScroll(-1) }
+        scrollBar.onDown = { pageScroll(1) }
+        subScrollBar.onBack = { closeSub() }
+        scrollBar.onScroll = { at -> abortScroll(); setScroll(at); invalidate() }
+        subScrollBar.onScroll = { at -> abortScroll(); setScroll(at); invalidate() }
+        addView(scrollBar, LayoutParams(0, 0))
+        addView(subScrollBar, LayoutParams(0, 0))
     }
 
 
@@ -111,7 +111,7 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
     // obtained on demand: the view detaches whenever we leave Setup, and a recycled tracker
     // must never be handed a second gesture
     private var tracker: VelocityTracker? = null
-    private val scroller = OverScroller(context)
+    private val scroller = OverScroller(context).apply { setFriction(FLING_FRICTION) }
     private var flingInSub = false
     private var scrollAnim: ValueAnimator? = null
 
@@ -207,11 +207,12 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
 
     private fun rowH(): Float = 12.6f * mu
     private fun listWidth(): Float = metrics.panelLeft
-    override fun presentModal(content: View): View {
+    override fun presentModal(content: View, onTap: (() -> Unit)?): View {
         dismissModal()
         val layer = FrameLayout(context).apply {
             setBackgroundColor(0x9403050A.toInt())
             isClickable = true
+            if (onTap != null) setOnClickListener { onTap() }
             addView(content, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER))
         }
         addView(layer, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
@@ -227,7 +228,7 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
     private val metrics: SplitLayout
         get() = cached ?: SplitLayout(width, height, contentTop, mu).also { cached = it }
 
-    private fun scrollWidth(): Float = metrics.columnWidth
+    private fun scrollWidth(): Float = metrics.scrollBarWidth
     private fun bodyTop(): Float = metrics.top
     private fun bodyHeight(): Float = metrics.bottom - metrics.top
 
@@ -286,17 +287,17 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         drawList(canvas, listW)
         drawPanel(canvas, splitRows, listW, panelW, panelScroll, splitOpen, splitLive)
 
-        rail.unit = mu
-        subRail.unit = mu
-        rail.state = RailState(panelScroll, maxScroll(splitRows, splitOpen))
-        rail.visibility = VISIBLE
+        scrollBar.unit = mu
+        subScrollBar.unit = mu
+        scrollBar.state = ScrollBarState(panelScroll, maxScroll(splitRows, splitOpen))
+        scrollBar.visibility = VISIBLE
         val subRows = sub?.let { data.pages[it]?.rows.orEmpty() }.orEmpty()
-        subRail.state = RailState(
+        subScrollBar.state = ScrollBarState(
             subScroll, maxScroll(subRows, splitOpen),
             back = true, plain = sub?.let { data.pages[it]?.view != null } == true,
         )
-        subRail.translationX = width * (1f - subSlide)
-        subRail.visibility = if (sub == null) INVISIBLE else VISIBLE
+        subScrollBar.translationX = width * (1f - subSlide)
+        subScrollBar.visibility = if (sub == null) INVISIBLE else VISIBLE
 
         sub?.let { drawSub(canvas, it) }
 
@@ -304,10 +305,10 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         canvas.restoreToCount(save)
     }
 
-    /** the page is the whole width for a sub page, and the panel when the rail is showing */
+    /** the page is the whole width for a sub page, and the panel when the scrollBar is showing */
     private fun pageBounds() {
         val areaLeft = if (sub == null) metrics.contentLeft else metrics.pageLeft
-        panelPage.bounds(areaLeft, metrics.top, metrics.right, metrics.bottom, metrics.columnWidth)
+        panelPage.bounds(areaLeft, metrics.top, metrics.right, metrics.bottom, metrics.scrollBarWidth)
     }
 
     private fun wash(canvas: Canvas, left: Float, right: Float) {
@@ -668,7 +669,7 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         val tracker = tracker ?: return
         tracker.computeCurrentVelocity(1000)
         val velocity = tracker.yVelocity
-        if (abs(velocity) < Scale.px(40f)) return
+        if (abs(velocity) < Scale.px(20f)) return
         flingInSub = sub != null
         scroller.fling(0, scroll().roundToInt(), 0, -velocity.roundToInt(), 0, 0, 0, max.roundToInt())
         postOnAnimation(flingStep)
@@ -899,8 +900,8 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         super.onLayout(changed, left, top, right, bottom)
         pageBounds()
         // every layout, hosted page or not: the column is the panel's, not the page's
-        rail.layout(metrics.columnLeft.toInt(), metrics.top.toInt(), metrics.right.toInt(), metrics.bottom.toInt())
-        subRail.layout(metrics.columnLeft.toInt(), metrics.top.toInt(), metrics.right.toInt(), metrics.bottom.toInt())
+        scrollBar.layout(metrics.scrollBarLeft.toInt(), metrics.top.toInt(), metrics.right.toInt(), metrics.bottom.toInt())
+        subScrollBar.layout(metrics.scrollBarLeft.toInt(), metrics.top.toInt(), metrics.right.toInt(), metrics.bottom.toInt())
 
         val child = customChild ?: return
         // measured at the panel, not at the split: laid out narrower than it was measured, its
@@ -963,5 +964,8 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
 
         /** the list's own top margin, above its first row or its up chevron */
         const val LIST_PAD = 3.5f
+
+        /** OverScroller's friction: lower than the platform's 0.015, so a flick carries further */
+        const val FLING_FRICTION = 0.010f
     }
 }
