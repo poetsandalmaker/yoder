@@ -176,12 +176,14 @@ class SplitView(context: Context) : View(context) {
     private fun bodyHeight(): Float = height - contentTop.toFloat()
 
     /** whole rows that fit the list column, before one is given up to a chevron */
-    private fun slots(): Int = max(1, ((bodyHeight() - 3.5f * mu) / rowH()).toInt())
+    private fun slots(): Int = max(1, ((bodyHeight() - LIST_PAD * mu) / rowH()).toInt())
 
     private fun perPage(): Int {
         val slots = slots()
-        val per = if (data.categories.size > slots) slots - 1 else slots
-        return max(1, per)
+        if (data.categories.size <= slots) return slots
+        val single = max(1, slots - 1)
+        val pages = (data.categories.size + single - 1) / single
+        return if (pages <= 2) single else max(1, slots - 2)
     }
 
     private fun lastPage(): Int = max(0, (data.categories.size - 1) / perPage())
@@ -243,32 +245,36 @@ class SplitView(context: Context) : View(context) {
         surface.color = palette.listBg
         canvas.drawRect(0f, bodyTop(), listW, height.toFloat(), surface)
 
-        canvas.save()
-        canvas.clipRect(0f, bodyTop(), listW, height.toFloat())
-
+        val h = rowH()
+        val above = page > 0
+        val below = page < lastPage()
+        val contentTop = bodyTop() + LIST_PAD * mu + if (above) h else 0f
+        val contentH = perPage() * h
         val live = sub == null
+
+        canvas.save()
+        canvas.clipRect(0f, contentTop, listW, contentTop + contentH)
         if (pageFrom >= 0 && pageSlide < 1f) {
-            drawListPage(canvas, pageFrom, -pageDir * bodyHeight() * pageSlide, listW, live = false)
-            drawListPage(canvas, page, (1f - pageSlide) * pageDir * bodyHeight(), listW, live)
+            drawListPage(canvas, pageFrom, contentTop, -pageDir * contentH * pageSlide, listW, live = false)
+            drawListPage(canvas, page, contentTop, (1f - pageSlide) * pageDir * contentH, listW, live)
         } else {
-            drawListPage(canvas, page, 0f, listW, live)
+            drawListPage(canvas, page, contentTop, 0f, listW, live)
         }
         canvas.restore()
+
+        // the chevrons are furniture, not content: the list slides behind them, never with them
+        if (above) drawListNav(canvas, bodyTop() + LIST_PAD * mu, listW, up = true, live)
+        if (below) drawListNav(canvas, contentTop + contentH, listW, up = false, live)
 
         if (live) hits += RectF(0f, bodyTop(), listW, height.toFloat()) to Hit.ListArea
     }
 
     /** one screenful of the list, shifted by [dy] so a page change can slide past its neighbour */
-    private fun drawListPage(canvas: Canvas, at: Int, dy: Float, listW: Float, live: Boolean) {
+    private fun drawListPage(canvas: Canvas, at: Int, origin: Float, dy: Float, listW: Float, live: Boolean) {
         val h = rowH()
         val per = perPage()
         val first = at * per
-        var y = bodyTop() + 3.5f * mu + dy
-
-        if (at > 0) {
-            drawListNav(canvas, y, listW, up = true, live)
-            y += h
-        }
+        var y = origin + dy
 
         for (i in first until min(first + per, data.categories.size)) {
             val category = data.categories[i]
@@ -293,11 +299,12 @@ class SplitView(context: Context) : View(context) {
             if (live) hits += rect to Hit.Category(i)
             y += h
         }
-
-        if (first + per < data.categories.size) drawListNav(canvas, y, listW, up = false, live)
     }
 
+    /** an opaque row with a chevron, laid over the list so nothing shows through it */
     private fun drawListNav(canvas: Canvas, y: Float, listW: Float, up: Boolean, live: Boolean) {
+        surface.color = palette.listBg
+        canvas.drawRect(0f, y, listW, y + rowH(), surface)
         glyph(
             canvas, Icons.chevron, listW / 2f, y + rowH() / 2f, Scale.glyphMd(),
             0xB8E6EBFF.toInt(), if (up) 180f else 0f,
@@ -884,5 +891,8 @@ class SplitView(context: Context) : View(context) {
 
         /** the panel's top margin, the same 3.5u the list pads its first row by */
         const val ROW_PAD = 3.5f
+
+        /** the list's own top margin, above its first row or its up chevron */
+        const val LIST_PAD = 3.5f
     }
 }

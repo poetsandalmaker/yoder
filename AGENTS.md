@@ -289,6 +289,10 @@ the framework shadows — the `SecurityException` above passed it happily. Treat
   The panel scrolls like any scroller (OverScroller, with momentum); the category list is pages,
   so any drag moves exactly one page. Only the chevrons page the panel, and they land on the row
   grid so the two columns stay level.
+- **The list's chevrons are furniture, not content.** They sit on fixed rows (the up chevron in
+  the list's top pad slot, the down one right after the last row of the page), filled with the
+  list background, and the page slides *behind* them inside a clip. Never draw a chevron as part
+  of the sliding page: it then travels with the list and gets replaced mid-flight.
 - Opening a picker reveals it: once the choices finish unrolling, the panel scrolls so the whole
   block (row + choices) is in view, or so the row sits at the top when the block cannot fit. The
   rule is `Reveal.target`, a pure function with its own JVM tests — keep geometry decisions out
