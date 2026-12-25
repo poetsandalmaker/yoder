@@ -71,4 +71,26 @@ class SplitMathTest {
         assertEquals(0f, SplitMath.maxScroll(rows, 0f, -1, unit, bodyHeight = fits), 0.01f)
         assertEquals(307f, SplitMath.maxScroll(rows, 0f, -1, unit, bodyHeight = 1000f), 0.01f)
     }
+
+    @Test
+    fun `a screenful is the rows that fit, and never zero`() {
+        // 12.6u rows in a 84u body, the 0.8 keeping the chevron's own height in view
+        assertEquals(5, SplitMath.rowsPerScreen(bodyHeight = 840f, unit = 10f))
+        assertEquals("a body shorter than one row still pages", 1, SplitMath.rowsPerScreen(10f, 10f))
+    }
+
+    @Test
+    fun `a chevron press lands on the row grid`() {
+        // half a row down, so the landing must round back onto the grid rather than stay offset
+        // 130 is 2.6 rows, so the grid says row 3; two more lands on 250, not 230
+        assertEquals(250f, SplitMath.pageLanding(offset = 130f, rowHeight = 50f, rowsPerScreen = 2, direction = 1, max = 1000f), 0.01f)
+        assertEquals(50f, SplitMath.pageLanding(offset = 130f, rowHeight = 50f, rowsPerScreen = 2, direction = -1, max = 1000f), 0.01f)
+    }
+
+    @Test
+    fun `paging stops at both ends`() {
+        assertEquals("at the top", 0f, SplitMath.pageLanding(0f, 50f, 3, -1, 400f), 0.01f)
+        assertEquals("at the bottom", 400f, SplitMath.pageLanding(400f, 50f, 3, 1, 400f), 0.01f)
+        assertEquals("past the end", 400f, SplitMath.pageLanding(390f, 50f, 3, 1, 400f), 0.01f)
+    }
 }

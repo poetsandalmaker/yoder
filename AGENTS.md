@@ -582,6 +582,26 @@ what a gesture is.
 2400x1080, and a drag on the panel moves it. Both assertions failed before the column was placed
 on every layout, so treat a red run there as the column having slipped, not as a flaky test.
 
+### The seam split — the plan, written down
+
+`SplitView` was one class owning state, geometry, hit-testing, drawing and gestures, and none of it
+was testable without a device. That is why three one-line bugs reached the unit in a row. The plan
+cuts it along four seams, in three PRs:
+
+1. **Geometry and state** — row height, slots, `maxScroll`, the reveal target, the list's paging
+   index, the picker's open row. Pure functions and small holders. **Done**, in two halves
+   (layout, then arithmetic): `SplitLayout`, `SplitPage`, `ScrollBar`, `SplitMath` — PRs #35, #40.
+2. **Painter** — everything that draws, taking state in and touching nothing else. **Done:**
+   `RowPainter` (2a, #41), `ScreenPainter` (2b, #42).
+3. **Gestures** — one place that decides drag versus tap, owns the scroller and the fling, and
+   turns events into intents. **This is the only step that changes behaviour rather than moving
+   code**, so it ships with tests for tap-versus-drag and chevron paging, and a check on the unit.
+4. **The view itself** — glue, roughly 150 lines. Not a PR of its own.
+
+**Each step ships its own alpha, and the owner checks that nothing looks or feels different before
+the next one starts.** That rule is the point of the exercise; do not bundle two seams into one
+build to save a round trip.
+
 ## Reusable split view (requirement, 2026-12-24)
 
 The Setup split view is not Setup's. The Audio page reached from the Menu uses the same
