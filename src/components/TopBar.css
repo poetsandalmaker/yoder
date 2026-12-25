@@ -28,6 +28,26 @@
   line-height: 1;
 }
 
+/* the title as a button: full bar height, a little wider than the word */
+.topbar__title--action {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  margin: 0;
+  padding: 0 calc(var(--u) * 4) 0 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.15s ease;
+}
+
+.topbar__title--action:active {
+  opacity: 0.55;
+}
+
 .topbar__status {
   display: flex;
   align-items: center;

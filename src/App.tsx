@@ -112,7 +112,7 @@ function Workbench() {
   const screenNode = (
     <div className="stage" data-view={view} data-theme={theme}>
       <MapSurface mode={mode} quality={isDevice ? scale : 1} />
-      <TopBar title={(view === 'setup' ? subTitle : null) ?? titles[view]} />
+      <TopBar title={(view === 'setup' ? subTitle : null) ?? titles[view]} onTitle={pressHome} />
 
       {view === 'home' && (
         <div className="view-layer view-fade">

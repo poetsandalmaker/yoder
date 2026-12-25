@@ -8,6 +8,7 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.text.TextPaint
+import android.view.MotionEvent
 import android.view.View
 import com.yoder.design.Scale
 import com.yoder.design.Theme
@@ -27,6 +28,12 @@ class TopBarView(context: Context) : View(context) {
             field = value
             invalidate()
         }
+
+    /** The title doubles as a button: Home opens the Menu, Menu goes back. */
+    var onTitleClick: (() -> Unit)? = null
+
+    private val titleHit = RectF()
+    private var titlePressed = false
 
     private val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
@@ -97,7 +104,12 @@ class TopBarView(context: Context) : View(context) {
 
         titlePaint.textSize = Scale.display()
         titlePaint.color = Theme.current.titleInk
+        titlePaint.alpha = if (titlePressed) 150 else 255
         canvas.drawText(title, Scale.px(2f), mid - (titlePaint.ascent() + titlePaint.descent()) / 2f, titlePaint)
+
+        // The tap target is the full height of the bar and runs a little past the word, so it
+        // is easy to hit without having to aim at the letters.
+        titleHit.set(0f, 0f, Scale.px(2f) + titlePaint.measureText(title) + Scale.px(4f), h)
 
         // Right to left: the status cluster sits against the edge, the clock to its left.
         val clusterLeft = drawStatus(canvas, width - Scale.px(2.4f), mid)
@@ -112,6 +124,30 @@ class TopBarView(context: Context) : View(context) {
         val timeRight = clusterLeft - Scale.px(2.6f)
         val timeX = timeRight - timePaint.measureText(timeText)
         canvas.drawText(timeText, timeX, mid - (timePaint.ascent() + timePaint.descent()) / 2f, timePaint)
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> if (titleHit.contains(event.x, event.y)) {
+                titlePressed = true
+                invalidate()
+                return true
+            }
+            MotionEvent.ACTION_UP -> {
+                val fire = titlePressed && titleHit.contains(event.x, event.y)
+                titlePressed = false
+                invalidate()
+                if (fire) {
+                    onTitleClick?.invoke()
+                    return true
+                }
+            }
+            MotionEvent.ACTION_CANCEL -> if (titlePressed) {
+                titlePressed = false
+                invalidate()
+            }
+        }
+        return super.onTouchEvent(event)
     }
 
     /** DCM badge, signal, wifi, battery, in one chip. Returns its left edge. */

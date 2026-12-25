@@ -340,6 +340,16 @@ always install over an earlier one.
   against the right edge — that order, not the other way round). The clock uses tabular
   figures and is right aligned, so its right edge is pinned and only the space for a dropped
   hour digit opens on the left. Clock options (seconds, 24 hour) will be settings later.
+  The title is a button: its target is the full bar height and runs 4u past the word. Tapping
+  it toggles Home and Menu, in the app and in the mockup (`TopBar`'s `onTitle`).
+- `ui/MapBackdrop.kt` is the stand-in map, shared by every screen that sits on the map.
+- `ui/CardSurface.kt` paints the card: gradient, bottom glow, hairline border, halftone band.
+- `ui/menu/TileGridView.kt` is the tile grid, four across and as many rows as the list needs,
+  with an optional pill beneath it. The Menu fills it with six entries now; the Apps page will
+  fill the same grid with whatever is installed, so the tiles are data, not a fixed layout.
+  Its unit caps against the screen width (`min(u, 0.586% of width)`), so a narrow display
+  shrinks the tiles rather than reflowing them. Verified against the mockup at 1024x600:
+  tiles 195x195 at x 91/307/523/739, rows at y 105 and 321, pill 185x52 at (748, 530).
 - `ui/HomeView.kt` draws a stand-in map and the widget frame. MapLibre replaces `onDraw` later.
   The grid rule, straight from the mockup: two equal halves, each carrying the page margin on
   all sides, so the gap where they meet is twice the edge margin and carries a 1px divider down
