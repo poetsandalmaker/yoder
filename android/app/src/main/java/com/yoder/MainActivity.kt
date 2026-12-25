@@ -15,6 +15,8 @@ import com.yoder.design.Theme
 import com.yoder.ui.HomeView
 import com.yoder.ui.TopBarView
 import com.yoder.ui.menu.MenuData
+import com.yoder.ui.setup.SetupData
+import com.yoder.ui.split.SplitView
 import com.yoder.ui.menu.TileGridView
 
 /**
@@ -23,13 +25,14 @@ import com.yoder.ui.menu.TileGridView
  */
 class MainActivity : Activity() {
 
-    private enum class Screen(val title: String) { HOME("Home"), MENU("Menu") }
+    private enum class Screen(val title: String) { HOME("Home"), MENU("Menu"), SETUP("Setup") }
 
     private lateinit var root: FrameLayout
     private lateinit var content: FrameLayout
     private lateinit var topBar: TopBarView
     private lateinit var home: HomeView
     private lateinit var menu: TileGridView
+    private lateinit var setup: SplitView
     private var screen = Screen.HOME
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,6 +54,15 @@ class MainActivity : Activity() {
         topBar = TopBarView(this)
         topBar.onTitleClick = { show(if (screen == Screen.HOME) Screen.MENU else Screen.HOME) }
 
+        setup = SplitView(this).apply {
+            contentTop = barHeight
+            submit(SetupData.set())
+            // a page over the split takes the bar's title, the split itself is Setup
+            onTitle = { title -> topBar.title = title ?: Screen.SETUP.title }
+        }
+        // the theme picker lives in Setup, so the other screens follow it
+        Theme.addListener { home.invalidate(); menu.invalidate(); topBar.invalidate() }
+
         root = FrameLayout(this)
         root.setBackgroundColor(Theme.current.panelBottom)
         root.addView(content, matchParent())
@@ -65,6 +77,7 @@ class MainActivity : Activity() {
         val incoming = when (next) {
             Screen.HOME -> home
             Screen.MENU -> menu
+            Screen.SETUP -> setup
         }
         if (screen == next && content.childCount > 0 && content.getChildAt(content.childCount - 1) === incoming) {
             return
@@ -73,6 +86,8 @@ class MainActivity : Activity() {
         val outgoing = if (content.childCount > 0) content.getChildAt(content.childCount - 1) else null
         screen = next
         topBar.title = next.title
+        // Setup keeps its pages between visits; entering it always starts at the split
+        if (next == Screen.SETUP) setup.dismissPage()
         content.addView(incoming, matchParent())
 
         val span = content.width.toFloat()
@@ -98,9 +113,9 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Each destination arrives with its screen: Setup next, then Apps, Audio and the rest. */
-    @Suppress("UNUSED_PARAMETER")
+    /** Each destination arrives with its screen: Apps next, then Audio and the rest. */
     private fun open(id: String) {
+        if (id == "setup") show(Screen.SETUP)
     }
 
     private companion object {
