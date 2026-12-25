@@ -51,6 +51,9 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
 
     private var scrim: View? = null
 
+    /** rebuilt whenever the size or the bar's height changes; see [metrics] */
+    private var cached: SplitLayout? = null
+
     /** the panel: its rect, its surface, and the rect a hosted page is allowed to fill */
     private val panelPage = SplitPage()
 
@@ -201,8 +204,7 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
     // ---- geometry ------------------------------------------------------------------------
 
     private fun rowH(): Float = 12.6f * mu
-    /** 30% of the width at any aspect: 307px at 1024x600, and still 30% on a wide phone */
-    private fun listWidth(): Float = width * 0.30f
+    private fun listWidth(): Float = metrics.panelLeft
     override fun presentModal(content: View): View {
         dismissModal()
         val layer = FrameLayout(context).apply {
@@ -220,9 +222,12 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         scrim = null
     }
 
-    private fun scrollWidth(): Float = 17f * mu
-    private fun bodyTop(): Float = contentTop.toFloat()
-    private fun bodyHeight(): Float = height - contentTop.toFloat()
+    private val metrics: SplitLayout
+        get() = cached ?: SplitLayout(width, height, contentTop, mu).also { cached = it }
+
+    private fun scrollWidth(): Float = metrics.columnWidth
+    private fun bodyTop(): Float = metrics.top
+    private fun bodyHeight(): Float = metrics.bottom - metrics.top
 
     /** whole rows that fit the list column, before one is given up to a chevron */
     private fun slots(): Int = max(1, ((bodyHeight() - LIST_PAD * mu) / rowH()).toInt())
@@ -299,13 +304,8 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
 
     /** the page is the whole width for a sub page, and the panel when the rail is showing */
     private fun pageBounds() {
-        panelPage.bounds(
-            if (sub == null) listWidth() else 0f,
-            bodyTop(),
-            width.toFloat(),
-            height.toFloat(),
-            scrollWidth(),
-        )
+        val areaLeft = if (sub == null) metrics.contentLeft else metrics.pageLeft
+        panelPage.bounds(areaLeft, metrics.top, metrics.right, metrics.bottom, metrics.columnWidth)
     }
 
     private fun wash(canvas: Canvas, left: Float, right: Float) {
@@ -580,7 +580,7 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         canvas.translate(width * (1f - subSlide), 0f)
         wash(canvas, 0f, width.toFloat())
         if (!hosted) {
-            drawPanel(canvas, panel.rows, 0f, width - scrollWidth(), subScroll, pickOpen, live = true)
+            drawPanel(canvas, panel.rows, metrics.pageLeft, metrics.pageRight - metrics.pageLeft, subScroll, pickOpen, live = true)
         }
         if (id == "clock") drawClockReadout(canvas, panel)
         canvas.restore()
@@ -893,12 +893,12 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
     }
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        cached = null
         super.onLayout(changed, left, top, right, bottom)
         pageBounds()
         // every layout, hosted page or not: the column is the panel's, not the page's
-        val column = scrollWidth().toInt()
-        rail.layout(width - column, bodyTop().toInt(), width, height)
-        subRail.layout(width - column, bodyTop().toInt(), width, height)
+        rail.layout(metrics.columnLeft.toInt(), metrics.top.toInt(), metrics.right.toInt(), metrics.bottom.toInt())
+        subRail.layout(metrics.columnLeft.toInt(), metrics.top.toInt(), metrics.right.toInt(), metrics.bottom.toInt())
 
         val child = customChild ?: return
         // measured at the panel, not at the split: laid out narrower than it was measured, its
