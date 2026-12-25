@@ -50,6 +50,9 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
     private var customChild: View? = null
 
     private var scrim: View? = null
+
+    /** the panel: its rect, its surface, and the rect a hosted page is allowed to fill */
+    private val panelPage = SplitPage()
     private var customId: String? = null
 
     init {
@@ -255,7 +258,9 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         // a clipRect left behind here would also clip the hosted page, which draws after this
         val save = canvas.save()
         hits.clear()
-        wash(canvas)
+        pageBounds()
+        wash(canvas, 0f, panelPage.rect.left)
+        panelPage.surface(canvas, palette.panelTop, palette.panelBottom)
 
         val listW = listWidth()
         val panelW = width - listW - scrollWidth()
@@ -273,12 +278,23 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         canvas.restoreToCount(save)
     }
 
-    private fun wash(canvas: Canvas) {
+    /** the page is the whole width for a sub page, and the panel when the rail is showing */
+    private fun pageBounds() {
+        panelPage.bounds(
+            if (sub == null) listWidth() else 0f,
+            bodyTop(),
+            width.toFloat(),
+            height.toFloat(),
+            scrollWidth(),
+        )
+    }
+
+    private fun wash(canvas: Canvas, left: Float, right: Float) {
         surface.shader = LinearGradient(
             0f, bodyTop(), 0f, height.toFloat(),
             palette.panelTop, palette.panelBottom, Shader.TileMode.CLAMP,
         )
-        canvas.drawRect(0f, bodyTop(), width.toFloat(), height.toFloat(), surface)
+        canvas.drawRect(left, bodyTop(), right, height.toFloat(), surface)
         surface.shader = null
     }
 
@@ -614,7 +630,7 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         val hosted = panel.view != null
         canvas.save()
         canvas.translate(width * (1f - subSlide), 0f)
-        wash(canvas)
+        wash(canvas, 0f, width.toFloat())
         if (!hosted) {
             drawPanel(canvas, panel.rows, 0f, width - scrollWidth(), subScroll, pickOpen, live = true)
         }
@@ -938,13 +954,13 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         val child = customChild ?: return
         // measured at the panel, not at the split: laid out narrower than it was measured, its
         // weighted buttons and its right-hand column hang off the panel's edge
-        val panelWidth = (width - scrollWidth()).toInt()
-        val panelTop = bodyTop().toInt()
+        pageBounds()
+        val content = panelPage.content
         child.measure(
-            MeasureSpec.makeMeasureSpec(panelWidth, MeasureSpec.EXACTLY),
-            MeasureSpec.makeMeasureSpec(height - panelTop, MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(content.width().toInt(), MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(content.height().toInt(), MeasureSpec.EXACTLY),
         )
-        child.layout(0, panelTop, panelWidth, height)
+        child.layout(content.left.toInt(), content.top.toInt(), content.right.toInt(), content.bottom.toInt())
         slideCustom()
     }
 
