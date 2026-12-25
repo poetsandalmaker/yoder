@@ -17,8 +17,20 @@ import android.provider.Settings
 import android.view.WindowInsetsController
 import android.view.animation.DecelerateInterpolator
 import android.widget.Button
+import android.os.Handler
+import android.os.Looper
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import com.yoder.ui.update.UpdateView
+import com.yoder.update.ApkDownloader
+import com.yoder.update.GitHubSource
+import com.yoder.update.Installer
+import com.yoder.update.Release
+import com.yoder.update.UpdateController
+import com.yoder.update.UpdateState
+import java.io.File
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 import android.widget.ScrollView
 import android.widget.TextView
 import com.yoder.design.Scale
@@ -45,6 +57,10 @@ class MainActivity : Activity() {
     private lateinit var home: HomeView
     private lateinit var menu: TileGridView
     private lateinit var setup: SplitView
+    private lateinit var update: UpdateView
+    private lateinit var updater: UpdateController
+    private val worker: ExecutorService = Executors.newSingleThreadExecutor()
+    private val main = Handler(Looper.getMainLooper())
 
     /** what the system last said about each permission; re-read whenever we come back to front */
     private val grants = HashMap<GrantSystem, Boolean>()
@@ -92,6 +108,9 @@ class MainActivity : Activity() {
             // a page over the split takes the bar's title, the split itself is Setup
             onTitle = { title -> topBar.title = title ?: Screen.SETUP.title }
         }
+        buildUpdater()
+        setup.customView = { id -> if (id == "software") update else null }
+
         // the theme picker lives in Setup, so the other screens follow it
         Theme.addListener { home.invalidate(); menu.invalidate(); topBar.invalidate() }
 
@@ -143,6 +162,64 @@ class MainActivity : Activity() {
             val child = content.getChildAt(index)
             if (child !== incoming && child !== outgoing) content.removeView(child)
         }
+    }
+
+    /**
+     * The updater: GitHub for the release, the network thread for the work, and the system
+     * installer for the last step. Nothing here draws anything — [UpdateView] does, from the
+     * states this pushes at it.
+     */
+    private fun buildUpdater() {
+        val info = runCatching { packageManager.getPackageInfo(packageName, 0) }.getOrNull()
+        val installedCode = info?.longVersionCode?.toInt() ?: 0
+        val installedName = info?.versionName ?: "unknown"
+
+        update = UpdateView(this).apply {
+            installedLabel = installedName
+            onPrimary = {
+                when (val state = updater.state) {
+                    is UpdateState.Found -> confirmDownload(state.release)
+                    is UpdateState.Ready -> handToInstaller(state.apk)
+                    else -> updater.check()
+                }
+            }
+        }
+
+        updater = UpdateController(
+            source = GitHubSource(),
+            downloader = ApkDownloader(),
+            dir = File(filesDir, "updates"),
+            installedCode = installedCode,
+            work = { task -> worker.execute(task) },
+            post = { task -> main.post(task) },
+        )
+        updater.listener = { state ->
+            update.render(state)
+            if (state is UpdateState.Ready) handToInstaller(state.apk)
+        }
+    }
+
+    private fun confirmDownload(release: Release) {
+        update.confirm(
+            lines = listOf(
+                "The new software is ${release.sizeLabel()}.",
+                "Would you like to start the software update?",
+            ),
+            yes = "Yes",
+            no = "No",
+        ) { updater.download(release) }
+    }
+
+    /** the installer is a system screen: we hand it the APK and step back */
+    private fun handToInstaller(apk: File) {
+        if (!Installer.canInstall(this)) {
+            update.alert("Allow Yoder to install apps, then press Install again.") {
+                runCatching { startActivity(Installer.settings(this)) }
+            }
+            return
+        }
+        runCatching { startActivity(Installer.install(this, apk)) }
+            .onFailure { update.alert("Could not open the installer.") }
     }
 
     private fun showCrash(trace: String) {
@@ -256,6 +333,11 @@ class MainActivity : Activity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) hideSystemBars()
+    }
+
+    override fun onDestroy() {
+        worker.shutdownNow()
+        super.onDestroy()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

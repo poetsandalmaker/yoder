@@ -33,6 +33,7 @@ object SetupData {
                 Toggle("24-Hour Time Format", false),
             ),
         ),
+        "software" to SplitPanel("Software Update", emptyList(), view = "software"),
         "permissions" to SplitPanel(
             "Permissions",
             listOf(
@@ -133,6 +134,7 @@ object SetupData {
                         Pick("Start Screen", listOf("Home", "Last Used"), 0),
                         Toggle("Auto Hide Bar", false),
                         Toggle("Confirm on Exit", true),
+                        Nav("Software Update", "software"),
                     ),
                 ),
             ),

@@ -420,6 +420,8 @@ the framework shadows — the `SecurityException` above passed it happily. Treat
 - Software Update (mockup): one page with a found state, then Detail → Terms → confirm → install,
   all behind `Panel.view` so the bar and the slide keep working. Model Info and History are inert
   on purpose. The check and the install are faked.
+- Software Update in the app: check against GitHub releases, download with progress, hand the
+  APK to the system installer. The page is the first that is not rows (see the updater section).
 - Next: Audio on the same split view, then Apps and the rest.
 
 ## The map
@@ -588,6 +590,55 @@ API 28 and 34, `RevealTest` covers the picker-reveal geometry.
 
 There is no emulator here — no KVM — so the app cannot be run in this environment. First run
 happens on the user's phone.
+
+## The updater (2026-12-25)
+
+The app updates itself from this repository's releases. Four pieces, and only the last one is
+Android's.
+
+- **Source.** `GET https://api.github.com/repos/poetsandalmaker/yoder/releases/latest`,
+  unauthenticated, one request per press of the button. No polling: 60 requests an hour per
+  address is a manual check's budget, not a loop's.
+- **The release's `versionCode` is derived from its tag, never read from the JSON.** A release
+  publishes a name and an APK; `UpdateVersion.codeOf` turns `alpha-YYYY.MM.DD.HHMM` (Denver) into
+  minutes since 2026-01-01 00:00 there, which is exactly the code Gradle stamped into the APK.
+  The tests anchor on two builds that shipped: `…12.25.0516` → 515836 and `…12.24.1629` → 515069.
+  A tag that will not parse is not an update.
+- **One job at a time.** `UpdateController` owns `UpdateState` and runs the check and the
+  download on a single-thread executor, posting back to the main thread. A second press while
+  busy is ignored, not queued.
+- **The download is written twice.** To `filesDir/updates/<tag>.apk.part`, renamed only when it is
+  whole, so a dropped connection cannot leave a half APK for the installer to reject. Older
+  downloads are deleted before a new one starts.
+- **Installing is a system screen, and we do not draw it.** The APK goes out through a
+  FileProvider (`${applicationId}.updates`, `files-path updates/`) to `ACTION_VIEW` with the
+  package-archive type. Without "install unknown apps" the page says so and offers
+  `ACTION_MANAGE_UNKNOWN_APP_SOURCES`; `canRequestPackageInstalls()` is wrapped, because a ROM is
+  allowed to throw rather than answer.
+- **Signatures are not checked by us.** Android refuses an APK signed with another key
+  (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`) and only this repo holds this one, so a check here would
+  duplicate the platform's and could only disagree with it.
+
+The page is `ui/update/UpdateView.kt` — a real view, because it has buttons, a notice and a
+progress bar, and rows are painted on a canvas. `SplitPanel.view` names it and
+`SplitView.customView` builds it; the split hosts it in the panel rect and slides it with the
+same 260ms the rows get, and a view page's scroll column carries the return chip only — no paging
+chevrons, because there are no rows to page.
+
+Content, and where it parts from the mockup on purpose:
+
+- The identity block is **Device** and **Android**, and the table has one row, **Software**
+  (installed `versionName` | the release tag). The mockup's DCU/MEU ids and Audio/Navigation
+  module builds are Toyota's, and this app has neither.
+- The found and up-to-date notices fade by themselves; a failure waits for OK, because an error
+  that disappears before it is read is not an error report.
+- The confirm names the download size from the asset, and the install screen says
+  **Downloading…** with a percentage. The mockup's static *Installing…* is what the system screen
+  says once we have handed over — while we still have the APK in hand, we are downloading it.
+
+Not done: no automatic check at boot, no resume of an interrupted download, no notification when
+the screen is elsewhere, no localisation (the app is English only, unlike the mockup), and no map
+bundle behind it.
 
 ## Test device (2026-12-24)
 
