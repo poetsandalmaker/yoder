@@ -3,12 +3,7 @@ package com.yoder.ui.split
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.LinearGradient
-import android.graphics.Paint
 import android.graphics.RectF
-import android.graphics.Shader
-import android.graphics.Typeface
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.VelocityTracker
@@ -17,14 +12,10 @@ import android.view.View.MeasureSpec
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.OverScroller
-import com.yoder.design.Glyph
 import com.yoder.design.Icons
 import com.yoder.design.Palette
 import com.yoder.design.Scale
 import com.yoder.design.Theme
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -60,6 +51,7 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
     private val scrollBar = ScrollBar(context)
     private val subScrollBar = ScrollBar(context)
     private val rowPainter = RowPainter()
+    private val screenPainter = ScreenPainter()
     private var customId: String? = null
 
     init {
@@ -133,24 +125,6 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
 
     private val mu: Float get() = Scale.u
     private val palette: Palette get() = Theme.current
-
-    private val surface = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val ink = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-    }
-    private val bold = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-    }
-    private val hair = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = 1f
-    }
-    private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeCap = Paint.Cap.ROUND
-        strokeJoin = Paint.Join.ROUND
-    }
-    private val solid = Paint(Paint.ANTI_ALIAS_FLAG)
 
     private val themeListener: () -> Unit = { invalidate() }
 
@@ -263,7 +237,7 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         val save = canvas.save()
         hits.clear()
         pageBounds()
-        wash(canvas, 0f, panelPage.rect.left)
+        screenPainter.wash(canvas, 0f, panelPage.rect.left, bodyTop(), height.toFloat())
         panelPage.surface(canvas, palette.panelTop, palette.panelBottom)
 
         val listW = listWidth()
@@ -272,7 +246,10 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         val splitOpen = if (splitLive) pickOpen else 0f
         val splitRows = data.categories.getOrNull(active)?.panel?.rows.orEmpty()
 
-        drawList(canvas, listW)
+        screenPainter.rail(
+            canvas, data.categories, active, page, pageFrom, pageDir, pageSlide,
+            listW, bodyTop(), height.toFloat(), sub == null, hits,
+        )
         rowPainter.paint(
             canvas, splitRows, listW, panelW, panelScroll, splitOpen, pickRow,
             bodyTop(), height.toFloat(), splitLive, grantState, hits,
@@ -302,92 +279,12 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         panelPage.bounds(areaLeft, metrics.top, metrics.right, metrics.bottom, metrics.scrollBarWidth)
     }
 
-    private fun wash(canvas: Canvas, left: Float, right: Float) {
-        surface.shader = LinearGradient(
-            0f, bodyTop(), 0f, height.toFloat(),
-            palette.panelTop, palette.panelBottom, Shader.TileMode.CLAMP,
-        )
-        canvas.drawRect(left, bodyTop(), right, height.toFloat(), surface)
-        surface.shader = null
-    }
-
-    private fun drawList(canvas: Canvas, listW: Float) {
-        surface.color = palette.listBg
-        canvas.drawRect(0f, bodyTop(), listW, height.toFloat(), surface)
-
-        val h = rowH()
-        val above = page > 0
-        val below = page < lastPage()
-        val contentTop = bodyTop() + LIST_PAD * mu + if (above) h else 0f
-        val contentH = perPage() * h
-        val live = sub == null
-
-        canvas.save()
-        canvas.clipRect(0f, contentTop, listW, contentTop + contentH)
-        if (pageFrom >= 0 && pageSlide < 1f) {
-            drawListPage(canvas, pageFrom, contentTop, -pageDir * contentH * pageSlide, listW, live = false)
-            drawListPage(canvas, page, contentTop, (1f - pageSlide) * pageDir * contentH, listW, live)
-        } else {
-            drawListPage(canvas, page, contentTop, 0f, listW, live)
-        }
-        canvas.restore()
-
-        // the chevrons are furniture, not content: the list slides behind them, never with them
-        if (above) drawListNav(canvas, bodyTop() + LIST_PAD * mu, listW, up = true, live)
-        if (below) drawListNav(canvas, contentTop + contentH, listW, up = false, live)
-
-        if (live) hits += RectF(0f, bodyTop(), listW, height.toFloat()) to Hit.ListArea
-    }
-
-    /** one screenful of the list, shifted by [dy] so a page change can slide past its neighbour */
-    private fun drawListPage(canvas: Canvas, at: Int, origin: Float, dy: Float, listW: Float, live: Boolean) {
-        val h = rowH()
-        val per = perPage()
-        val first = at * per
-        var y = origin + dy
-
-        for (i in first until min(first + per, data.categories.size)) {
-            val category = data.categories[i]
-            val rect = RectF(0f, y, listW, y + h)
-            if (i == active) {
-                surface.color = palette.listSel
-                canvas.drawRect(rect, surface)
-            }
-            val color = if (i == active) palette.listSelInk else palette.titleInk
-            val glyphSize = Scale.glyphXl()
-            glyph(canvas, category.glyph, 4.4f * mu + glyphSize / 2f, y + h / 2f, glyphSize, color)
-
-            ink.textSize = Scale.head()
-            ink.color = color
-            ink.textAlign = Paint.Align.LEFT
-            canvas.drawText(
-                category.label,
-                4.4f * mu + glyphSize + 2.4f * mu,
-                y + h / 2f - (ink.ascent() + ink.descent()) / 2f,
-                ink,
-            )
-            if (live) hits += rect to Hit.Category(i)
-            y += h
-        }
-    }
-
-    /** an opaque row with a chevron, laid over the list so nothing shows through it */
-    private fun drawListNav(canvas: Canvas, y: Float, listW: Float, up: Boolean, live: Boolean) {
-        surface.color = palette.listBg
-        canvas.drawRect(0f, y, listW, y + rowH(), surface)
-        glyph(
-            canvas, Icons.chevron, listW / 2f, y + rowH() / 2f, Scale.glyphMd(),
-            0xB8E6EBFF.toInt(), if (up) 180f else 0f,
-        )
-        if (live) hits += RectF(0f, y, listW, y + rowH()) to Hit.Page(if (up) -1 else 1)
-    }
-
     private fun drawSub(canvas: Canvas, id: String) {
         val panel = data.pages[id] ?: return
         val hosted = panel.view != null
         canvas.save()
         canvas.translate(width * (1f - subSlide), 0f)
-        wash(canvas, 0f, width.toFloat())
+        screenPainter.wash(canvas, 0f, width.toFloat(), bodyTop(), height.toFloat())
         if (!hosted) {
             rowPainter.paint(
                 canvas, panel.rows, metrics.pageLeft, metrics.pageRight - metrics.pageLeft,
@@ -395,35 +292,8 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
                 grant = grantState, into = hits,
             )
         }
-        if (id == "clock") drawClockReadout(canvas, panel)
+        if (id == "clock") screenPainter.clock(canvas, panel, width - scrollWidth(), height.toFloat())
         canvas.restore()
-    }
-
-    private fun drawClockReadout(canvas: Canvas, panel: SplitPanel) {
-        val twentyFour = panel.rows.any {
-            it is SplitRow.Toggle && it.label == "24-Hour Time Format" && it.on
-        }
-        val pattern = if (twentyFour) "HH:mm" else "h:mm a"
-        val text = SimpleDateFormat(pattern, Locale.US).format(Date())
-
-        ink.textSize = Scale.head()
-        val padH = 3f * mu
-        val padV = 1.4f * mu
-        val w = ink.measureText(text) + padH * 2
-        val h = Scale.head() + padV * 2
-        val right = width - scrollWidth() - 13f * mu
-        val rect = RectF(right - w, height - 6f * mu - h, right, height - 6f * mu)
-
-        solid.color = 0xE6E2EAFA.toInt()
-        canvas.drawRect(rect, solid)
-        ink.color = 0xFF10121C.toInt()
-        ink.textAlign = Paint.Align.LEFT
-        canvas.drawText(
-            text,
-            rect.left + padH,
-            rect.centerY() - (ink.ascent() + ink.descent()) / 2f,
-            ink,
-        )
     }
 
     // ---- touch ---------------------------------------------------------------------------
@@ -727,23 +597,9 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
 
     // ---- helpers -------------------------------------------------------------------------
 
-    private fun glyph(
-        canvas: Canvas,
-        art: Glyph,
-        cx: Float,
-        cy: Float,
-        size: Float,
-        color: Int,
-        rotation: Float = 0f,
-    ) = paintGlyph(canvas, art, cx, cy, size, color, rotation, stroke, solid)
-
-    private fun alpha(color: Int, amount: Float): Int =
-        (color and 0x00FFFFFF) or ((amount.coerceIn(0f, 1f) * 255).toInt() shl 24)
-
     private enum class Zone { LIST, PANEL, OTHER }
 
     private companion object {
-        /** the expanded choices sit on a light plane in every theme, as they do in the OEM */
 
         /** the panel's top margin, the same 3.5u the list pads its first row by */
         const val ROW_PAD = SplitMath.ROW_PAD

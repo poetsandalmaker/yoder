@@ -560,6 +560,11 @@ on purpose, so nobody calls it a rail again.
 `SplitPage` owns the panel's rect, its surface (one gradient across panel *and* column) and the
 content rect a hosted page may fill.
 
+`RowPainter` draws the panel's rows and `ScreenPainter` draws the rail's pages, the wash and the
+clock chip. Both record their touch targets as they draw, into the list the view passes them, and
+the view performs them — a target cannot drift from what it looks like. Neither painter knows
+what a gesture is.
+
 `SplitGeometryTest` pins it: the column's rect is the last 17u of the width at 1024x600 and
 2400x1080, and a drag on the panel moves it. Both assertions failed before the column was placed
 on every layout, so treat a red run there as the column having slipped, not as a flaky test.
