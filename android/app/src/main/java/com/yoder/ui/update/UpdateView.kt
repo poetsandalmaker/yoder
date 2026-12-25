@@ -15,7 +15,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import com.yoder.design.Scale
 import com.yoder.design.Theme
-import com.yoder.ui.split.HostedPage
+import com.yoder.ui.split.ModalHost
 import com.yoder.update.UpdateState
 
 /**
@@ -25,7 +25,7 @@ import com.yoder.update.UpdateState
  * It shows the state it is handed and reports presses. It never checks, downloads or installs —
  * the controller does that, and the activity decides what a press means.
  */
-class UpdateView(context: Context) : FrameLayout(context), HostedPage {
+class UpdateView(context: Context) : FrameLayout(context) {
 
     /** the version this build carries, shown as the Current column */
     var installedLabel: String = ""
@@ -33,11 +33,8 @@ class UpdateView(context: Context) : FrameLayout(context), HostedPage {
     /** the main button: what it does depends on the state the host is holding */
     var onPrimary: (() -> Unit)? = null
 
-    /** true while a modal is up, so the host can keep its own furniture out of the way */
-    var onModal: ((Boolean) -> Unit)? = null
-
-    /** the scroll column beside the panel, which a modal's shade has to cover too */
-    override var shadeReach: Int = 0
+    /** where a modal goes: the host, which owns the whole screen */
+    var host: ModalHost? = null
 
     private val handler = Handler(Looper.getMainLooper())
 
@@ -62,8 +59,6 @@ class UpdateView(context: Context) : FrameLayout(context), HostedPage {
     private var percent: TextView? = null
 
     init {
-        // the shade runs past this frame, over the column the split keeps for itself
-        clipChildren = false
         build()
     }
 
@@ -258,11 +253,6 @@ class UpdateView(context: Context) : FrameLayout(context), HostedPage {
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val available = View.MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
         applyColumnWidth(available)
-        notice?.let { dim ->
-            (dim.layoutParams as? LayoutParams)?.width = available + shadeReach
-            // the shade reaches over the column, the box stays centred on the panel
-            dim.setPadding(0, 0, shadeReach, 0)
-        }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
@@ -272,14 +262,12 @@ class UpdateView(context: Context) : FrameLayout(context), HostedPage {
         dismissNotice()
         val box = box(text)
         if (!fade) box.addView(dialogButton("OK") { dismissNotice() }, boxButton())
-        val dim = dim(box)
-        addView(dim, LayoutParams(MATCH_PARENT, MATCH_PARENT))
-        notice = dim
-        onModal?.invoke(true)
+        val shade = host?.presentModal(box) ?: return
+        notice = shade
 
         if (fade) {
             handler.postDelayed({
-                dim.animate().alpha(0f).setDuration(420).withEndAction { dismissNotice() }.start()
+                shade.animate().alpha(0f).setDuration(420).withEndAction { dismissNotice() }.start()
             }, 1600)
         }
     }
@@ -289,10 +277,7 @@ class UpdateView(context: Context) : FrameLayout(context), HostedPage {
         dismissNotice()
         val box = box(text)
         box.addView(dialogButton("OK") { dismissNotice(); onOk?.invoke() }, boxButton())
-        val dim = dim(box)
-        addView(dim, LayoutParams(MATCH_PARENT, MATCH_PARENT))
-        notice = dim
-        onModal?.invoke(true)
+        notice = host?.presentModal(box)
     }
 
     /** the size and the question, with the two choices the OEM gives */
@@ -308,10 +293,7 @@ class UpdateView(context: Context) : FrameLayout(context), HostedPage {
             topMargin = Scale.i(3.4f)
         })
 
-        val dim = dim(box)
-        addView(dim, LayoutParams(MATCH_PARENT, MATCH_PARENT))
-        notice = dim
-        onModal?.invoke(true)
+        notice = host?.presentModal(box)
     }
 
     private fun box(text: String): LinearLayout = LinearLayout(context).apply {
@@ -328,18 +310,6 @@ class UpdateView(context: Context) : FrameLayout(context), HostedPage {
                 gravity = Gravity.CENTER
                 setTextColor(Theme.current.titleInk)
                 setLineSpacing(0f, 1.28f)
-            },
-        )
-    }
-
-    private fun dim(content: View): FrameLayout = FrameLayout(context).apply {
-        setBackgroundColor(0x9403050A.toInt())
-        addView(
-            content,
-            LayoutParams(MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
-                marginStart = Scale.i(4.5f)
-                marginEnd = Scale.i(4.5f)
-                gravity = Gravity.CENTER
             },
         )
     }
@@ -366,10 +336,8 @@ class UpdateView(context: Context) : FrameLayout(context), HostedPage {
     }
 
     private fun dismissNotice() {
-        val was = notice != null
-        notice?.let { removeView(it) }
+        notice?.let { host?.dismissModal() }
         notice = null
-        if (was) onModal?.invoke(false)
         handler.removeCallbacksAndMessages(null)
     }
 

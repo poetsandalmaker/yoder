@@ -116,7 +116,7 @@ class MainActivity : Activity() {
         }
         buildUpdater()
         setup.customView = { id -> if (id == "software") update else null }
-        update.onModal = { up -> setup.modal = up }
+        update.host = setup
 
         // the theme picker lives in Setup, so the other screens follow it
         Theme.addListener { home.invalidate(); menu.invalidate(); topBar.invalidate() }
