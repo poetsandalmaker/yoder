@@ -6,6 +6,13 @@
   display: grid;
   place-items: center;
   background: rgba(3, 5, 10, 0.58);
+  opacity: 1;
+  transition: opacity 0.42s ease;
+}
+
+/* the notice dismisses itself; the global motion rule turns this into an instant cut */
+.dialog[data-fading] {
+  opacity: 0;
 }
 
 .dialog__box {
@@ -25,6 +32,11 @@
 
 .dialog__line:last-of-type {
   margin-bottom: 0;
+}
+
+/* a notice has no buttons under it, so it takes the same space top and bottom */
+.dialog[data-plain] .dialog__box {
+  padding-bottom: calc(var(--u) * 4.4);
 }
 
 .dialog__row {

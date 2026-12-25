@@ -411,6 +411,16 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
      install is running. It outlives the pages because the flow walks across three of them. */
   const [update, setUpdate] = useState({ found: false, dialog: false, downloading: false });
 
+  /* the found notice: shown, then faded, then dropped. It is not part of the page's state —
+     the page keeps the found state, the notice is just how the check reports itself. */
+  const [notice, setNotice] = useState<'in' | 'out' | null>(null);
+
+  useEffect(() => {
+    if (!notice) return;
+    const next = window.setTimeout(() => setNotice(notice === 'in' ? 'out' : null), notice === 'in' ? 1600 : 420);
+    return () => window.clearTimeout(next);
+  }, [notice]);
+
   /* review states: ?update=found|detail|terms|dialog|downloading lands on that screen */
   useEffect(() => {
     const step = new URLSearchParams(window.location.search).get('update');
@@ -421,6 +431,7 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
       dialog: step === 'dialog',
       downloading: step === 'downloading',
     }));
+    if (step === 'found') setNotice('in');
     setPageId(
       step === 'found' || step === 'downloading'
         ? 'software'
@@ -793,7 +804,10 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
               {subPanel.view === 'software' && (
                 <SoftwareUpdate
                   found={update.found}
-                  onCheck={() => setUpdate((u) => ({ ...u, found: true }))}
+                  onCheck={() => {
+                    setUpdate((u) => ({ ...u, found: true }));
+                    setNotice('in');
+                  }}
                   onUpdate={() => setPageId('softwareDetail')}
                 />
               )}
@@ -826,6 +840,8 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
               onPage={scrollPanel(pageRef)}
               showTrack={pageScroll.info.max > 1}
             />
+
+            {notice && <Dialog lines={[t.update.found]} fading={notice === 'out'} />}
 
             {update.dialog && (
               <Dialog

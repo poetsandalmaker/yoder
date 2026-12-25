@@ -21,7 +21,8 @@ type MainProps = {
 
 /**
  * Software Update. Two states of one page: nothing found, where the button checks, and found,
- * where it updates. Model Info and History are furniture — they have no screen behind them yet.
+ * where it updates. The found notice is not here — it is a transient dialog raised by the view.
+ * Model Info and History are furniture — they have no screen behind them yet.
  */
 export function SoftwareUpdate({ found, onCheck, onUpdate }: MainProps) {
   const t = useT();
@@ -37,8 +38,6 @@ export function SoftwareUpdate({ found, onCheck, onUpdate }: MainProps) {
           <span>{t.update.modelMeu}</span>
           <span>{MODEL_MEU}</span>
         </p>
-
-        {found && <p className="update__found">{t.update.found}</p>}
 
         <div className="update__table">
           <div className="update__head">

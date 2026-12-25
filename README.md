@@ -138,9 +138,10 @@ the OEM's.
 
 Setup → General → Software Update is the OEM update screen, off the seven screenshots in the
 reference folder. It is one page with two states, not two pages: *Check for Update* becomes
-*Update Software* once a check finds something, the `New` column goes from a dash to the build
-number, and the banner *New software was found.* appears. Model Info and History render and do
-nothing — they are furniture until the owner asks for the screens behind them.
+*Update Software* once a check finds something and the `New` column goes from a dash to the build
+number. The result is reported by a modal — the same dialog as the confirm below, with the buttons
+left off — which dims the pane and fades by itself after a moment. Model Info and History render
+and do nothing — they are furniture until the owner asks for the screens behind them.
 
 From there: *Update Software* → **Software Update Detail** (release notes, OK) → **Terms of
 Service** (the same notes, Agree/Disagree) → a confirm dialog naming the size, Yes/No → the

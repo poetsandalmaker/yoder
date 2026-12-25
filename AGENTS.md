@@ -268,10 +268,13 @@ not rows, so the page model grew a hook rather than a special case:
 - **A view pane owns the whole panel**, so it takes the panel's top padding too
   (`.setup__panel--view`). Without that, `min-height: 100%` inside a padded scroller is always
   over the height by the padding and the pane grows scroll furniture it does not need.
-- **One page, two states.** *Check for Update* → the banner *New software was found.* appears, the
-  `New` column goes from `–` to the build number and the button becomes *Update Software*. The
-  state lives on the view (`update` in `SetupView`), not in the page, because the flow walks across
-  three pages and has to survive them.
+- **One page, two states.** *Check for Update* → the `New` column goes from `–` to the build number
+  and the button becomes *Update Software*. The state lives on the view (`update` in `SetupView`),
+  not in the page, because the flow walks across three pages and has to survive them.
+- **The found notice is a modal, not a banner.** It is the same `Dialog` with the choices left off:
+  dims the pane, holds 1.6s, fades 0.42s, then is dropped on a timer. The page underneath keeps
+  the found state, so the notice reports a check, it is not the state. It cannot live in the pane
+  component — only the view knows a check happened.
 - **Model Info and History are furniture.** They render, they do nothing. The owner asked for
   that; do not invent screens behind them.
 - **The flow:** Update Software → *Software Update Detail* (notes, OK) → *Terms of Service* (the

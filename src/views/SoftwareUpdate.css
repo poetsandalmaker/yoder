@@ -31,13 +31,6 @@
   width: calc(var(--u) * 36);
 }
 
-.update__found {
-  margin: calc(var(--u) * 1.6) 0 0;
-  padding: calc(var(--u) * 1.8) calc(var(--u) * 2);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  text-align: center;
-}
-
 /* Current and New are fixed columns: the numbers line up down the page */
 .update__table {
   margin-top: calc(var(--u) * 4.2);
