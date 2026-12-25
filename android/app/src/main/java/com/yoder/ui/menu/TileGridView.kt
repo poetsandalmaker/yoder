@@ -134,6 +134,8 @@ class TileGridView(context: Context) : View(context) {
         val artBottom = baseline + label.ascent()
         val art = min(11.5f * mu, rect.width() * 0.44f)
 
+        stroke.color = INK
+        fill.color = INK
         tile.glyph.draw(canvas, rect.centerX(), (artTop + artBottom) / 2f, art, stroke, fill)
         canvas.drawText(tile.label, rect.centerX(), baseline, label)
     }
@@ -141,10 +143,17 @@ class TileGridView(context: Context) : View(context) {
     private fun drawFooter(canvas: Canvas, tile: Tile, mu: Float) {
         val rect = footerRect(tile)
         val radius = rect.height() / 2f
+        val down = pressed?.id == tile.id
+        val ink = if (down) 0xFF0B0D14.toInt() else Color.WHITE
+
+        pill.color = if (down) 0xB8C8D0E8.toInt() else 0xDB60687E.toInt()
         canvas.drawRoundRect(rect, radius, radius, pill)
         canvas.drawRoundRect(rect, radius, radius, pillBorder)
 
         footLabel.textSize = min(Scale.head(), 5f * mu)
+        footLabel.color = ink
+        stroke.color = ink
+        fill.color = ink
         val glyph = min(Scale.glyphSm(), 3.6f * mu)
         val gap = 1.2f * mu
         val left = rect.centerX() - (glyph + gap + footLabel.measureText(tile.label)) / 2f

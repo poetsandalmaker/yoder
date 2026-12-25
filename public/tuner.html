@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Yoder — menu grid tuner</title>
+<style>
+  * { box-sizing: border-box; }
+  :root { color-scheme: dark; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; grid-template-columns: 330px minmax(0, 1fr);
+    font: 13px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: #12141a; color: #e9eaf1;
+  }
+  aside {
+    padding: 22px 20px; border-right: 1px solid #242835;
+    display: flex; flex-direction: column; gap: 18px; overflow-y: auto;
+  }
+  h1 { margin: 0; font-size: 15px; letter-spacing: -0.01em; }
+  .lede { margin: -10px 0 0; color: #939aae; font-size: 12px; }
+  .field { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; align-items: baseline; }
+  .field > label { color: #c6cbd9; }
+  .field > output { font-variant-numeric: tabular-nums; font-weight: 600; color: #fff; }
+  .field > input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: #7e8ecb; }
+  .readout {
+    display: grid; gap: 3px; padding: 12px 14px; border-radius: 6px;
+    background: #191c24; border: 1px solid #262a36; font-variant-numeric: tabular-nums;
+  }
+  .readout div { display: flex; justify-content: space-between; gap: 12px; }
+  .readout span:first-child { color: #939aae; }
+  .readout span:last-child { color: #fff; }
+  .warn { color: #ff9b8a !important; }
+  .row { display: flex; gap: 8px; }
+  button {
+    flex: 1; padding: 8px 10px; border-radius: 5px; border: 1px solid #2f3444;
+    background: #1d212b; color: #e9eaf1; font: inherit; cursor: pointer;
+  }
+  button:hover { background: #262b37; }
+  button.on { background: #2f3550; border-color: #4a5480; color: #fff; }
+  .note { margin: 0; color: #7e8598; font-size: 11.5px; }
+
+  main { display: grid; place-items: center; padding: 20px; overflow: hidden; }
+  .frame { position: relative; }
+  .stage {
+    position: absolute; top: 0; left: 0; transform-origin: top left;
+    overflow: hidden; background: #0e1218;
+  }
+  .map {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, #0e1218 0%, #1b2231 100%);
+  }
+  .map::before, .map::after {
+    content: ''; position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(174deg, rgba(255,255,255,0.10) 0 1px, transparent 1px 78px),
+      repeating-linear-gradient(84deg, rgba(255,255,255,0.07) 0 1px, transparent 1px 96px);
+  }
+  .shade { position: absolute; inset: 0; background: rgba(4, 8, 14, 0.72); }
+  .bar {
+    position: absolute; inset: 0 0 auto 0; background: #000;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .bar__title { color: #f4f4f6; font-weight: 500; letter-spacing: -0.01em; }
+  .bar__right { display: flex; align-items: center; color: #f4f4f6; }
+  .bar__time { font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.015em; }
+  .chip {
+    display: flex; align-items: center; background: rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.88);
+  }
+  .chip__badge { border: 1px solid rgba(255,255,255,0.5); font-weight: 600; letter-spacing: 0.06em; }
+
+  .grid { position: absolute; left: 50%; transform: translateX(-50%); display: grid; }
+  .tile {
+    position: relative; overflow: hidden; display: flex; flex-direction: column;
+    align-items: center; color: #f3f2ff;
+    background:
+      radial-gradient(130% 95% at 50% 122%, rgba(96,116,214,0.38) 0%, rgba(0,0,0,0) 62%),
+      linear-gradient(180deg, #0c0f11 0%, #141a27 58%, #262b52 100%);
+    box-shadow: inset 0 0 0 1px rgba(215,221,246,0.16);
+  }
+  .tile::after {
+    content: ''; position: absolute; inset: auto 0 0 0; height: 38%; opacity: 0.5;
+    background-image: radial-gradient(circle at center, rgba(155,175,255,0.55) 0.85px, transparent 1.05px);
+    background-size: 9px 9px;
+    mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,0.55) 38%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,0.55) 38%, transparent 100%);
+  }
+  .tile__art { flex: 1; display: grid; place-items: center; width: 100%; }
+  .tile__art svg { display: block; }
+  .tile__label { line-height: 1; letter-spacing: -0.01em; white-space: nowrap; }
+  .pill {
+    position: absolute; display: flex; align-items: center; justify-content: center;
+    border-radius: 999px; background: rgba(96,104,126,0.86); color: #fff;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.16); cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pill:active { background: rgba(200,208,232,0.72); color: #0b0d14; }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Menu grid</h1>
+  <p class="lede">Everything in u — one percent of the screen height — so the numbers hold on any display.</p>
+
+  <div class="field">
+    <label for="tile">Tile</label><output id="tileOut"></output>
+    <input id="tile" type="range" min="16" max="44" step="0.1" value="32.5" />
+  </div>
+  <div class="field">
+    <label for="gap">Grid gap</label><output id="gapOut"></output>
+    <input id="gap" type="range" min="0" max="8" step="0.1" value="3.5" />
+  </div>
+  <div class="field">
+    <label for="top">Top, below the bar</label><output id="topOut"></output>
+    <input id="top" type="range" min="0" max="16" step="0.1" value="3.5" />
+  </div>
+  <div class="field">
+    <label for="bottom">Bottom, to the pill</label><output id="bottomOut"></output>
+    <input id="bottom" type="range" min="0" max="16" step="0.1" value="3" />
+  </div>
+
+  <div class="readout" id="readout"></div>
+
+  <div class="row">
+    <button id="aspect1" class="on">1024×600</button>
+    <button id="aspect2">2400×1080</button>
+  </div>
+  <div class="row">
+    <button id="reset">Reset</button>
+    <button id="copy">Copy values</button>
+  </div>
+  <p class="note">The grid sits at the top value, the pill at the bottom value, and whatever is left is the space between them.</p>
+</aside>
+
+<main>
+  <div class="frame" id="frame">
+    <div class="stage" id="stage">
+      <div class="map"></div>
+      <div class="shade"></div>
+      <div class="bar" id="bar">
+        <span class="bar__title">Menu</span>
+        <span class="bar__right">
+          <span class="bar__time">12:03</span>
+          <span class="chip"><span class="chip__badge">DCM</span></span>
+        </span>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="pill" id="pill"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+const ICONS = {
+  pin: '<path d="M12 21.2c3.6-4 6.4-7 6.4-10.6a6.4 6.4 0 1 0-12.8 0c0 3.6 2.8 6.6 6.4 10.6Z"/><circle cx="12" cy="10.4" r="2.3"/>',
+  music: '<path d="M9.2 17.4V6.2l9.6-1.9v11.2"/><circle cx="6.6" cy="17.6" r="2.6"/><circle cx="16.2" cy="15.7" r="2.6"/>',
+  phone: '<path d="M6.4 3.6h3.1l1.6 4-2.1 1.5a12.4 12.4 0 0 0 6 6l1.5-2.1 4 1.6v3.1a2.1 2.1 0 0 1-2.3 2.1A17.4 17.4 0 0 1 4.3 5.9a2.1 2.1 0 0 1 2.1-2.3Z"/>',
+  apps: '<rect x="3.2" y="3.2" width="7.4" height="7.4" rx="0.8"/><rect x="13.4" y="3.2" width="7.4" height="7.4" rx="0.8"/><rect x="3.2" y="13.4" width="7.4" height="7.4" rx="0.8"/><rect x="13.4" y="13.4" width="7.4" height="7.4" rx="0.8"/>',
+  info: '<circle cx="12" cy="12" r="8.6"/><path d="M12 11.2v5.4"/><circle cx="12" cy="8.1" r="0.95" fill="currentColor" stroke="none"/>',
+  gear: '<circle cx="12" cy="12" r="6.3"/><circle cx="12" cy="12" r="2.2"/><g>' +
+    Array.from({ length: 9 }, (_, i) => `<line x1="12" y1="2.7" x2="12" y2="4.6" transform="rotate(${i * 40} 12 12)"/>`).join('') + '</g>',
+  display: '<rect x="2.8" y="5" width="18.4" height="11.6" rx="1.2"/><path d="M9.2 20.2h5.6"/><path d="M12 16.6v3.6"/>',
+};
+
+const ENTRIES = [
+  ['Destination', 'pin'], ['Audio', 'music'], ['Phone', 'phone'],
+  ['Apps', 'apps'], ['Info', 'info'], ['Setup', 'gear'],
+];
+
+const ASPECTS = { a: [1024, 600], b: [2400, 1080] };
+const CURRENT = { tile: 32.5, gap: 3.5, top: 3.5, bottom: 3 };
+const state = { ...CURRENT, aspect: 'a' };
+
+const el = (id) => document.getElementById(id);
+const stage = el('stage'), grid = el('grid'), frame = el('frame');
+const inputs = { tile: el('tile'), gap: el('gap'), top: el('top'), bottom: el('bottom') };
+
+function build() {
+  grid.innerHTML = ENTRIES.map(([label, icon]) => `
+    <div class="tile">
+      <span class="tile__art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[icon]}</svg></span>
+      <span class="tile__label">${label}</span>
+    </div>`).join('');
+  el('pill').innerHTML = `
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+      stroke-linecap="round" stroke-linejoin="round">${ICONS.display}</svg><span>Display</span>`;
+}
+
+function render() {
+  const [W, H] = ASPECTS[state.aspect];
+  const u = H / 100;
+  const { tile, gap, top, bottom } = state;
+
+  stage.style.width = W + 'px';
+  stage.style.height = H + 'px';
+  stage.style.fontSize = u + 'px';
+
+  const bar = el('bar');
+  bar.style.height = 14 * u + 'px';
+  bar.style.padding = `0 ${2.4 * u}px 0 ${2 * u}px`;
+  bar.querySelector('.bar__title').style.fontSize = 6.9 * u + 'px';
+  bar.querySelector('.bar__time').style.fontSize = 10 * u + 'px';
+  const chip = bar.querySelector('.chip');
+  chip.style.gap = 1.5 * u + 'px';
+  chip.style.padding = `${0.9 * u}px ${1.5 * u}px`;
+  const badge = bar.querySelector('.chip__badge');
+  badge.style.fontSize = 2.4 * u + 'px';
+  badge.style.padding = `${0.25 * u}px ${0.7 * u}px`;
+  bar.querySelector('.bar__right').style.gap = 2.6 * u + 'px';
+
+  const block = 4 * tile + 3 * gap;
+  const side = (W / u - block) / 2;
+
+  grid.style.top = (14 + top) * u + 'px';
+  grid.style.gridTemplateColumns = `repeat(4, ${tile * u}px)`;
+  grid.style.gap = gap * u + 'px';
+
+  const art = Math.min(11.5 * u, tile * u * 0.44);
+  const labelSize = Math.min(5 * u, 5 * u);
+  grid.querySelectorAll('.tile').forEach((node) => {
+    node.style.width = tile * u + 'px';
+    node.style.height = tile * u + 'px';
+    node.style.padding = `${2.4 * u}px ${1.4 * u}px ${2.6 * u}px`;
+    const svg = node.querySelector('svg');
+    svg.style.width = art + 'px';
+    svg.style.height = art + 'px';
+    node.querySelector('.tile__label').style.fontSize = labelSize + 'px';
+  });
+
+  const pill = el('pill');
+  pill.style.right = side * u + 'px';
+  pill.style.bottom = bottom * u + 'px';
+  pill.style.height = (5 + 3.6) * u + 'px';
+  pill.style.padding = `0 ${4.4 * u}px`;
+  pill.style.gap = 1.2 * u + 'px';
+  pill.style.fontSize = 5 * u + 'px';
+  pill.querySelector('svg').style.width = 3.6 * u + 'px';
+  pill.querySelector('svg').style.height = 3.6 * u + 'px';
+
+  const gridHeight = 2 * tile + gap;
+  const pillHeight = 8.6;
+  const leftover = 100 - 14 - top - gridHeight - bottom - pillHeight;
+
+  el('tileOut').textContent = tile.toFixed(1) + 'u';
+  el('gapOut').textContent = gap.toFixed(1) + 'u';
+  el('topOut').textContent = top.toFixed(1) + 'u';
+  el('bottomOut').textContent = bottom.toFixed(1) + 'u';
+
+  const overflow = block > W / u;
+  el('readout').innerHTML = `
+    <div><span>block width</span><span class="${overflow ? 'warn' : ''}">${block.toFixed(1)}u · ${Math.round(block * u)}px</span></div>
+    <div><span>side margin</span><span class="${side < 0 ? 'warn' : ''}">${side.toFixed(1)}u · ${Math.round(side * u)}px</span></div>
+    <div><span>grid height</span><span>${gridHeight.toFixed(1)}u · ${Math.round(gridHeight * u)}px</span></div>
+    <div><span>space to pill</span><span class="${leftover < 0 ? 'warn' : ''}">${leftover.toFixed(1)}u · ${Math.round(leftover * u)}px</span></div>
+    <div><span>tile px</span><span>${Math.round(tile * u)} × ${Math.round(tile * u)}</span></div>`;
+
+  frame.style.width = W + 'px';
+  frame.style.height = H + 'px';
+  const box = frame.parentElement.getBoundingClientRect();
+  const k = Math.min(1, (box.width - 40) / W, (box.height - 40) / H);
+  stage.style.transform = `scale(${k})`;
+  frame.style.width = W * k + 'px';
+  frame.style.height = H * k + 'px';
+}
+
+Object.entries(inputs).forEach(([key, input]) => {
+  input.addEventListener('input', () => {
+    state[key] = parseFloat(input.value);
+    render();
+  });
+});
+
+el('aspect1').addEventListener('click', () => { state.aspect = 'a'; el('aspect1').classList.add('on'); el('aspect2').classList.remove('on'); render(); });
+el('aspect2').addEventListener('click', () => { state.aspect = 'b'; el('aspect2').classList.add('on'); el('aspect1').classList.remove('on'); render(); });
+
+el('reset').addEventListener('click', () => {
+  Object.assign(state, CURRENT);
+  Object.entries(inputs).forEach(([key, input]) => { input.value = state[key]; });
+  render();
+});
+
+el('copy').addEventListener('click', async () => {
+  const line = `tile ${state.tile.toFixed(1)}u · gap ${state.gap.toFixed(1)}u · top ${state.top.toFixed(1)}u · bottom ${state.bottom.toFixed(1)}u`;
+  try {
+    await navigator.clipboard.writeText(line);
+    el('copy').textContent = 'Copied';
+  } catch {
+    el('copy').textContent = line;
+  }
+  setTimeout(() => { el('copy').textContent = 'Copy values'; }, 1600);
+});
+
+window.addEventListener('resize', render);
+build();
+render();
+</script>
+</body>
+</html>
