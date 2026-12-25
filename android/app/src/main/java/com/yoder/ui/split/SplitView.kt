@@ -925,11 +925,12 @@ class SplitView(context: Context) : FrameLayout(context) {
         // weighted buttons and its right-hand column hang off the panel's edge
         val panelWidth = (width - scrollWidth()).toInt()
         val panelTop = bodyTop().toInt()
+        // before the measure: the page sizes its shade from this, and a measure runs once
+        (child as? HostedPage)?.shadeReach = scrollWidth().toInt()
         child.measure(
             MeasureSpec.makeMeasureSpec(panelWidth, MeasureSpec.EXACTLY),
             MeasureSpec.makeMeasureSpec(height - panelTop, MeasureSpec.EXACTLY),
         )
-        (child as? HostedPage)?.shadeReach = scrollWidth().toInt()
         child.layout(0, panelTop, panelWidth, height)
         slideCustom()
     }
