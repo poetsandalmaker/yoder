@@ -68,3 +68,29 @@
     padding: 5px 6px;
   }
 }
+
+/* the font picker is a label wearing the dev bar's button clothes */
+.devbar__file {
+  position: relative;
+  max-width: 18ch;
+  padding: 3px 7px;
+  border-radius: 4px;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.06);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.devbar__file[data-error='true'] {
+  color: #e79a96;
+}
+
+.devbar__file input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}

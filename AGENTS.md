@@ -299,6 +299,23 @@ width axis (variable `wdth`) or a condensed cut, and a fit ladder in the row ren
 width, then narrow, then ellipsis. Kerning alone will not buy the space; it is pair spacing, not
 character width. Deferred until the font is chosen.
 
+## The interface font
+
+Bundled default is **Roboto Flex** (`@fontsource-variable/roboto-flex/full.css`), the one common
+free family with a real width axis — `font-stretch: 25% 151%` — which is what Toyota's narrowing
+behaviour needs. The UI font is the `--font` token, which reads `--ui-font` first, so a loaded face
+takes over the whole app without any component knowing.
+
+The driver can supply their own file: `src/font.ts` hands bytes to `FontFace`, adds it to
+`document.fonts`, and sets `--ui-font`. Nothing in the app judges whether that file is licensed —
+it comes from their device and choosing it is their call. That stance is also why the *bundled*
+font must stay free: this repo is GPL-3.0 and publishes APKs, so anything committed here is
+redistributed, and commercial font licences almost never permit that.
+
+Today the picker is in the dev bar (`font` → pick a file, `reset` to go back), plus `?font=<url>`
+to try a candidate straight off a URL. Where it belongs in the product UI is still open — it is not
+in the owner's authoritative General list, so do not invent a row for it.
+
 ## Diagnostics without adb
 
 The unit has no adb, so the launcher reports its own crashes. `Yoder` (the `Application`)

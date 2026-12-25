@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { View } from '../App';
 import { layoutIds, layouts, type LayoutId } from '../widgets/layouts';
 import { screenPresets, type ScreenFit } from './screen';
@@ -14,6 +15,9 @@ type Props = {
   onRecenter: () => void;
   screen: ScreenFit;
   onScreen: (screen: ScreenFit) => void;
+  font: string;
+  onFont: (file: File) => Promise<void>;
+  onResetFont: () => void;
 };
 
 const fitValue = (fit: ScreenFit) => (fit.mode === 'fill' ? 'fill' : `${fit.w}x${fit.h}`);
@@ -35,8 +39,24 @@ export function DevBar({
   onRecenter,
   screen,
   onScreen,
+  font,
+  onFont,
+  onResetFont,
 }: Props) {
+  const [fontError, setFontError] = useState(false);
   const screenValue = fitValue(screen);
+
+  const pickFont = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    try {
+      await onFont(file);
+      setFontError(false);
+    } catch {
+      setFontError(true);
+    }
+  };
   const isPreset = screenPresets.some((preset) => fitValue(preset.fit) === screenValue);
 
   return (
@@ -89,6 +109,23 @@ export function DevBar({
         >
           reload
         </button>
+      </div>
+
+      <div className="devbar__group">
+        <span className="devbar__label">font</span>
+        <label
+          className="devbar__file"
+          data-error={fontError}
+          title="Use a font file from this device as the interface font"
+        >
+          {fontError ? 'unreadable' : font || 'default'}
+          <input type="file" accept=".ttf,.otf,.woff,.woff2,.ttc" onChange={pickFont} />
+        </label>
+        {font && (
+          <button type="button" onClick={onResetFont}>
+            reset
+          </button>
+        )}
       </div>
 
       <div className="devbar__group">

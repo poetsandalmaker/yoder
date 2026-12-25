@@ -158,10 +158,29 @@ function drawHighway(ctx: CanvasRenderingContext2D, x0: number, x1: number, p: M
   ctx.setLineDash([]);
 }
 
+/*
+  Canvas text cannot inherit a CSS variable, so the map asks for the interface font itself. The
+  inline --ui-font is cheap to read every frame and is exactly what changes when a face is loaded;
+  the computed stack behind it is only resolved when that changes.
+*/
+let seenInline = '';
+let resolvedStack = '';
+
+function labelFont(): string {
+  const inline = document.documentElement.style.getPropertyValue('--ui-font');
+  if (inline !== seenInline || !resolvedStack) {
+    seenInline = inline;
+    resolvedStack =
+      getComputedStyle(document.documentElement).getPropertyValue('--font').trim() ||
+      'system-ui, sans-serif';
+  }
+  return resolvedStack;
+}
+
 function drawLabels(ctx: CanvasRenderingContext2D, cam: Camera, w: number, h: number, p: MapPalette) {
   const zoom = Math.max(cam.zoom, 0.45);
   const size = Math.min(13, 11 * zoom);
-  ctx.font = `500 ${size}px Inter, system-ui, sans-serif`;
+  ctx.font = `500 ${size}px ${labelFont()}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
