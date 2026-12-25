@@ -591,6 +591,17 @@ API 28 and 34, `RevealTest` covers the picker-reveal geometry.
 There is no emulator here — no KVM — so the app cannot be run in this environment. First run
 happens on the user's phone.
 
+## Two layout traps (2026-12-25)
+
+- **Type in px, never sp.** `Scale` is px off the window height; `TextView.textSize =` is sp, which
+  is the same number on the unit (1 px per dp) and 2.6x it on a phone. The update page shipped
+  with sp and every label wrapped. Set it with `setTextSize(COMPLEX_UNIT_PX, ...)`.
+- **A hosted page is measured at the panel, not at the split.** `SplitView` lays a page out
+  narrower than itself (it keeps the scroll column), so `onLayout` must `measure()` it at the
+  panel's width too. Measured at the full width and laid out narrower, its weighted buttons and
+  right-hand column hang off the edge — "no buttons, just back" on the phone. `UpdatePageHostTest`
+  fails if that returns.
+
 ## The updater (2026-12-25)
 
 The app updates itself from this repository's releases. Four pieces, and only the last one is
