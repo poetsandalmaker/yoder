@@ -44,6 +44,27 @@ class SplitGeometryTest {
         assertTrue("the panel did not scroll", rail(split).state.offset > before + 40f)
     }
 
+    @Test
+    fun `dragging the column's pill scrolls the panel`() {
+        val split = split(2400, 1080)
+        draw(split)
+        val column = rail(split)
+        val before = column.state.offset
+        column.touch(MotionEvent.ACTION_DOWN, 800f)
+        column.touch(MotionEvent.ACTION_MOVE, 860f)
+        column.touch(MotionEvent.ACTION_MOVE, 920f)
+        column.touch(MotionEvent.ACTION_UP, 920f)
+        draw(split)
+        assertTrue("the pill did not move the panel", column.state.offset > before + 20f)
+    }
+
+    private fun ScrollRail.touch(action: Int, y: Float) {
+        val at = android.os.SystemClock.uptimeMillis()
+        val event = MotionEvent.obtain(at, at, action, width / 2f, y, 0)
+        dispatchTouchEvent(event)
+        event.recycle()
+    }
+
     private fun split(w: Int, h: Int): SplitView {
         Scale.fromHeight(h)
         val split = SplitView(RuntimeEnvironment.getApplication())
