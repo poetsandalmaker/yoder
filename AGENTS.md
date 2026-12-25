@@ -523,6 +523,20 @@ furniture sits directly on the panel. `--col-bg` is gone.
 both 06 and 07. White text is the same brightness top and bottom, so it is a gradient in the
 design and not camera vignetting. `--panel-bg` is a linear-gradient per theme.
 
+## Split vocabulary and geometry (2026-12-25)
+
+**The rail is the 30% category list on the left.** The strip of chevrons and the thumb at the
+panel's right edge is the **scrollbar column** — 17u, owned by the panel, placed on every layout
+whether or not a page is hosted. Calling the column a rail has already cost a session.
+
+`ScrollRail` is the column's view: it draws itself and hit-tests its own slots, and the split
+performs what it reports. `SplitPage` owns the panel's rect, its surface (one gradient across
+panel *and* column) and the content rect a hosted page may fill.
+
+`SplitGeometryTest` pins it: the column's rect is the last 17u of the width at 1024x600 and
+2400x1080, and a drag on the panel moves it. Both assertions failed before the column was placed
+on every layout, so treat a red run there as the column having slipped, not as a flaky test.
+
 ## Reusable split view (requirement, 2026-12-24)
 
 The Setup split view is not Setup's. The Audio page reached from the Menu uses the same

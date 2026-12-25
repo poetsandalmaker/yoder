@@ -63,8 +63,8 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         rail.onUp = { pageScroll(-1) }
         rail.onDown = { pageScroll(1) }
         subRail.onBack = { closeSub() }
-        addView(rail, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        addView(subRail, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        addView(rail, LayoutParams(0, 0))
+        addView(subRail, LayoutParams(0, 0))
     }
 
 
@@ -894,13 +894,15 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         super.onLayout(changed, left, top, right, bottom)
-        val child = customChild ?: return
-        // measured at the panel, not at the split: laid out narrower than it was measured, its
-        // weighted buttons and its right-hand column hang off the panel's edge
         pageBounds()
+        // every layout, hosted page or not: the column is the panel's, not the page's
         val column = scrollWidth().toInt()
         rail.layout(width - column, bodyTop().toInt(), width, height)
         subRail.layout(width - column, bodyTop().toInt(), width, height)
+
+        val child = customChild ?: return
+        // measured at the panel, not at the split: laid out narrower than it was measured, its
+        // weighted buttons and its right-hand column hang off the panel's edge
         val content = panelPage.content
         child.measure(
             MeasureSpec.makeMeasureSpec(content.width().toInt(), MeasureSpec.EXACTLY),
