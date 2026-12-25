@@ -271,8 +271,14 @@ no home in the new list.
 Two settings every screen must read **when it draws**, never when it is built. Both live in
 `src/settings.tsx`; the mockup keeps them in the URL so a reload holds them.
 
-- **Language.** English is the source, in `src/i18n/en.ts`; `fr.ts` and `es.ts` are typed as
-  `Dict`, so a missing key fails `npm run typecheck` instead of silently falling back. Rows carry
+- **Language.** English is the source, in `src/i18n/en-US.ts`; `fr-CA.ts` and `es-MX.ts` are typed
+  as `Dict`, so a missing key fails `npm run typecheck` instead of silently falling back.
+  Languages are named by **locale, not language**: this ships Canadian French and Mexican Spanish
+  because it is for North American head units, and a Paris driver does not read the same French as
+  a Quebec driver (jumeler, forfait de données, L/100 km). A new region is a new file. Any French
+  or Spanish device is served the variant we have rather than English.
+  Units follow the locale too — L/100 km in Canada, km/L in Mexico, MPG in the US — and figures
+  go through `formatNumber`, because fr-CA writes 9,0 where es-MX writes 9.0. Rows carry
   their words, so `SetupView` rebuilds its data when the dictionary changes. The starting value is
   the device language when we speak it and English when we do not — there is no "follow system"
   row, and picking a language overrides it. Never translate brands (Gracenote, DCM, Alexa, Scout,
@@ -286,9 +292,12 @@ Two settings every screen must read **when it draws**, never when it is built. B
   and otherwise drive our own pref while still reading the system value, so a system "off" always
   wins and the user can still turn ours back on.
 
-Translations are mine, not a native speaker's: treat `fr.ts`/`es.ts` as unreviewed. French runs
-15–25% longer than English and the mockup already ellipsises in places ("Unité de ...") — the
-owner has deferred kerning/character-width work until the font is chosen.
+Translations are mine, not a native speaker's: treat `fr-CA.ts`/`es-MX.ts` as unreviewed. French
+runs 15–25% longer than English and rows ellipsise today ("Unité de ..."). Toyota's answer, which
+the owner wants eventually, is to narrow the type rather than truncate — that needs a font with a
+width axis (variable `wdth`) or a condensed cut, and a fit ladder in the row renderer: try normal
+width, then narrow, then ellipsis. Kerning alone will not buy the space; it is pair spacing, not
+character width. Deferred until the font is chosen.
 
 ## Diagnostics without adb
 

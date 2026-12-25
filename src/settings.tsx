@@ -40,19 +40,50 @@ export function useLang(): Lang {
   return useSettings().lang;
 }
 
-/** the eco widget's readout in the chosen units: the figures are the mockup's, the units are real */
+/**
+ * The eco widget's readout in the chosen units. Figures stay numbers: the decimal separator is a
+ * locale decision (fr-CA writes 9,0 where es-MX writes 9.0), so it belongs to the formatter, not
+ * to the string.
+ */
 export function ecoReadout(units: Units, t: Dict) {
   const { miles, km } = t.widgets.eco;
   switch (units) {
     case 'km-l':
-      return { economy: { value: '11.1', unit: 'km/L' }, range: { value: '602', unit: km } };
+      return {
+        economy: { value: 11.1, unit: 'km/L', digits: 1 },
+        range: { value: 602, unit: km, digits: 0 },
+      };
     case 'l-100km':
-      return { economy: { value: '9.0', unit: 'L/100km' }, range: { value: '602', unit: km } };
+      return {
+        economy: { value: 9, unit: 'L/100km', digits: 1 },
+        range: { value: 602, unit: km, digits: 0 },
+      };
     case 'mpg-imp':
-      return { economy: { value: '31.4', unit: 'MPG' }, range: { value: '374', unit: miles } };
+      return {
+        economy: { value: 31.4, unit: 'MPG', digits: 1 },
+        range: { value: 374, unit: miles, digits: 0 },
+      };
     default:
-      return { economy: { value: '26.1', unit: 'MPG' }, range: { value: '374', unit: miles } };
+      return {
+        economy: { value: 26.1, unit: 'MPG', digits: 1 },
+        range: { value: 374, unit: miles, digits: 0 },
+      };
   }
+}
+
+/** figures are formatted for the locale, never concatenated into a sentence */
+export function formatNumber(value: number, lang: Lang, digits: number): string {
+  return new Intl.NumberFormat(lang, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(value);
+}
+
+/** Canada reads L/100 km, Mexico reads km/L, the US reads MPG: units are part of the locale */
+export function defaultUnits(lang: Lang): Units {
+  if (lang === 'fr-CA') return 'l-100km';
+  if (lang === 'es-MX') return 'km-l';
+  return 'mpg-us';
 }
 
 /**
@@ -69,7 +100,9 @@ export function useSettingsState(): Settings {
   });
   const [units, setUnits] = useState<Units>(() => {
     const fromUrl = params.get('units');
-    return isUnits(fromUrl) ? fromUrl : 'mpg-us';
+    if (isUnits(fromUrl)) return fromUrl;
+    const chosen = params.get('lang');
+    return defaultUnits(isLang(chosen) ? chosen : detectLang());
   });
   const [motion, setMotion] = useState(() => params.get('motion') !== '0');
 

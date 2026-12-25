@@ -1,9 +1,14 @@
-import type { Dict } from './en';
+import type { Dict } from './en-US';
 
-export const fr: Dict = {
+/*
+  Canadian French. Not French French with a different accent: a Quebec driver jumelle a phone,
+  buys a forfait de données, and reads L/100 km, none of which a Paris driver would say.
+*/
+
+export const frCA: Dict = {
   nav: { home: 'Accueil', menu: 'Menu', setup: 'Réglages', map: 'Carte' },
 
-  languages: { en: 'English', fr: 'Français', es: 'Español' },
+  languages: { 'en-US': 'English', 'fr-CA': 'Français', 'es-MX': 'Español' },
 
   menu: {
     destination: 'Destination',
@@ -21,7 +26,7 @@ export const fr: Dict = {
       title: 'Scout GPS Link',
       offline: 'Le téléphone n’est pas connecté.',
       sub: 'Connectez un téléphone pour utiliser la navigation et les fonctions téléphone sur cet écran.',
-      register: 'Enregistrer le téléphone',
+      register: 'Jumeler le téléphone',
     },
     weather: { asOf: 'Il y a 10 min', refresh: 'Actualiser la météo' },
     audio: {
@@ -63,8 +68,8 @@ export const fr: Dict = {
       clock: 'Horloge',
       permissions: 'Autorisations',
       customize: 'Personnaliser l’écran d’accueil',
-      pair: 'Associer un appareil',
-      paired: 'Appareils associés',
+      pair: 'Jumeler un appareil',
+      paired: 'Appareils jumelés',
       contacts: 'Synchronisation des contacts',
       tutorial: 'Tutoriel',
       projection: 'Réglages de projection',
@@ -99,8 +104,8 @@ export const fr: Dict = {
       swSensitivity: 'Niveau de sensibilité du logiciel',
 
       bluetooth: 'Bluetooth',
-      pair: 'Associer un appareil',
-      paired: 'Appareils associés',
+      pair: 'Jumeler un appareil',
+      paired: 'Appareils jumelés',
       autoConnect: 'Connexion automatique',
       deviceName: 'Nom de l’appareil',
       showNotifications: 'Afficher les notifications',

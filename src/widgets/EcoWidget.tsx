@@ -1,10 +1,11 @@
 import { EcoIcon } from '../components/icons';
-import { ecoReadout, useSettings, useT } from '../settings';
+import { ecoReadout, formatNumber, useSettings, useT } from '../settings';
 import './widgets.css';
 
 export function EcoWidget() {
   const t = useT();
-  const read = ecoReadout(useSettings().units, t);
+  const { units, lang } = useSettings();
+  const read = ecoReadout(units, t);
 
   return (
     <div className="w-eco">
@@ -15,13 +16,13 @@ export function EcoWidget() {
         <div className="w-eco__row">
           <span className="w-eco__label">{t.widgets.eco.latest}</span>
           <span className="w-eco__value">
-            {read.economy.value} <i>{read.economy.unit}</i>
+            {formatNumber(read.economy.value, lang, read.economy.digits)} <i>{read.economy.unit}</i>
           </span>
         </div>
         <div className="w-eco__row">
           <span className="w-eco__label">{t.widgets.eco.range}</span>
           <span className="w-eco__value">
-            {read.range.value} <i>{read.range.unit}</i>
+            {formatNumber(read.range.value, lang, read.range.digits)} <i>{read.range.unit}</i>
           </span>
         </div>
       </div>

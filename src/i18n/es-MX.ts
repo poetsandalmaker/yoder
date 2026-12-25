@@ -1,9 +1,14 @@
-import type { Dict } from './en';
+import type { Dict } from './en-US';
 
-export const es: Dict = {
+/*
+  Mexican Spanish. Weather is el clima, not el tiempo; a phone is emparejado, not vinculado;
+  and a decimal point stays a point, which is one place Mexico and Spain agree and France does not.
+*/
+
+export const esMX: Dict = {
   nav: { home: 'Inicio', menu: 'Menú', setup: 'Ajustes', map: 'Mapa' },
 
-  languages: { en: 'English', fr: 'Français', es: 'Español' },
+  languages: { 'en-US': 'English', 'fr-CA': 'Français', 'es-MX': 'Español' },
 
   menu: {
     destination: 'Destino',
@@ -16,14 +21,14 @@ export const es: Dict = {
   },
 
   widgets: {
-    eco: { miles: 'millas', km: 'km', latest: 'Reciente', range: 'Autonomía' },
+    eco: { miles: 'millas', km: 'km', latest: 'Último', range: 'Autonomía' },
     phone: {
       title: 'Scout GPS Link',
       offline: 'El teléfono no está conectado.',
       sub: 'Conecta un teléfono para usar la navegación y las funciones de teléfono en esta pantalla.',
       register: 'Registrar teléfono',
     },
-    weather: { asOf: 'Hace 10 min', refresh: 'Actualizar el tiempo' },
+    weather: { asOf: 'Hace 10 min', refresh: 'Actualizar el clima' },
     audio: {
       idle: 'Pide a Alexa que reproduzca música',
       playing: 'Reproduciendo tu mezcla',
@@ -63,8 +68,8 @@ export const es: Dict = {
       clock: 'Reloj',
       permissions: 'Permisos',
       customize: 'Personalizar pantalla de inicio',
-      pair: 'Vincular dispositivo',
-      paired: 'Dispositivos vinculados',
+      pair: 'Emparejar dispositivo',
+      paired: 'Dispositivos emparejados',
       contacts: 'Sincronización de contactos',
       tutorial: 'Tutorial',
       projection: 'Ajustes de proyección',
@@ -99,8 +104,8 @@ export const es: Dict = {
       swSensitivity: 'Nivel de sensibilidad del software',
 
       bluetooth: 'Bluetooth',
-      pair: 'Vincular dispositivo',
-      paired: 'Dispositivos vinculados',
+      pair: 'Emparejar dispositivo',
+      paired: 'Dispositivos emparejados',
       autoConnect: 'Conexión automática',
       deviceName: 'Nombre del dispositivo',
       showNotifications: 'Mostrar notificaciones',
