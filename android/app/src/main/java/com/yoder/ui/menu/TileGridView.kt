@@ -23,9 +23,9 @@ import kotlin.math.min
  * pill beneath it. The Menu fills it with six entries; the Apps page will fill the same grid
  * with whatever is installed, which is why the tiles are data rather than a fixed layout.
  *
- * Measurements follow the mockup: the tiles are 140.5u wide in total with 3.5u between them,
- * and the whole block caps its unit against the screen width so a narrow display shrinks the
- * tiles instead of overflowing.
+ * Measurements follow the mockup: 33u tiles, 4u apart, the grid 5u under the bar and the pill
+ * 1u off the bottom. The block caps its unit against the screen width so a narrow display
+ * shrinks the tiles instead of overflowing.
  */
 class TileGridView(context: Context) : View(context) {
 
@@ -79,22 +79,18 @@ class TileGridView(context: Context) : View(context) {
 
     private fun unit(w: Float): Float = min(Scale.u, w * 0.00586f)
 
-    private fun blockWidth(w: Float): Float {
-        val mu = unit(w)
-        return min(140.5f * mu, w - 4f * mu)
-    }
+    private fun blockWidth(w: Float): Float = (TILE * 4f + GAP * 3f) * unit(w)
 
     private fun tileRects(): List<RectF> {
         val w = width.toFloat()
         val mu = unit(w)
-        val gap = 3.5f * mu
-        val block = blockWidth(w)
-        val size = (block - gap * 3f) / 4f
-        val left = (w - block) / 2f
-        val top = contentTop + 3.5f * mu
+        val size = TILE * mu
+        val step = size + GAP * mu
+        val left = (w - blockWidth(w)) / 2f
+        val top = contentTop + TOP * mu
         return tiles.indices.map { index ->
-            val x = left + (index % 4) * (size + gap)
-            val y = top + (index / 4) * (size + gap)
+            val x = left + (index % 4) * step
+            val y = top + (index / 4) * step
             RectF(x, y, x + size, y + size)
         }
     }
@@ -107,7 +103,7 @@ class TileGridView(context: Context) : View(context) {
         val content = glyph + 1.2f * mu + footLabel.measureText(tile.label)
         val pillHeight = max(glyph, footLabel.textSize) + 3.6f * mu
         val right = (w + blockWidth(w)) / 2f
-        val bottom = height.toFloat() - 3f * mu
+        val bottom = height.toFloat() - BOTTOM * mu
         return RectF(right - content - 8.8f * mu, bottom - pillHeight, right, bottom)
     }
 
@@ -210,5 +206,11 @@ class TileGridView(context: Context) : View(context) {
 
     private companion object {
         const val INK = 0xFFF3F2FF.toInt()
+
+        /** Tuned on the mockup's grid page: tile, gap, space under the bar, space to the pill. */
+        const val TILE = 33f
+        const val GAP = 4f
+        const val TOP = 5f
+        const val BOTTOM = 1f
     }
 }

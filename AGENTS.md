@@ -348,8 +348,9 @@ always install over an earlier one.
   with an optional pill beneath it. The Menu fills it with six entries now; the Apps page will
   fill the same grid with whatever is installed, so the tiles are data, not a fixed layout.
   Its unit caps against the screen width (`min(u, 0.586% of width)`), so a narrow display
-  shrinks the tiles rather than reflowing them. Verified against the mockup at 1024x600:
-  tiles 195x195 at x 91/307/523/739, rows at y 105 and 321, pill 185x52 at (748, 530).
+  shrinks the tiles rather than reflowing them. Tuned on the grid page: 33u tiles, 4u gap,
+  5u under the bar, 1u to the pill. At 1024x600 that is 198x198 tiles at x 80/302/524/746,
+  rows at y 114 and 336, an 864px block with 80px side margins.
 - `public/tuner.html` is the menu grid tuner, served at `/tuner.html` on the dev server. Four
   sliders — tile, gap, top, bottom, all in u — with live readouts and a 1024x600 / 2400x1080
   switch, so the numbers can be found on the mockup before either codebase changes.
