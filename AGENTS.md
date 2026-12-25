@@ -350,6 +350,9 @@ always install over an earlier one.
   Its unit caps against the screen width (`min(u, 0.586% of width)`), so a narrow display
   shrinks the tiles rather than reflowing them. Verified against the mockup at 1024x600:
   tiles 195x195 at x 91/307/523/739, rows at y 105 and 321, pill 185x52 at (748, 530).
+- `public/tuner.html` is the menu grid tuner, served at `/tuner.html` on the dev server. Four
+  sliders — tile, gap, top, bottom, all in u — with live readouts and a 1024x600 / 2400x1080
+  switch, so the numbers can be found on the mockup before either codebase changes.
 - `ui/HomeView.kt` draws a stand-in map and the widget frame. MapLibre replaces `onDraw` later.
   The grid rule, straight from the mockup: two equal halves, each carrying the page margin on
   all sides, so the gap where they meet is twice the edge margin and carries a 1px divider down
