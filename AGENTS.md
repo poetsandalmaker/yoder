@@ -553,9 +553,12 @@ design and not camera vignetting. `--panel-bg` is a linear-gradient per theme.
 panel's right edge is the **scrollbar column** — 17u, owned by the panel, placed on every layout
 whether or not a page is hosted. Calling the column a rail has already cost a session.
 
-`ScrollRail` is the column's view: it draws itself and hit-tests its own slots, and the split
-performs what it reports. `SplitPage` owns the panel's rect, its surface (one gradient across
-panel *and* column) and the content rect a hosted page may fill.
+`ScrollBar` is the column's view, with `ScrollBarState` as its state: it draws itself and
+hit-tests its own slots, and the split performs what it reports. The type is named `ScrollBar`
+on purpose, so nobody calls it a rail again.
+
+`SplitPage` owns the panel's rect, its surface (one gradient across panel *and* column) and the
+content rect a hosted page may fill.
 
 `SplitGeometryTest` pins it: the column's rect is the last 17u of the width at 1024x600 and
 2400x1080, and a drag on the panel moves it. Both assertions failed before the column was placed

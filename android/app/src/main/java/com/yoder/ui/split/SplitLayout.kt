@@ -20,17 +20,17 @@ class SplitLayout(width: Int, height: Int, contentTop: Int, unit: Float) {
     val panelLeft = railRight
 
     /** capped on a narrow display, where 17u of a phone's width would swallow the panel */
-    val columnWidth = minOf(COLUMN_UNITS * unit, (right - panelLeft) * MAX_COLUMN_SHARE)
+    val scrollBarWidth = minOf(COLUMN_UNITS * unit, (right - panelLeft) * MAX_COLUMN_SHARE)
 
-    val columnLeft = right - columnWidth
+    val scrollBarLeft = right - scrollBarWidth
 
     /** what the panel's rows and its hosted page may occupy: the panel without the column */
     val contentLeft = panelLeft
-    val contentRight = columnLeft
+    val contentRight = scrollBarLeft
 
     /** a sub page covers the rail too, and still stops at the column */
     val pageLeft = left
-    val pageRight = columnLeft
+    val pageRight = scrollBarLeft
 
     private companion object {
         const val RAIL_SHARE = 0.30f

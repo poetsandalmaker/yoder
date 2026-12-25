@@ -12,8 +12,8 @@ import com.yoder.design.Icons
 import com.yoder.design.Theme
 import kotlin.math.abs
 
-/** what the rail needs to know to draw itself */
-data class RailState(
+/** what the column needs to know to draw itself */
+data class ScrollBarState(
     val offset: Float = 0f,
     val max: Float = 0f,
     val back: Boolean = false,
@@ -25,12 +25,18 @@ data class RailState(
  * The panel's scroll column: two chevrons and a thumb, or a view page's return chip. It owns its
  * own pixels and its own hit areas; the split decides what it wants drawn and performs the action.
  */
-class ScrollRail(context: Context) : View(context) {
+class ScrollBar(context: Context) : View(context) {
 
-    /** 1u, handed over by the host so the rail measures exactly like the rest of the split */
+    /** 1u, handed over by the host so the column measures exactly like the rest of the split */
     var unit = 1f
 
-    var state = RailState()
+    var state = ScrollBarState()
+        set(value) {
+            if (value != field) {
+                field = value
+                invalidate()
+            }
+        }
 
     var onUp: (() -> Unit)? = null
     var onDown: (() -> Unit)? = null
@@ -135,12 +141,12 @@ class ScrollRail(context: Context) : View(context) {
 
     private fun trackBottom(): Float = height - 1.4f * unit - 8.8f * unit - unit
 
-    private fun thumbHeight(): Float = (trackBottom() - trackTop()) * height / (height + state.max)
+    private fun thumbHeight(): Float =
+        SplitMath.thumbHeight(trackBottom() - trackTop(), height.toFloat(), state.max)
 
     private fun thumbTop(): Float? {
         if (state.max <= 0f) return null
-        val travel = trackBottom() - trackTop() - thumbHeight()
-        return trackTop() + travel * (state.offset / state.max).coerceIn(0f, 1f)
+        return SplitMath.thumbTop(trackTop(), trackBottom() - trackTop(), thumbHeight(), state.offset, state.max)
     }
 
     /** a tap in the track moves one screen, the way a scrollbar's track does */

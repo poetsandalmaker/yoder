@@ -19,21 +19,21 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import kotlin.math.abs
 
-/** A modal belongs to the split: it shades the whole screen, rail included, and closes on OK. */
+/** A modal belongs to the split: it shades the whole screen, column included, and closes on OK. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34])
 class UpdateModalTest {
 
     @Test
-    fun `a modal shades the rail, centres on the screen, and closes`() {
+    fun `a modal shades the column, centres on the screen, and closes`() {
         Scale.fromHeight(1080)
         val context = RuntimeEnvironment.getApplication()
         val plainPixels = render(split(context, UpdateState.Idle))
         val split = split(context, UpdateState.Failed("No network connection."))
         val pixels = render(split)
 
-        assertTrue("the rail is not shaded", pixels.getPixel(2300, 700) != plainPixels.getPixel(2300, 700))
+        assertTrue("the column is not shaded", pixels.getPixel(2300, 700) != plainPixels.getPixel(2300, 700))
 
         val ok = find(split, "OK") ?: error("the modal has no OK")
         assertTrue("the box is not centred on the screen", abs(centre(ok, split) - 1200) < 60)
