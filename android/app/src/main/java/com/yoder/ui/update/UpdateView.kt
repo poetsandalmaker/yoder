@@ -15,6 +15,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import com.yoder.design.Scale
 import com.yoder.design.Theme
+import com.yoder.ui.split.HostedPage
 import com.yoder.update.UpdateState
 
 /**
@@ -24,13 +25,19 @@ import com.yoder.update.UpdateState
  * It shows the state it is handed and reports presses. It never checks, downloads or installs —
  * the controller does that, and the activity decides what a press means.
  */
-class UpdateView(context: Context) : FrameLayout(context) {
+class UpdateView(context: Context) : FrameLayout(context), HostedPage {
 
     /** the version this build carries, shown as the Current column */
     var installedLabel: String = ""
 
     /** the main button: what it does depends on the state the host is holding */
     var onPrimary: (() -> Unit)? = null
+
+    /** true while a modal is up, so the host can keep its own furniture out of the way */
+    var onModal: ((Boolean) -> Unit)? = null
+
+    /** the scroll column beside the panel, which a modal's shade has to cover too */
+    override var shadeReach: Int = 0
 
     private val handler = Handler(Looper.getMainLooper())
 
@@ -55,6 +62,8 @@ class UpdateView(context: Context) : FrameLayout(context) {
     private var percent: TextView? = null
 
     init {
+        // the shade runs past this frame, over the column the split keeps for itself
+        clipChildren = false
         build()
     }
 
@@ -249,6 +258,7 @@ class UpdateView(context: Context) : FrameLayout(context) {
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val available = View.MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
         applyColumnWidth(available)
+        (notice?.layoutParams as? LayoutParams)?.width = available + shadeReach
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 
@@ -261,6 +271,7 @@ class UpdateView(context: Context) : FrameLayout(context) {
         val dim = dim(box)
         addView(dim, LayoutParams(MATCH_PARENT, MATCH_PARENT))
         notice = dim
+        onModal?.invoke(true)
 
         if (fade) {
             handler.postDelayed({
@@ -277,6 +288,7 @@ class UpdateView(context: Context) : FrameLayout(context) {
         val dim = dim(box)
         addView(dim, LayoutParams(MATCH_PARENT, MATCH_PARENT))
         notice = dim
+        onModal?.invoke(true)
     }
 
     /** the size and the question, with the two choices the OEM gives */
@@ -295,6 +307,7 @@ class UpdateView(context: Context) : FrameLayout(context) {
         val dim = dim(box)
         addView(dim, LayoutParams(MATCH_PARENT, MATCH_PARENT))
         notice = dim
+        onModal?.invoke(true)
     }
 
     private fun box(text: String): LinearLayout = LinearLayout(context).apply {
@@ -349,8 +362,10 @@ class UpdateView(context: Context) : FrameLayout(context) {
     }
 
     private fun dismissNotice() {
+        val was = notice != null
         notice?.let { removeView(it) }
         notice = null
+        if (was) onModal?.invoke(false)
         handler.removeCallbacksAndMessages(null)
     }
 
