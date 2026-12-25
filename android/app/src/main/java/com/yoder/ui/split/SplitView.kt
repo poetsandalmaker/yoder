@@ -59,6 +59,7 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
 
     private val scrollBar = ScrollBar(context)
     private val subScrollBar = ScrollBar(context)
+    private val rowPainter = RowPainter()
     private var customId: String? = null
 
     init {
@@ -272,7 +273,10 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         val splitRows = data.categories.getOrNull(active)?.panel?.rows.orEmpty()
 
         drawList(canvas, listW)
-        drawPanel(canvas, splitRows, listW, panelW, panelScroll, splitOpen, splitLive)
+        rowPainter.paint(
+            canvas, splitRows, listW, panelW, panelScroll, splitOpen, pickRow,
+            bodyTop(), height.toFloat(), splitLive, grantState, hits,
+        )
 
         scrollBar.unit = mu
         subScrollBar.unit = mu
@@ -378,191 +382,6 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         if (live) hits += RectF(0f, y, listW, y + rowH()) to Hit.Page(if (up) -1 else 1)
     }
 
-    private fun drawPanel(
-        canvas: Canvas,
-        rows: List<SplitRow>,
-        x: Float,
-        w: Float,
-        offset: Float,
-        open: Float,
-        live: Boolean,
-    ) {
-        canvas.save()
-        canvas.clipRect(x, bodyTop(), x + w, height.toFloat())
-
-        var y = bodyTop() + ROW_PAD * mu - offset
-        rows.forEachIndexed { i, row ->
-            val isOpen = live && i == pickRow && open > 0f
-            drawRow(canvas, row, i, x, y, w, isOpen, live)
-            y += rowH()
-            if (row is SplitRow.Pick && isOpen) {
-                val options = row.values.size * rowH() * open
-                drawOptions(canvas, row, i, x, y, w, options, live)
-                y += options
-            }
-        }
-        canvas.restore()
-
-        if (live) hits += RectF(x, bodyTop(), x + w, height.toFloat()) to Hit.Panel
-    }
-
-    private fun drawRow(
-        canvas: Canvas,
-        row: SplitRow,
-        index: Int,
-        x: Float,
-        y: Float,
-        w: Float,
-        open: Boolean,
-        live: Boolean,
-    ) {
-        val h = rowH()
-        val mid = y + h / 2f
-        val right = x + w - 2.7f * mu
-
-        if (open) {
-            surface.color = palette.accentDeep
-            canvas.drawRect(x, y, x + w, y + h, surface)
-        }
-
-        hair.color = palette.rule
-        if (index == 0) canvas.drawLine(x + 2.4f * mu, y, x + w, y, hair)
-        canvas.drawLine(x + 2.4f * mu, y + h, x + w, y + h, hair)
-
-        val color = if (open) Color.WHITE else palette.titleInk
-        val paint = if (row is SplitRow.Header) bold else ink
-        paint.textSize = Scale.head()
-        paint.color = color
-        paint.textAlign = Paint.Align.LEFT
-        canvas.drawText(row.label, x + 3.7f * mu, mid - (paint.ascent() + paint.descent()) / 2f, paint)
-
-        when (row) {
-            is SplitRow.Pick -> {
-                if (row.theme) {
-                    drawThemeCard(canvas, right - Scale.glyphMd() - 2.4f * mu, mid, row.value)
-                } else {
-                    ink.textSize = Scale.head()
-                    ink.color = color
-                    ink.textAlign = Paint.Align.RIGHT
-                    canvas.drawText(
-                        row.values.getOrElse(row.value) { "" },
-                        x + w * 0.8f,
-                        mid - (ink.ascent() + ink.descent()) / 2f,
-                        ink,
-                    )
-                }
-                glyph(
-                    canvas, Icons.chevron, right - Scale.glyphMd() / 2f, mid, Scale.glyphMd(),
-                    0xB8E2E8FF.toInt(), if (open) 180f else 0f,
-                )
-            }
-            is SplitRow.Toggle -> drawSwitch(canvas, right, mid, row.on)
-            is SplitRow.Grant -> drawSwitch(canvas, right, mid, grantState?.invoke(row.system) == true)
-            else -> Unit
-        }
-
-        if (live) hits += RectF(x, y, x + w, y + h) to Hit.Row(index)
-    }
-
-    private fun drawOptions(
-        canvas: Canvas,
-        row: SplitRow.Pick,
-        index: Int,
-        x: Float,
-        y: Float,
-        w: Float,
-        height: Float,
-        live: Boolean,
-    ) {
-        canvas.save()
-        canvas.clipRect(x, y, x + w, y + height)
-        surface.color = OPTS_BG
-        canvas.drawRect(x, y, x + w, y + height, surface)
-
-        val h = rowH()
-        val radio = Scale.glyphLg()
-        row.values.forEachIndexed { i, label ->
-            val top = y + i * h
-            val mid = top + h / 2f
-            val cx = x + 3.7f * mu + radio / 2f
-
-            solid.color = if (i == row.value) palette.accent else OPTS_RADIO
-            canvas.drawCircle(cx, mid, radio / 2f, solid)
-            if (i == row.value) {
-                solid.color = 0xFF10121C.toInt()
-                canvas.drawCircle(cx, mid, radio * 0.18f, solid)
-            }
-
-            ink.textSize = Scale.head()
-            ink.color = OPTS_INK
-            ink.textAlign = Paint.Align.LEFT
-            canvas.drawText(
-                label,
-                cx + radio / 2f + 2.6f * mu,
-                mid - (ink.ascent() + ink.descent()) / 2f,
-                ink,
-            )
-
-            hair.color = OPTS_RULE
-            canvas.drawLine(x + 2.4f * mu, top + h, x + w, top + h, hair)
-            if (live) hits += RectF(x, top, x + w, top + h) to Hit.Option(index, i)
-        }
-        canvas.restore()
-    }
-
-    private fun drawSwitch(canvas: Canvas, right: Float, mid: Float, on: Boolean) {
-        val w = 26f * mu
-        val h = 8.6f * mu
-        val rect = RectF(right - w, mid - h / 2f, right, mid + h / 2f)
-
-        solid.color = 0x1AFFFFFF
-        canvas.drawRect(rect, solid)
-        hair.color = 0x2EE2E8FF
-        canvas.drawRect(rect, hair)
-
-        val fillW = w * 0.42f
-        solid.color = palette.accentLit
-        if (on) {
-            canvas.drawRect(RectF(rect.left, rect.top, rect.left + fillW, rect.bottom), solid)
-        } else {
-            canvas.drawRect(RectF(rect.right - fillW, rect.top, rect.right, rect.bottom), solid)
-        }
-
-        ink.textSize = Scale.head()
-        ink.color = palette.titleInk
-        ink.textAlign = if (on) Paint.Align.RIGHT else Paint.Align.LEFT
-        canvas.drawText(
-            if (on) "On" else "Off",
-            if (on) rect.right - 2.2f * mu else rect.left + 2.2f * mu,
-            mid - (ink.ascent() + ink.descent()) / 2f,
-            ink,
-        )
-    }
-
-    private fun drawThemeCard(canvas: Canvas, right: Float, mid: Float, value: Int) {
-        val theme = Theme.all.getOrNull(value) ?: return
-        val w = 19f * mu
-        val h = 7f * mu
-        val rect = RectF(right - w, mid - h / 2f, right, mid + h / 2f)
-        surface.shader = LinearGradient(
-            rect.left, rect.top, rect.left, rect.bottom,
-            theme.cardMid, theme.cardBottom, Shader.TileMode.CLAMP,
-        )
-        canvas.drawRect(rect, surface)
-        surface.shader = null
-
-        val lineH = 1.1f * mu
-        val inset = 1.4f * mu
-        val lines = listOf(theme.accentLit, theme.titleInk, theme.accent)
-        var y = rect.top + inset
-        lines.forEachIndexed { i, color ->
-            solid.color = color
-            val lineW = if (i == lines.lastIndex) (w - inset * 2) * 0.68f else w - inset * 2
-            canvas.drawRect(RectF(rect.left + inset, y, rect.left + inset + lineW, y + lineH), solid)
-            y += lineH + 0.9f * mu
-        }
-    }
-
     private fun drawSub(canvas: Canvas, id: String) {
         val panel = data.pages[id] ?: return
         val hosted = panel.view != null
@@ -570,7 +389,11 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         canvas.translate(width * (1f - subSlide), 0f)
         wash(canvas, 0f, width.toFloat())
         if (!hosted) {
-            drawPanel(canvas, panel.rows, metrics.pageLeft, metrics.pageRight - metrics.pageLeft, subScroll, pickOpen, live = true)
+            rowPainter.paint(
+                canvas, panel.rows, metrics.pageLeft, metrics.pageRight - metrics.pageLeft,
+                subScroll, pickOpen, pickRow, bodyTop(), height.toFloat(), live = true,
+                grant = grantState, into = hits,
+            )
         }
         if (id == "clock") drawClockReadout(canvas, panel)
         canvas.restore()
@@ -912,39 +735,15 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         size: Float,
         color: Int,
         rotation: Float = 0f,
-    ) {
-        stroke.color = color
-        solid.color = color
-        if (rotation == 0f) {
-            art.draw(canvas, cx, cy, size, stroke, solid)
-            return
-        }
-        canvas.save()
-        canvas.rotate(rotation, cx, cy)
-        art.draw(canvas, cx, cy, size, stroke, solid)
-        canvas.restore()
-    }
+    ) = paintGlyph(canvas, art, cx, cy, size, color, rotation, stroke, solid)
 
     private fun alpha(color: Int, amount: Float): Int =
         (color and 0x00FFFFFF) or ((amount.coerceIn(0f, 1f) * 255).toInt() shl 24)
 
     private enum class Zone { LIST, PANEL, OTHER }
 
-    private sealed interface Hit {
-        data class Category(val index: Int) : Hit
-        data class Page(val dir: Int) : Hit
-        data class Row(val index: Int) : Hit
-        data class Option(val row: Int, val index: Int) : Hit
-        data object ListArea : Hit
-        data object Panel : Hit
-    }
-
     private companion object {
         /** the expanded choices sit on a light plane in every theme, as they do in the OEM */
-        const val OPTS_BG = 0xFFA9A4B8.toInt()
-        const val OPTS_INK = 0xFF16131A.toInt()
-        const val OPTS_RULE = 0x2916131A
-        const val OPTS_RADIO = 0x73FFFFFF
 
         /** the panel's top margin, the same 3.5u the list pads its first row by */
         const val ROW_PAD = SplitMath.ROW_PAD
