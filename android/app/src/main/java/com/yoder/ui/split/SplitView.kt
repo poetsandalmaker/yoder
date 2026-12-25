@@ -12,6 +12,7 @@ import android.graphics.Typeface
 import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
+import android.view.View.MeasureSpec
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.OverScroller
@@ -912,7 +913,15 @@ class SplitView(context: Context) : FrameLayout(context) {
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         super.onLayout(changed, left, top, right, bottom)
         val child = customChild ?: return
-        child.layout(0, bodyTop().toInt(), (width - scrollWidth()).toInt(), height)
+        // measured at the panel, not at the split: laid out narrower than it was measured, its
+        // weighted buttons and its right-hand column hang off the panel's edge
+        val panelWidth = (width - scrollWidth()).toInt()
+        val panelTop = bodyTop().toInt()
+        child.measure(
+            MeasureSpec.makeMeasureSpec(panelWidth, MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(height - panelTop, MeasureSpec.EXACTLY),
+        )
+        child.layout(0, panelTop, panelWidth, height)
         slideCustom()
     }
 
