@@ -1,76 +1,12 @@
 /*
-  The Audio app: the split view over the map. Unlike Setup, it never hides the map — the rail is
-  translucent and the panel lets the map through, as the reference does.
-
-  Rail ~30% of the width (the reference's proportion, and the Android split's 30/70), not Setup's
-  55u: the Audio rail holds a handful of short words, not a list of categories to page.
+  The Audio app's own half of the split view. The shell — rail width, row height, the panel
+  column and the translucent surface over the map — is shared with the Setup app and lives in
+  views/split/Split.css. What is here is the pager, the source tiles, the now-playing header and
+  the presets.
 */
 
-.audio {
-  position: absolute;
-  inset: 0;
-  padding-top: var(--bh, var(--bar-h));
-}
-
-.audio__split {
-  display: flex;
-  height: 100%;
-}
-
 .audio__rail {
-  flex: none;
-  width: 30%;
-  display: flex;
-  flex-direction: column;
   padding-top: calc(var(--u) * 1.6);
-  background: rgba(14, 18, 26, 0.74);
-  backdrop-filter: blur(10px);
-  border-right: 1px solid rgba(255, 255, 255, 0.14);
-}
-
-.audio-rail-item {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: calc(var(--u) * 2.4);
-  height: calc(var(--u) * 11);
-  padding: 0 calc(var(--u) * 3);
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font-family: inherit;
-  font-size: var(--fs-body);
-  text-align: left;
-  cursor: pointer;
-}
-
-.audio-rail-item[data-on='true'] {
-  background: rgba(255, 255, 255, 0.18);
-}
-
-.audio-rail-item__art {
-  flex: none;
-  display: grid;
-  place-items: center;
-}
-
-.audio-rail-item__art svg {
-  width: var(--glyph-md);
-  height: var(--glyph-md);
-}
-
-/* Options is the one category the reference marks with an ellipsis instead of a glyph */
-.audio-rail-item__dots {
-  font-size: var(--fs-body);
-  line-height: 1;
-  color: rgba(255, 255, 255, 0.82);
-}
-
-.audio-rail-item__label {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .audio__panel {
@@ -79,8 +15,12 @@
   display: flex;
   flex-direction: column;
   padding: calc(var(--u) * 2.4) calc(var(--u) * 3.4);
-  background: rgba(10, 14, 22, 0.68);
-  backdrop-filter: blur(6px);
+}
+
+/* Options is the one category the reference marks with an ellipsis instead of a glyph */
+.audio-dots {
+  font-size: var(--fs-body);
+  line-height: 1;
 }
 
 .audio-panel__state {
@@ -145,8 +85,8 @@
   align-items: center;
   justify-content: center;
   gap: calc(var(--u) * 1.4);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.16);
   color: var(--ink);
   font-family: inherit;
   font-size: var(--fs-body);
