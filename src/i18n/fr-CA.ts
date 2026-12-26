@@ -8,7 +8,19 @@ import type { Dict } from './en-US';
 export const frCA: Dict = {
   nav: { home: 'Accueil', menu: 'Menu', audio: 'Audio', setup: 'Réglages', map: 'Carte' },
 
-  audio: { source: 'Source' },
+  audio: {
+    source: 'Source',
+    presets: 'Préréglages',
+    sxmReplay: 'SXM Replay',
+    stationList: 'Liste des stations',
+    options: 'Options',
+    sound: 'Son',
+    off: 'Audio désactivé',
+    reorder: 'Réorganiser',
+    radio: 'Radio',
+    selectSource: 'Sélectionner la source audio',
+    holdEdit: '(Maintenir pour modifier)',
+  },
 
   languages: { 'en-US': 'English', 'fr-CA': 'Français', 'es-MX': 'Español' },
 

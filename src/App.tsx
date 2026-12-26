@@ -121,7 +121,10 @@ function Workbench() {
   const screenNode = (
     <div className="stage" data-view={view} data-theme={theme}>
       <MapSurface mode={mode} />
-      <TopBar title={(view === 'setup' ? subTitle : null) ?? t.nav[view]} onTitle={pressHome} />
+      <TopBar
+        title={((view === 'setup' || view === 'audio') ? subTitle : null) ?? t.nav[view]}
+        onTitle={pressHome}
+      />
 
       {view === 'home' && (
         <div className="view-layer" data-enter={enterDir}>
@@ -137,7 +140,7 @@ function Workbench() {
 
       {view === 'audio' && (
         <div className="view-layer" data-enter={enterDir}>
-          <AudioView />
+          <AudioView onTitle={setSubTitle} />
         </div>
       )}
 

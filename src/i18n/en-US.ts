@@ -13,7 +13,19 @@
 export const enUS = {
   nav: { home: 'Home', menu: 'Menu', audio: 'Audio', setup: 'Setup', map: 'Map' },
 
-  audio: { source: 'Source' },
+  audio: {
+    source: 'Source',
+    presets: 'Presets',
+    sxmReplay: 'SXM Replay',
+    stationList: 'Station List',
+    options: 'Options',
+    sound: 'Sound',
+    off: 'Audio Off',
+    reorder: 'Reorder',
+    radio: 'Radio',
+    selectSource: 'Select Audio Source',
+    holdEdit: '(Hold Edit)',
+  },
 
   languages: { 'en-US': 'English', 'fr-CA': 'Français', 'es-MX': 'Español' },
 
