@@ -1,0 +1,54 @@
+/*
+  Audio uses the split view's furniture unchanged — the rail is the rail, the panel is the panel.
+  What it adds is the panel's content: sources as square tiles, three across, the menu's language
+  at the panel's scale rather than the screen's.
+*/
+
+.audio-view__rail {
+  display: flex;
+  flex-direction: column;
+  /* the list's own top pad, so the first item sits where Setup's first category does */
+  padding-top: calc(var(--u) * 3.5);
+}
+
+.audio-view__panel {
+  padding: calc(var(--u) * 3.5) calc(var(--u) * 4);
+}
+
+.audio-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--u) * 3.5);
+  /* capped so two rows of squares fit under the bar, and so the tiles do not grow
+     with the panel on a wide screen */
+  width: min(100%, calc(var(--u) * 96));
+}
+
+.audio-tile {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(var(--u) * 2.4) calc(var(--u) * 1.4) calc(var(--u) * 2.6);
+  gap: calc(var(--u) * 1.2);
+}
+
+.audio-tile__art {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+
+/* the art tracks the tile, so a narrow tile shrinks the glyph instead of overflowing it */
+.audio-tile__art svg {
+  width: min(calc(var(--u) * 11), 42%);
+  aspect-ratio: 1;
+}
+
+.audio-tile__label {
+  font-size: var(--fs-caption);
+  line-height: 1.1;
+  text-align: center;
+  max-width: 100%;
+}
