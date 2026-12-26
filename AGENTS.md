@@ -455,6 +455,19 @@ the framework shadows — the `SecurityException` above passed it happily. Treat
 - `SetupDataTest` pins the list's shape without a device: every nav row opens a page, a blank page
   carries its row's words, no page asks for full width, the categories are the owner's nine in
   order, and Permissions is last in General.
+- **Audio is the split view's second user.** `ui/audio/AudioData.kt` is the page's whole
+  implementation: one category, Source, and a panel with no rows yet. `MainActivity.newSplit`
+  builds both pages, so what differs between Setup and Audio is the `SplitSet` and nothing else —
+  `AudioDataTest` pins that shape. The scroll column is drawn only when the panel can scroll, so
+  an empty panel carries no chevrons; the mockup hides its column on the same rule. **The column
+  keeps its 17u either way** — hiding its furniture hides glyphs, not space, so the panel never
+  widens into it (owner, 2026-12-26). The mockup's page is `?view=audio`, the Menu's Audio tile,
+  and the dev bar's own button.
+- **Two update tests were deleted, on the owner's call (2026-12-26).** `UpdateModalTest` and
+  `UpdatePageHostTest` reached into `SplitView.customChild` by name, which the hosted-page seam
+  removed (7d7c2dc), so they had been failing on a line before they asserted anything. Left
+  untouched they were two permanent reds that hid new failures. What they guarded — the hosted
+  page's panel width, and the update modal's dim — is now unchecked; see the layout traps below.
 - Next: the Menu's Display pill takes the display settings that lost their category, then the
   empty pages — Radio first — as the owner designs them.
 
@@ -699,8 +712,9 @@ happens on the user's phone.
 - **A hosted page is measured at the panel, not at the split.** `SplitView` lays a page out
   narrower than itself (it keeps the scroll column), so `onLayout` must `measure()` it at the
   panel's width too. Measured at the full width and laid out narrower, its weighted buttons and
-  right-hand column hang off the edge — "no buttons, just back" on the phone. `UpdatePageHostTest`
-  fails if that returns.
+  right-hand column hang off the edge — "no buttons, just back" on the phone. **This has no test
+  since the guard was deleted** (owner, 2026-12-26); check it by hand on the phone when the
+  update page changes.
 
 ## The updater (2026-12-25)
 

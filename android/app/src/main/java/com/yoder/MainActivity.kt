@@ -37,9 +37,11 @@ import com.yoder.design.Scale
 import com.yoder.design.Theme
 import com.yoder.ui.HomeView
 import com.yoder.ui.TopBarView
+import com.yoder.ui.audio.AudioData
 import com.yoder.ui.menu.MenuData
 import com.yoder.ui.setup.SetupData
 import com.yoder.ui.split.GrantSystem
+import com.yoder.ui.split.SplitSet
 import com.yoder.ui.split.SplitView
 import com.yoder.ui.menu.TileGridView
 
@@ -49,13 +51,19 @@ import com.yoder.ui.menu.TileGridView
  */
 class MainActivity : Activity() {
 
-    private enum class Screen(val title: String) { HOME("Home"), MENU("Menu"), SETUP("Setup") }
+    private enum class Screen(val title: String) {
+        HOME("Home"),
+        MENU("Menu"),
+        AUDIO("Audio"),
+        SETUP("Setup"),
+    }
 
     private lateinit var root: FrameLayout
     private lateinit var content: FrameLayout
     private lateinit var topBar: TopBarView
     private lateinit var home: HomeView
     private lateinit var menu: TileGridView
+    private lateinit var audio: SplitView
     private lateinit var setup: SplitView
     private lateinit var update: UpdateView
     private lateinit var updater: UpdateController
@@ -103,17 +111,12 @@ class MainActivity : Activity() {
         topBar.onTitleClick = { pressTitle() }
 
         readGrants()
-        setup = SplitView(this).apply {
-            contentTop = barHeight
+        setup = newSplit(SetupData.set(), Screen.SETUP.title, barHeight).apply {
             grantState = { system -> grants[system] == true }
             onGrant = { system -> handOff(system) }
-            submit(SetupData.set())
-            // a page over the split takes the bar's title, the split itself is Setup
-            onTitle = { title ->
-                subTitle = title
-                topBar.title = title ?: Screen.SETUP.title
-            }
         }
+        // Audio is the same view again: the two pages differ in their data, not in their code
+        audio = newSplit(AudioData.set(), Screen.AUDIO.title, barHeight)
         buildUpdater()
         setup.customView = { id -> if (id == "software") update else null }
         update.host = setup
@@ -131,10 +134,26 @@ class MainActivity : Activity() {
         hideSystemBars()
     }
 
+    /**
+     * The split view, filled with one page's data. Setup, Audio and whatever follows share it, so
+     * a difference between them is a difference in the [SplitSet], never in this activity.
+     */
+    private fun newSplit(data: SplitSet, title: String, barHeight: Int): SplitView =
+        SplitView(this).apply {
+            contentTop = barHeight
+            submit(data)
+            // a page over the split takes the bar's title, the split itself is the screen's
+            onTitle = { page ->
+                subTitle = page
+                topBar.title = page ?: title
+            }
+        }
+
     private fun show(next: Screen) {
         val incoming = when (next) {
             Screen.HOME -> home
             Screen.MENU -> menu
+            Screen.AUDIO -> audio
             Screen.SETUP -> setup
         }
         if (screen == next && content.childCount > 0 && content.getChildAt(content.childCount - 1) === incoming) {
@@ -246,7 +265,7 @@ class MainActivity : Activity() {
         when {
             screen == Screen.HOME -> show(Screen.MENU)
             screen == Screen.SETUP && subTitle != null -> setup.dismissPage()
-            screen == Screen.SETUP -> show(Screen.MENU)
+            screen == Screen.SETUP || screen == Screen.AUDIO -> show(Screen.MENU)
             else -> show(Screen.HOME)
         }
     }
@@ -350,9 +369,12 @@ class MainActivity : Activity() {
         setup.refreshGrants()
     }
 
-    /** Each destination arrives with its screen: Apps next, then Audio and the rest. */
+    /** Each destination arrives with its screen: Apps next, then the rest. */
     private fun open(id: String) {
-        if (id == "setup") show(Screen.SETUP)
+        when (id) {
+            "setup" -> show(Screen.SETUP)
+            "audio" -> show(Screen.AUDIO)
+        }
     }
 
     private companion object {

@@ -28,7 +28,7 @@ class LaunchTest {
         val open = MainActivity::class.java.getDeclaredMethod("open", String::class.java)
         open.isAccessible = true
 
-        for (screen in listOf("", "menu", "setup")) {
+        for (screen in listOf("", "menu", "audio", "setup")) {
             if (screen.isNotEmpty()) open.invoke(activity, screen)
             frame(activity.window.decorView)
         }

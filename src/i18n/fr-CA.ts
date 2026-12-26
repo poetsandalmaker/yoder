@@ -6,7 +6,7 @@ import type { Dict } from './en-US';
 */
 
 export const frCA: Dict = {
-  nav: { home: 'Accueil', menu: 'Menu', setup: 'Réglages', map: 'Carte' },
+  nav: { home: 'Accueil', menu: 'Menu', audio: 'Audio', setup: 'Réglages', map: 'Carte' },
 
   languages: { 'en-US': 'English', 'fr-CA': 'Français', 'es-MX': 'Español' },
 
@@ -86,6 +86,10 @@ export const frCA: Dict = {
     android: 'Écran système Android',
     deny: 'Refuser',
     allow: 'Autoriser',
+  },
+
+  audioPage: {
+    source: 'Source',
   },
 
   setup: {

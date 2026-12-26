@@ -249,8 +249,11 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
 
         scrollBar.unit = mu
         subScrollBar.unit = mu
-        scrollBar.state = ScrollBarState(panelScroll, maxScroll(splitRows, splitOpen))
-        scrollBar.visibility = VISIBLE
+        val splitMax = maxScroll(splitRows, splitOpen)
+        scrollBar.state = ScrollBarState(panelScroll, splitMax)
+        // the column exists to page the panel: a panel that cannot scroll draws no chevrons,
+        // and an empty one (Audio's, for now) draws no column at all
+        scrollBar.visibility = if (splitMax > 0f) VISIBLE else INVISIBLE
         val subRows = transitions.sub?.let { data.pages[it]?.rows.orEmpty() }.orEmpty()
         subScrollBar.state = ScrollBarState(
             transitions.subScroll, maxScroll(subRows, splitOpen),
