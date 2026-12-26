@@ -34,6 +34,11 @@ class SplitLayout(width: Int, height: Int, contentTop: Int, unit: Float) {
     val fullPageLeft = left
     val pageRight = scrollBarLeft
 
+    /** where a page begins: the panel's edge, or the screen's when the page is marked full */
+    fun pageLeft(full: Boolean): Float = if (full) fullPageLeft else panelPageLeft
+
+    fun pageWidth(full: Boolean): Float = pageRight - pageLeft(full)
+
     private companion object {
         const val RAIL_SHARE = 0.30f
         const val COLUMN_UNITS = 17f
