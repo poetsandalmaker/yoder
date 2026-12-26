@@ -6,21 +6,7 @@ import type { Dict } from './en-US';
 */
 
 export const esMX: Dict = {
-  nav: { home: 'Inicio', menu: 'Menú', audio: 'Audio', setup: 'Ajustes', map: 'Mapa' },
-
-  audio: {
-    source: 'Fuente',
-    presets: 'Preajustes',
-    sxmReplay: 'SXM Replay',
-    stationList: 'Lista de estaciones',
-    options: 'Opciones',
-    sound: 'Sonido',
-    off: 'Audio apagado',
-    reorder: 'Reordenar',
-    radio: 'Radio',
-    selectSource: 'Seleccionar fuente de audio',
-    holdEdit: '(Mantener para editar)',
-  },
+  nav: { home: 'Inicio', menu: 'Menú', setup: 'Ajustes', map: 'Mapa' },
 
   languages: { 'en-US': 'English', 'fr-CA': 'Français', 'es-MX': 'Español' },
 
