@@ -6,7 +6,7 @@ import type { Dict } from './en-US';
 */
 
 export const esMX: Dict = {
-  nav: { home: 'Inicio', menu: 'Menú', setup: 'Ajustes', map: 'Mapa' },
+  nav: { home: 'Inicio', menu: 'Menú', audio: 'Audio', setup: 'Ajustes', map: 'Mapa' },
 
   languages: { 'en-US': 'English', 'fr-CA': 'Français', 'es-MX': 'Español' },
 
@@ -86,6 +86,10 @@ export const esMX: Dict = {
     android: 'Pantalla del sistema Android',
     deny: 'Denegar',
     allow: 'Permitir',
+  },
+
+  audioPage: {
+    source: 'Fuente',
   },
 
   setup: {

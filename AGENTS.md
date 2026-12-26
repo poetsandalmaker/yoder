@@ -455,6 +455,16 @@ the framework shadows — the `SecurityException` above passed it happily. Treat
 - `SetupDataTest` pins the list's shape without a device: every nav row opens a page, a blank page
   carries its row's words, no page asks for full width, the categories are the owner's nine in
   order, and Permissions is last in General.
+- **Audio is the split view's second user.** `ui/audio/AudioData.kt` is the page's whole
+  implementation: one category, Source, and a panel with no rows yet. `MainActivity.newSplit`
+  builds both pages, so what differs between Setup and Audio is the `SplitSet` and nothing else —
+  `AudioDataTest` pins that shape. The scroll column is drawn only when the panel can scroll, so
+  an empty panel carries no chevrons; the mockup hides its column on the same rule. The mockup's
+  page is `?view=audio`, the Menu's Audio tile, and the dev bar's own button.
+- **Two tests are red on `main`, and predate the Audio page.** `UpdateModalTest` and
+  `UpdatePageHostTest` reflect into `SplitView.customChild`, which the hosted-page seam removed
+  (7d7c2dc); `testDebugUnitTest` ends 55 tests / 2 failed on a clean `main` too. Fixing them is
+  its own PR.
 - Next: the Menu's Display pill takes the display settings that lost their category, then the
   empty pages — Radio first — as the owner designs them.
 

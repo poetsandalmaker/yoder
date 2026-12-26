@@ -16,7 +16,7 @@ import { isThemeId, type ThemeId } from './themes';
 import { layouts, type LayoutId } from './widgets/layouts';
 import { SettingsContext, useSettings, useSettingsState, useT } from './settings';
 
-export type View = 'home' | 'map' | 'menu' | 'setup';
+export type View = 'home' | 'map' | 'menu' | 'audio' | 'setup';
 
 export function App() {
   const controller = useMemo(() => new MapController(), []);
@@ -44,7 +44,7 @@ function Workbench() {
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
   const [view, setView] = useState<View>(() => {
     const id = params.get('view');
-    return id === 'map' || id === 'menu' || id === 'setup' ? id : 'home';
+    return id === 'map' || id === 'menu' || id === 'audio' || id === 'setup' ? id : 'home';
   });
   const [layout, setLayout] = useState<LayoutId>(() => {
     const id = params.get('layout');
@@ -110,15 +110,19 @@ function Workbench() {
   const pressHome = () => setView((v) => (v === 'home' ? 'menu' : 'home'));
 
   const openMenu = (id: MenuId) => {
-    // Destination and Setup have somewhere to go in the mockup; the rest are stubs
+    // Destination, Audio and Setup have somewhere to go in the mockup; the rest are stubs
     if (id === 'destination') setView('map');
+    else if (id === 'audio') setView('audio');
     else if (id === 'setup') setView('setup');
   };
 
   const screenNode = (
     <div className="stage" data-view={view} data-theme={theme}>
       <MapSurface mode={mode} />
-      <TopBar title={(view === 'setup' ? subTitle : null) ?? t.nav[view]} onTitle={pressHome} />
+      <TopBar
+        title={(view === 'setup' || view === 'audio' ? subTitle : null) ?? t.nav[view]}
+        onTitle={pressHome}
+      />
 
       {view === 'home' && (
         <div className="view-layer" data-enter={enterDir}>
@@ -132,9 +136,16 @@ function Workbench() {
         </div>
       )}
 
-      {view === 'setup' && (
+      {(view === 'setup' || view === 'audio') && (
         <div className="view-layer" data-enter={enterDir}>
-          <SetupView onTitle={setSubTitle} theme={theme} onTheme={setTheme} />
+          {/* keyed on the view: the categories are state, so the two variants must not share an instance */}
+          <SetupView
+            key={view}
+            onTitle={setSubTitle}
+            theme={theme}
+            onTheme={setTheme}
+            variant={view === 'audio' ? 'audio' : 'setup'}
+          />
         </div>
       )}
 

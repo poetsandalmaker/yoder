@@ -176,7 +176,21 @@ function buildPages(t: Dict): Record<string, Panel> {
   };
 }
 
-function buildCategories(t: Dict): Category[] {
+/* which page the split view is: Setup's rail, or the Audio page's, which is one category for now */
+type Variant = 'setup' | 'audio';
+
+function buildCategories(t: Dict, variant: Variant): Category[] {
+  if (variant === 'audio') {
+    return [
+      {
+        id: 'source',
+        label: t.audioPage.source,
+        icon: <MusicIcon />,
+        panel: { title: t.audioPage.source, rows: [] },
+      },
+    ];
+  }
+
   const r = t.setup.rows;
   const c = t.setup.categories;
   const v = t.setup.values;
@@ -352,6 +366,8 @@ type Props = {
   /* the theme picker reads and writes the launcher's theme, not a local copy */
   theme: ThemeId;
   onTheme: (theme: ThemeId) => void;
+  /* same view, different rail: Settings' categories, or the Audio page's one */
+  variant?: Variant;
 };
 
 type ScrollInfo = { top: number; max: number; ratio: number };
@@ -383,17 +399,17 @@ function useScroller(ref: RefObject<HTMLDivElement | null>, resetKey: string) {
   return { info, read };
 }
 
-export function SetupView({ onTitle, theme, onTheme }: Props) {
+export function SetupView({ onTitle, theme, onTheme, variant = 'setup' }: Props) {
   const t = useT();
   const settings = useSettings();
-  const [cats, setCats] = useState<Category[]>(() => buildCategories(t));
+  const [cats, setCats] = useState<Category[]>(() => buildCategories(t, variant));
   const [opened, setOpened] = useState<Record<string, Panel>>(() => buildPages(t));
 
   /* rows carry their words, so a language change has to rebuild them */
   useEffect(() => {
-    setCats(buildCategories(t));
+    setCats(buildCategories(t, variant));
     setOpened(buildPages(t));
-  }, [t]);
+  }, [t, variant]);
   const [active, setActive] = useState(0);
   const [pageId, setPageId] = useState<string | null>(null);
   const [closingPage, setClosingPage] = useState<string | null>(null);
@@ -450,6 +466,8 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
 
   const subKey = pageId ?? closingPage;
   const splitScroll = useScroller(splitRef, String(active));
+  /* an empty panel draws no scroll furniture: the Audio page's panel has no rows yet */
+  const splitScrollable = splitScroll.info.max > 1;
   const pageScroll = useScroller(pageRef, subKey ?? '');
 
   /* how many rows the list column shows: measured, not assumed */
@@ -772,18 +790,20 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
           <ScrollColumn
             info={splitScroll.info}
             top={
-              <button
-                type="button"
-                className="setup__chip setup__chip--up"
-                onClick={() => scrollPanel(splitRef)(-1)}
-                disabled={splitScroll.info.top <= 1}
-                aria-label={t.sheet.previousPage}
-              >
-                <DoubleChevronIcon />
-              </button>
+              splitScrollable ? (
+                <button
+                  type="button"
+                  className="setup__chip setup__chip--up"
+                  onClick={() => scrollPanel(splitRef)(-1)}
+                  disabled={splitScroll.info.top <= 1}
+                  aria-label={t.sheet.previousPage}
+                >
+                  <DoubleChevronIcon />
+                </button>
+              ) : null
             }
             onPage={scrollPanel(splitRef)}
-            showTrack
+            showTrack={splitScrollable}
           />
         </div>
       </div>

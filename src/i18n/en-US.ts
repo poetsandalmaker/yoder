@@ -11,7 +11,7 @@
   Alexa, Scout, QWERTY) are never translated; and the language names are always endonyms.
 */
 export const enUS = {
-  nav: { home: 'Home', menu: 'Menu', setup: 'Setup', map: 'Map' },
+  nav: { home: 'Home', menu: 'Menu', audio: 'Audio', setup: 'Setup', map: 'Map' },
 
   languages: { 'en-US': 'English', 'fr-CA': 'Français', 'es-MX': 'Español' },
 
@@ -91,6 +91,11 @@ export const enUS = {
     android: 'Android system screen',
     deny: 'Deny',
     allow: 'Allow',
+  },
+
+  /* the Audio page's split view: its rail has one entry and its panel has no rows yet */
+  audioPage: {
+    source: 'Source',
   },
 
   setup: {
