@@ -11,7 +11,9 @@
   Alexa, Scout, QWERTY) are never translated; and the language names are always endonyms.
 */
 export const enUS = {
-  nav: { home: 'Home', menu: 'Menu', setup: 'Setup', map: 'Map' },
+  nav: { home: 'Home', menu: 'Menu', audio: 'Audio', setup: 'Setup', map: 'Map' },
+
+  audio: { source: 'Source' },
 
   languages: { 'en-US': 'English', 'fr-CA': 'Français', 'es-MX': 'Español' },
 

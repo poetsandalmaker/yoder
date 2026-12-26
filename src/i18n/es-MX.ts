@@ -6,7 +6,9 @@ import type { Dict } from './en-US';
 */
 
 export const esMX: Dict = {
-  nav: { home: 'Inicio', menu: 'Menú', setup: 'Ajustes', map: 'Mapa' },
+  nav: { home: 'Inicio', menu: 'Menú', audio: 'Audio', setup: 'Ajustes', map: 'Mapa' },
+
+  audio: { source: 'Fuente' },
 
   languages: { 'en-US': 'English', 'fr-CA': 'Français', 'es-MX': 'Español' },
 

@@ -165,8 +165,9 @@ inner edge.
     npm run build
     npm run typecheck
 
-URL params for reviewing states: `?layout=clock-eco|navi|phone`, `?view=home|map`,
-`?mode=day|night`, `?screen=fill|WxH`, `?dev=0|1`. Keys: `d` dev bar, `m` view, `Esc` home.
+URL params for reviewing states: `?layout=clock-eco|navi|phone`, `?view=home|map|menu|audio|setup`,
+`?mode=day|night`, `?screen=fill|WxH`, `?dev=0|1`. Keys: `d` dev bar, `m` map, `n` menu,
+`a` audio, `s` setup, `h`/`Esc` home.
 
 ## Bench and screen fitting
 
@@ -613,6 +614,16 @@ view, so the category list + rows panel + scroll column + page transitions must 
 component driven by data, not Setup-specific code. Anything that differs between Setup and
 Audio must be a data difference, not a branch inside the view. Confirmed: Audio keeps the
 same furniture rules as Setup.
+
+**Audio's first cut in the mockup (2026-12-25):** the page **reuses Setup's split view** by
+rendering its furniture as it is — `setup`, `setup__split`, `setup__list`, `setup__panel` — so the
+rail, the panel, the row height and the surfaces are Setup's, unchanged. `AudioView.css` adds only
+the panel's content. **Source is the only rail item.** Source's panel is a grid of sources —
+three across, square tiles, the menu's tile language at the panel's scale — not a row list. The
+sources are AM, FM, Android Auto/CarPlay, USB and AUX, so five tiles in a 3x2 grid and one empty
+cell. The names are **not in the dictionary**: AM/FM/USB/AUX are acronyms and Android Auto and
+CarPlay are brands, which this project never translates; only the rail's own label is translated.
+AM and FM share a glyph until the reference photos land.
 
 ## Android app (2026-12-24)
 
