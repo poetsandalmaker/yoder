@@ -103,6 +103,7 @@ Locally vendored copies live in `design/reference/` (uncommitted working copies)
 | 03-home-widgets-phone-audio.png | Home: Scout/phone (full-left) + Register Phone + Audio Off |
 | 04-home-widgets-navi-half.png | Home: Alexa + weather (left quarters) + Navi widget (full-right) |
 | 05-map-fullscreen-address.png | Fullscreen map: no top bar, floating clock chip, address panel, zoom/compass rail |
+| audio-app/ | six captures of the Audio app: Source grid with Audio Off, Radio + Presets on FM (both preset pages), SXM now playing with artwork, and Setup > Audio |
 
 ## UI structure being reproduced
 
@@ -457,7 +458,8 @@ the framework shadows — the `SecurityException` above passed it happily. Treat
   carries its row's words, no page asks for full width, the categories are the owner's nine in
   order, and Permissions is last in General.
 - Next: the Menu's Display pill takes the display settings that lost their category, then the
-  empty pages — Radio first — as the owner designs them.
+  Audio app on Android — its rail and panels are specified by the mockup now (see "The Audio
+  app") — then the remaining empty pages as the owner designs them.
 
 ## The map
 
@@ -615,15 +617,45 @@ component driven by data, not Setup-specific code. Anything that differs between
 Audio must be a data difference, not a branch inside the view. Confirmed: Audio keeps the
 same furniture rules as Setup.
 
-**Audio's first cut in the mockup (2026-12-25):** the page opens the split view with **Source as
-its only rail item**, and Source's panel is a grid of sources — three across, square tiles, the
-menu's tile language at the panel's scale — not a row list. The sources are AM, FM, Android
-Auto/CarPlay, USB and AUX, so five tiles in a 3x2 grid and one empty cell. The names are **not
-in the dictionary**: AM/FM/USB/AUX are acronyms and Android Auto and CarPlay are brands, which
-this project never translates; only the rail's own label is translated. AM and FM share a glyph
-until the reference photos land. The mockup's split chrome is currently written twice — Setup's
-and Audio's — because SetupView owns paging, pickers and sub-pages that Audio has no use for
-yet; if Audio's rail grows past one item, that is the signal to extract a shared shell.
+## The Audio app (2026-12-25)
+
+Two views of one launcher are called **apps** for short: the **Setup app** (`SetupView`, the
+split view with its category list and rows) and the **Audio app** (`AudioView`). They are not
+separate applications; the names only keep the two split views apart in conversation and here.
+
+The Audio app was rebuilt from `design/reference/audio-app/`, six screenshots of the unit:
+
+- **The rail depends on what is playing.** With nothing playing it holds **Source** alone and
+  the bar reads **Select Audio Source**. Choosing a radio source turns the bar to **Radio** and
+  the rail gains **Presets, SXM Replay, Station List, Options and Sound** — six categories.
+  This is the rule to copy on Android: the rail is a function of the current source, not a
+  fixed list.
+- **Source's panel** is a 3x2 grid of source tiles — AM, FM, SXM, USB, Bluetooth — with paging
+  chevrons either side and a **Reorder** button beneath. AM and FM share one antenna glyph in
+  the reference; SXM shows its wordmark, Bluetooth its blue badge. A status line above the grid
+  reads **Audio Off** while nothing plays.
+- **Presets** puts a now-playing header above the same 3x2 grid: band, frequency, channel name,
+  then artist and title rows, and an artwork tile on the right. A satellite channel has a genre
+  and artwork; a band has only its antenna. Twelve presets page six at a time — tuned ones carry
+  their value and an `sxm` mark, unset ones read **(Hold Edit)** and are disabled, and the preset
+  that matches what is playing is the filled one.
+- **The rail is 30% of the width**, not Setup's 55u/42%: it holds short words, and 30% matches
+  the reference and the Android split's 30/70.
+- **The Audio app never hides the map.** Rail and panel are both translucent over it (0.74 and
+  0.68, both blurred) where Setup is opaque. White on the day map is unreadable at lower opacity
+  — that was the rebuild's first mistake.
+- Source names are **not translated**: AM/FM/SXM/USB are acronyms and Bluetooth is a brand. The
+  category names, the bar titles, Reorder and (Hold Edit) are.
+
+Left unbuilt on purpose, because the reference does not show them: the panels behind SXM Replay,
+Station List, Options and Sound (they open an empty panel carrying only the category name), a
+second page of sources behind the disabled chevrons, USB and Bluetooth starting a source (both
+tiles are disabled), and Reorder's reorder mode. Add these from a screenshot, not from guesswork.
+
+The mockup's split chrome is written twice — Setup's and Audio's. SetupView owns paging,
+pickers and sub-pages; the Audio rail is a short fixed function of playback state. Sharing a
+shell now would mean guessing which of the two the shared one is, so the duplication stands
+until a third split view wants it.
 
 ## Android app (2026-12-24)
 

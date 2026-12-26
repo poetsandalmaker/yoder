@@ -1,54 +1,341 @@
 /*
-  Audio uses the split view's furniture unchanged — the rail is the rail, the panel is the panel.
-  What it adds is the panel's content: sources as square tiles, three across, the menu's language
-  at the panel's scale rather than the screen's.
+  The Audio app: the split view over the map. Unlike Setup, it never hides the map — the rail is
+  translucent and the panel lets the map through, as the reference does.
+
+  Rail ~30% of the width (the reference's proportion, and the Android split's 30/70), not Setup's
+  55u: the Audio rail holds a handful of short words, not a list of categories to page.
 */
 
-.audio-view__rail {
+.audio {
+  position: absolute;
+  inset: 0;
+  padding-top: var(--bh, var(--bar-h));
+}
+
+.audio__split {
+  display: flex;
+  height: 100%;
+}
+
+.audio__rail {
+  flex: none;
+  width: 30%;
   display: flex;
   flex-direction: column;
-  /* the list's own top pad, so the first item sits where Setup's first category does */
-  padding-top: calc(var(--u) * 3.5);
+  padding-top: calc(var(--u) * 1.6);
+  background: rgba(14, 18, 26, 0.74);
+  backdrop-filter: blur(10px);
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-.audio-view__panel {
-  padding: calc(var(--u) * 3.5) calc(var(--u) * 4);
+.audio-rail-item {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 2.4);
+  height: calc(var(--u) * 11);
+  padding: 0 calc(var(--u) * 3);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--fs-body);
+  text-align: left;
+  cursor: pointer;
 }
 
-.audio-grid {
+.audio-rail-item[data-on='true'] {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.audio-rail-item__art {
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+.audio-rail-item__art svg {
+  width: var(--glyph-md);
+  height: var(--glyph-md);
+}
+
+/* Options is the one category the reference marks with an ellipsis instead of a glyph */
+.audio-rail-item__dots {
+  font-size: var(--fs-body);
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.audio-rail-item__label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.audio__panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--u) * 2.4) calc(var(--u) * 3.4);
+  background: rgba(10, 14, 22, 0.68);
+  backdrop-filter: blur(6px);
+}
+
+.audio-panel__state {
+  margin: 0 0 calc(var(--u) * 2.4);
+  font-size: var(--fs-body);
+  text-align: center;
+}
+
+/* ---- the pager: chevrons either side of whatever grid is in the panel ------------------ */
+
+.audio-pager {
+  display: grid;
+  grid-template-columns: calc(var(--u) * 5) minmax(0, 1fr) calc(var(--u) * 5);
+  align-items: center;
+  gap: calc(var(--u) * 1.6);
+}
+
+.audio-pager__chev {
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 5);
+  height: calc(var(--u) * 5);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.audio-pager__chev svg {
+  width: var(--glyph-md);
+  height: var(--glyph-md);
+}
+
+/* the glyph is a down chevron; the rail of a pager turns it outwards */
+.audio-pager__chev[data-dir='left'] svg {
+  transform: rotate(90deg);
+}
+
+.audio-pager__chev[data-dir='right'] svg {
+  transform: rotate(-90deg);
+}
+
+.audio-pager__chev:disabled {
+  opacity: 0.26;
+  cursor: default;
+}
+
+/* ---- sources: the grid the rail's Source category opens -------------------------------- */
+
+.audio-sources {
+  width: min(100%, calc(var(--u) * 92));
+  margin-inline: auto;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: calc(var(--u) * 3.5);
-  /* capped so two rows of squares fit under the bar, and so the tiles do not grow
-     with the panel on a wide screen */
-  width: min(100%, calc(var(--u) * 96));
+  gap: calc(var(--u) * 2.2);
 }
 
 .audio-tile {
-  aspect-ratio: 1;
+  aspect-ratio: 5 / 4;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: calc(var(--u) * 2.4) calc(var(--u) * 1.4) calc(var(--u) * 2.6);
-  gap: calc(var(--u) * 1.2);
+  justify-content: center;
+  gap: calc(var(--u) * 1.4);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--fs-body);
+  cursor: pointer;
+}
+
+.audio-tile:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .audio-tile__art {
-  flex: 1;
   display: grid;
   place-items: center;
-  width: 100%;
 }
 
-/* the art tracks the tile, so a narrow tile shrinks the glyph instead of overflowing it */
 .audio-tile__art svg {
-  width: min(calc(var(--u) * 11), 42%);
-  aspect-ratio: 1;
+  width: var(--glyph-lg);
+  height: var(--glyph-lg);
 }
 
-.audio-tile__label {
+.audio-sxm {
+  font-size: var(--fs-body);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #f2ce4b;
+}
+
+.audio-bt {
+  display: grid;
+  place-items: center;
+  width: var(--glyph-lg);
+  height: var(--glyph-lg);
+  background: #1a73e8;
+  color: #fff;
+}
+
+.audio-bt svg {
+  width: 68%;
+  height: 68%;
+}
+
+.audio-reorder {
+  margin: calc(var(--u) * 2.4) auto 0;
+  width: min(100%, calc(var(--u) * 44));
+  height: calc(var(--u) * 6.4);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.11);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--fs-body);
+  cursor: pointer;
+}
+
+/* ---- now playing: the line above the presets ------------------------------------------ */
+
+.audio-now {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--u) * 2.4);
+  margin-bottom: calc(var(--u) * 2.2);
+}
+
+.audio-now__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.audio-now__line {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--u) * 2);
+  font-size: var(--fs-head);
+  min-width: 0;
+}
+
+.audio-now__number {
+  font-weight: 700;
+}
+
+.audio-now__channel {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.audio-now__row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.4);
+  margin-top: calc(var(--u) * 0.8);
+  font-size: var(--fs-body);
+  min-width: 0;
+}
+
+.audio-now__row svg {
+  flex: none;
+  width: var(--glyph-sm);
+  height: var(--glyph-sm);
+}
+
+.audio-now__row span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.audio-now__art {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  width: calc(var(--u) * 15);
+  height: calc(var(--u) * 15);
+  padding: calc(var(--u) * 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.26);
   font-size: var(--fs-caption);
-  line-height: 1.1;
-  text-align: center;
-  max-width: 100%;
+}
+
+/* a satellite channel has artwork; a band only has its antenna */
+.audio-now__art[data-art='art'] {
+  background: linear-gradient(160deg, #8c2430, #2b0d12);
+}
+
+.audio-now__art[data-art='band'] {
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.audio-now__art[data-art='band'] svg {
+  width: var(--glyph-lg);
+  height: var(--glyph-lg);
+}
+
+/* ---- presets: six to a page, two pages ------------------------------------------------- */
+
+.audio-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--u) * 1.2);
+}
+
+.audio-preset {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.6);
+  min-width: 0;
+  height: calc(var(--u) * 8.8);
+  padding: 0 calc(var(--u) * 1.8);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--fs-body);
+  cursor: pointer;
+}
+
+.audio-preset[data-on='true'] {
+  background: rgba(160, 176, 226, 0.42);
+}
+
+.audio-preset:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+
+.audio-preset__n {
+  flex: none;
+  width: calc(var(--u) * 2.2);
+  font-size: var(--fs-caption);
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.audio-preset__v {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.audio-preset__sxm {
+  margin-left: auto;
+  flex: none;
+  font-size: var(--fs-micro);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #f2ce4b;
 }

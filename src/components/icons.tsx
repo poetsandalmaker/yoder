@@ -276,6 +276,15 @@ export function CompassNeedle({ bearing }: { bearing: number }) {
 
 /* ---- audio sources ---------------------------------------------------------------- */
 
+export function PersonIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...stroke} aria-hidden>
+      <circle cx="12" cy="8.4" r="3.4" />
+      <path d="M5.2 20.2c0-3.4 3-5.8 6.8-5.8s6.8 2.4 6.8 5.8" />
+    </svg>
+  );
+}
+
 export function RadioIcon() {
   return (
     <svg viewBox="0 0 24 24" {...stroke} aria-hidden>
