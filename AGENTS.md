@@ -223,8 +223,10 @@ URL params for reviewing states: `?layout=clock-eco|navi|phone`, `?view=home|map
   full page (`pages` map, `pageId` state) that hides the list, takes the bar
   title via `onTitle` and puts a return chip in the scroll column's top slot.
   Sub-pages hide the scroll column's track when they do not overflow. Selecting
-  a choice closes the picker. Settings state is per panel, not global — the
-  Clock page and General do not share their Time Zone.
+  a choice closes the picker. The rail stays live while a page is open: choosing
+  another category closes the page on the way out, so it slides back rather than
+  sitting over the new category's rows. Settings state is per panel, not global —
+  the Clock page and General do not share their Time Zone.
   The two halves are stacked layers, not alternatives: `.setup__split` holds the
   list and panel, `.setup__sub` slides over it from the right (260ms) and slides
   back out on the way home, which is why both are mounted and why each scroll
