@@ -1,28 +1,29 @@
 # Project: Toyota-style launcher for an Android head unit
 
-## Working agreement (2026-12-25) — read before changing code
+## Working agreement — enforced
 
-These exist because of a session that produced nothing in thirty minutes while the owner
-watched. Each rule is tied to what went wrong, so it can be checked rather than admired.
+**Read the first 20 lines of AGENTS.md before every command.** This is rule one because it is
+what keeps the other three alive: they were written after a session that produced nothing while
+the owner watched, and they decayed within one session because nothing put them in front of me
+at the moment they applied. Put the read at the front of the command chain, not in a call of its
+own, so it costs nothing and the owner can see it happened.
 
-1. **Direct edits only.** Write the new file and delete the old code in the same edit. Never
-   script a code transformation: the script becomes the work, and its failures cost more than
-   the typing it saves. Four failed extraction scripts is how half an hour disappeared.
-2. **Read before writing.** Read a whole method before changing it. Grep the exact text and copy
-   it from the file before replacing it. A fix inserted after an unread early return is how a
-   full-screen scrollbar column shipped.
-3. **Two strikes, then change method.** If an approach fails twice, stop, say the approach is
-   wrong out loud, and switch. Do not patch the same broken thing a third time.
-4. **Measure, don't infer.** Crop and sample a photo; write a failing test; diff a render. A
-   theory shipped to the device is a broken build with a story attached.
-5. **No fix ships unverified.** Either a test that fails before and passes after, or a render
-   diff. If neither is possible, say so *before* the owner installs it.
-6. **Small steps.** One seam per PR; over ~150 lines, split it or ask first.
-7. **Report at every state change, and hard-stop.** Before starting: what, how many steps, how
-   verified, what happens on failure. Past ~5 tool calls in one step, stop and report. A second
-   failed compile: revert and report.
-8. **Stop means stop.** When the owner says stop, or is clearly unhappy: five lines of state,
-   then nothing until directed.
+1. **Hold.** When the owner says "hold", or says anything is taking too long: five lines of
+   state, no tool calls, until directed. Do not infer "work faster" from impatience — that
+   inference is what turned two requests to stop into two more test runs.
+2. **Two strikes.** A second failure of the same approach means the approach is wrong: say so
+   out loud, then switch. No third attempt.
+3. **Declare before shipping.** Before a build: what verifies it, and whether that has run.
+   Before "I can't find it": what was searched.
+
+Budgets count actions, not calls, or the read eats the budget.
+
+## Preferences — cheap to break, fix on the next edit
+
+1. **Direct edits only.** Write the file; never script a transformation of it.
+2. **Read before writing.** Read the whole method, and copy the exact text before replacing it.
+3. **Measure, don't infer.** A failing test or a render diff beats a theory shipped to the unit.
+4. **Small steps.** One seam per PR; over ~150 lines, split it or ask first.
 
 Web-based mockup first, Android launcher later. Target display 1024x600, but layout must be
 resolution independent (testing later on a phone with a much wider aspect ratio).
