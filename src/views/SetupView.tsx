@@ -641,6 +641,13 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
   };
 
   const select = (index: number) => {
+    /* the rail is always live: a sub-page belongs to the category that opened it, so choosing
+       another category closes it on the way out rather than leaving it over the new rows */
+    if (pageId) {
+      setSheet(null);
+      setClosingPage(pageId);
+      setPageId(null);
+    }
     setActive(index);
     setPick(null);
     setClosingPick(null);
