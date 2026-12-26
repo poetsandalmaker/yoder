@@ -69,6 +69,9 @@ export function DevBar({
         <button type="button" className={view === 'menu' ? 'is-on' : ''} onClick={() => onView('menu')}>
           menu
         </button>
+        <button type="button" className={view === 'audio' ? 'is-on' : ''} onClick={() => onView('audio')}>
+          audio
+        </button>
         <button type="button" className={view === 'setup' ? 'is-on' : ''} onClick={() => onView('setup')}>
           setup
         </button>

@@ -273,3 +273,49 @@ export function CompassNeedle({ bearing }: { bearing: number }) {
     </svg>
   );
 }
+
+/* ---- audio sources ---------------------------------------------------------------- */
+
+export function RadioIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...stroke} aria-hidden>
+      <path d="M12 20.5V11" />
+      <path d="M8.6 14.6a4.8 4.8 0 0 1 6.8 0" />
+      <path d="M5.8 11.4a8.9 8.9 0 0 1 12.4 0" />
+      <circle cx="12" cy="20.5" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+export function CarPlayIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...stroke} aria-hidden>
+      <rect x="2.6" y="5.2" width="18.8" height="12.2" rx="2.6" />
+      <path d="M10.3 9.1l4.6 2.6-4.6 2.6z" />
+    </svg>
+  );
+}
+
+export function UsbIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...stroke} aria-hidden>
+      <path d="M12 20.4V5.4" />
+      <path d="M9.7 7.7 12 5.4l2.3 2.3" />
+      <path d="M12 15.6 8 12.9V10.2" />
+      <circle cx="8" cy="8.6" r="1.6" />
+      <path d="M12 17.2l4-2.7v-1.6" />
+      <rect x="14.4" y="9.7" width="3.2" height="3.2" rx="0.6" />
+    </svg>
+  );
+}
+
+export function AuxIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...stroke} aria-hidden>
+      <path d="M8.6 3.6v6.2a3.4 3.4 0 0 0 6.8 0V3.6" />
+      <path d="M12 13.2v7.2" />
+      <path d="M9.4 20.4h5.2" />
+    </svg>
+  );
+}
+
