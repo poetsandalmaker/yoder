@@ -29,13 +29,18 @@ import com.yoder.design.Theme
  */
 class SplitView(context: Context) : FrameLayout(context), ModalHost {
 
+    /** the page over the panel when it is a real view: mounting, sliding, laying it out */
+    private val hosted = HostedPage(this)
+
     /**
      * Builds the real view for a page that is not rows, keyed by [SplitPanel.view]. The host owns
      * that view — it keeps its state across visits, which a rebuilt one could not.
      */
     var customView: ((String) -> View?)? = null
-
-    private var customChild: View? = null
+        set(value) {
+            field = value
+            hosted.build = value
+        }
 
     private var scrim: View? = null
 
@@ -49,7 +54,6 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
     private val subScrollBar = ScrollBar(context)
     private val rowPainter = RowPainter()
     private val screenPainter = ScreenPainter()
-    private var customId: String? = null
 
     init {
         setWillNotDraw(false)
@@ -261,17 +265,18 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         canvas.restoreToCount(save)
     }
 
+    /** a page takes the rail too when it is marked full */
+    private val pageFull: Boolean get() = transitions.sub?.let { data.pages[it]?.full } == true
+
+    private fun subPageLeft(): Float = metrics.pageLeft(pageFull)
+
+    private fun subPageWidth(): Float = metrics.pageWidth(pageFull)
+
     /** the page is the whole width for a sub page, and the panel when the scrollBar is showing */
     private fun pageBounds() {
         val areaLeft = if (transitions.sub == null) metrics.contentLeft else subPageLeft()
         panelPage.bounds(areaLeft, metrics.top, metrics.right, metrics.bottom, metrics.scrollBarWidth)
     }
-
-    /** where the open page starts: the panel's edge, or the screen's when the page is marked full */
-    private fun subPageLeft(): Float =
-        if (transitions.sub?.let { data.pages[it]?.full } == true) metrics.fullPageLeft else metrics.panelPageLeft
-
-    private fun subPageWidth(): Float = metrics.pageRight - subPageLeft()
 
     private fun drawSub(canvas: Canvas) {
         val id = transitions.sub ?: return
@@ -383,28 +388,12 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
     // ---- hosted view ---------------------------------------------------------------------
 
     private fun syncCustom() {
-        val wanted = transitions.sub?.let { data.pages[it]?.view }
-        if (wanted == customId) return
-
-        customChild?.let { removeView(it) }
-        customChild = null
-        customId = wanted
-
-        val build = customView
-        if (wanted != null && build != null) {
-            val child = build(wanted) ?: return
-            addView(child, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-            customChild = child
-        }
-        requestLayout()
-        invalidate()
+        hosted.sync(transitions.sub?.let { data.pages[it]?.view })
     }
 
     /** the panel is the hosted view's frame; the slide is the same 260ms the rows get */
     private fun slideCustom() {
-        val child = customChild ?: return
-        child.translationX = subPageWidth() * (1f - transitions.subSlide)
-        child.alpha = transitions.subSlide.coerceIn(0f, 1f)
+        hosted.slide(transitions.subSlide, subPageWidth())
     }
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
@@ -415,15 +404,7 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         scrollBar.layout(metrics.scrollBarLeft.toInt(), metrics.top.toInt(), metrics.right.toInt(), metrics.bottom.toInt())
         subScrollBar.layout(metrics.scrollBarLeft.toInt(), metrics.top.toInt(), metrics.right.toInt(), metrics.bottom.toInt())
 
-        val child = customChild ?: return
-        // measured at the panel, not at the split: laid out narrower than it was measured, its
-        // weighted buttons and its right-hand column hang off the panel's edge
-        val content = panelPage.content
-        child.measure(
-            MeasureSpec.makeMeasureSpec(content.width().toInt(), MeasureSpec.EXACTLY),
-            MeasureSpec.makeMeasureSpec(content.height().toInt(), MeasureSpec.EXACTLY),
-        )
-        child.layout(content.left.toInt(), content.top.toInt(), content.right.toInt(), content.bottom.toInt())
+        hosted.layout(panelPage.content)
         slideCustom()
     }
 

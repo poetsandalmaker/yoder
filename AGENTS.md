@@ -595,7 +595,12 @@ cuts it along four seams, in three PRs:
    touch method is eight lines and performs `Tap`/`PageList`/`Fling`, and the chevron landing
    arithmetic is `SplitMath.pageLanding`. This was the only step that changed behaviour, so it
    carries the tap-versus-drag and paging tests.
-4. **The view itself** — glue, roughly 150 lines. Not a PR of its own.
+4. **The view itself** — glue, roughly 150 lines. Not a PR of its own. **In progress:** the
+   animations are out (`SplitTransitions`, #51), the hosted page is out (`HostedPage`) and the page
+   geometry is in `SplitLayout.pageLeft/pageWidth`. The view is 440 → 421 lines. **The "roughly 150"
+   does not hold:** the four named seams have no home for the state and the row dispatch, so without
+   inventing a fifth piece the floor is about 330. The owner chose the four named seams over a
+   presenter, so that is the target now.
 
 **Each step ships its own alpha, and the owner checks that nothing looks or feels different before
 the next one starts.** That rule is the point of the exercise; do not bundle two seams into one
