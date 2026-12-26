@@ -131,8 +131,6 @@ export function AudioView({ onTitle }: Props) {
 
   return (
     <Split
-      surface="map"
-      railWidth="30%"
       rail={
         <nav className="audio__rail" aria-label={t.nav.audio}>
           {rail.map(({ id, label, icon }) => (

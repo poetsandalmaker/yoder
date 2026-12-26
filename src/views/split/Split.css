@@ -1,11 +1,7 @@
 /*
   The split view: a category rail on the left, the panel on the right. Both columns run on one
-  row height, which is what makes the two halves read as one grid.
-
-  Two surfaces. `opaque` is Setup, which owns the screen. `map` is the Audio app, which sits over
-  the map: there the columns filter the backdrop instead of painting over it — a dark scrim
-  heavy enough to carry white type reads as Setup's surface, which is the one thing it must not
-  look like.
+  row height, which is what makes the two halves read as one grid. The surface is the theme's
+  own: the panel gradient behind the rows, the rail's list colour beside it.
 */
 
 .split {
@@ -15,16 +11,18 @@
   inset: 0;
   display: flex;
   padding-top: var(--bh, var(--bar-h));
+  background: var(--panel-bg);
 }
 
 .split__rail {
   position: relative;
   flex: none;
-  width: var(--rail-w, min(calc(var(--u) * 55), 42%));
+  width: min(calc(var(--u) * 55), 42%);
   overflow: hidden;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  background: var(--list-bg);
 }
 
 .split__panel-col {
@@ -32,35 +30,6 @@
   flex: 1;
   min-width: 0;
   display: flex;
-}
-
-.split[data-surface='opaque'] {
-  background: var(--panel-bg);
-}
-
-.split[data-surface='opaque'] .split__rail {
-  background: var(--list-bg);
-}
-
-/*
-  Over the map. The map dims once, behind the whole app, exactly as the Home grid dims it behind
-  its tiles; the two columns are then glass on that dimmed map, the rail a shade lighter than the
-  panel. Tinting the day map into something dark enough for white type does not work — a wash
-  heavy enough to read is opaque enough to be Setup, which is what this must not look like.
-*/
-.split[data-surface='map'] {
-  background: rgba(4, 8, 14, 0.58);
-  backdrop-filter: blur(2px) saturate(0.9);
-}
-
-.split[data-surface='map'] .split__rail {
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(12px);
-}
-
-.split[data-surface='map'] .split__panel-col {
-  background: rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(16px);
 }
 
 /* ---- rows ------------------------------------------------------------------------------- */

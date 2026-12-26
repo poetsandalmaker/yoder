@@ -639,11 +639,11 @@ The Audio app was rebuilt from `design/reference/audio-app/`, six screenshots of
   and artwork; a band has only its antenna. Twelve presets page six at a time — tuned ones carry
   their value and an `sxm` mark, unset ones read **(Hold Edit)** and are disabled, and the preset
   that matches what is playing is the filled one.
-- **The rail is 30% of the width**, not Setup's 55u/42%: it holds short words, and 30% matches
-  the reference and the Android split's 30/70.
-- **The Audio app never hides the map.** Setup owns the screen; this one is glass on the map,
-  rail and panel both. See "The split view is one component" for why that is a dimmed map with
-  translucent columns rather than a tinted one.
+- **The rail is Setup's**, width and all: the Audio app wears the same pane, so it gets the same
+  `min(55u, 42%)` rail. An Audio rail of short words leaves that column mostly empty — accepted,
+  because matching the pane matters more than tightening one column.
+- **The Audio app does not sit on the map.** It is the same opaque pane as Setup, over the map
+  like every other page. Do not make it translucent again.
 - Source names are **not translated**: AM/FM/SXM/USB are acronyms and Bluetooth is a brand. The
   category names, the bar titles, Reorder and (Hold Edit) are.
 
@@ -670,17 +670,11 @@ seam is.
   column as `children`, and an optional `overlay` for a page that slides over both.
 - `SplitItem` is one category row, `SplitNav` a paging chevron that takes a row slot. Both read
   `--row-h` from the split, so the two columns stay on one grid in either app.
-- `surface` is the only thing that differs: `opaque` (Setup, `--panel-bg`/`--list-bg`) and `map`
-  (Audio). Setup's rail width is the default; Audio passes `railWidth="30%"`.
-
-**The `map` surface dims the map once and puts glass on it.** It does not tint the map with a
-wash. The map is near-white by day, so a wash heavy enough to carry white type is opaque enough
-to be Setup's surface — which is the one thing it must not look like, and was the first attempt's
-mistake. Instead `.split[data-surface='map']` lays a dark shade with a 2px blur over the whole
-map, exactly as the Home grid shades it behind its tiles, and the rail (10% white) and panel (4%
-white) are translucent over that shade. The map stays visible through both, the rail reads a
-shade lighter than the panel, and the difference between the two columns is a change of surface,
-not a rule — same rule as Setup.
+- There is **one** surface and no prop for it: `.split` paints `--panel-bg`, `.split__rail` paints
+  `--list-bg`, and every theme supplies both. Audio is the same pane as Setup, on the map like
+  every other page. Giving the split a second, translucent surface was tried and rejected: it is
+  a different look for the same component, which is the duplication the shared split exists to
+  remove.
 
 ## Android app (2026-12-24)
 
