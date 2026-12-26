@@ -1,6 +1,5 @@
 package com.yoder.ui.split
 
-import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.RectF
@@ -8,20 +7,21 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.View.MeasureSpec
-import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import com.yoder.design.Icons
 import com.yoder.design.Palette
 import com.yoder.design.Scale
 import com.yoder.design.Theme
-import kotlin.math.abs
-import kotlin.math.max
-import kotlin.math.min
 
 /**
  * The settings split: a paged category column on the left, the panel of rows beside it and a
  * scroll column on the panel's right edge. Setup is the first user and Audio the second, so
  * everything that differs between them is [SplitSet] data rather than a branch in here.
+ *
+ * The arithmetic is [SplitMath], the geometry [SplitLayout], the drawing [RowPainter] and
+ * [ScreenPainter], the finger [SplitGestures], the animations [SplitTransitions]. What is left
+ * here is glue: the data and the state the painters read, the intents those seams report, and the
+ * mounting of a page that is a real view.
  *
  * A row's shape decides its furniture. A picker shows its value and a chevron and unrolls its
  * choices in place; a toggle carries a switch; a nav row opens a page over the split; a header
@@ -62,7 +62,6 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         addView(subScrollBar, LayoutParams(0, 0))
     }
 
-
     /** null while the split is showing, the open page's title while a page is over it */
     var onTitle: ((String?) -> Unit)? = null
 
@@ -82,21 +81,34 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
     private var data = SplitSet(emptyList(), emptyMap())
     private var active = 0
     private var page = 0
-    private var pageFrom = -1
-    private var pageDir = 1
-    private var pageSlide = 1f
     private var panelScroll = 0f
-    private var pickRow = -1
-    private var pickOpen = 0f
-    private var sub: String? = null
-    private var subSlide = 1f
-    private var subScroll = 0f
+
+    // the picker unrolling, the page sliding in and the rail changing page: all three in there
+    private val transitions = SplitTransitions(object : SplitTransitions.Host {
+        override fun invalidate() = this@SplitView.invalidate()
+        override fun offset(): Float = scroll()
+        override fun offsetTo(value: Float) = setScroll(value)
+        override fun settleTo(target: Float) = animateScrollTo(target)
+        override fun maxOffset(): Float = liveMax()
+        override fun rowTop(index: Int): Float = SplitMath.ROW_PAD * mu + index * rowH()
+        override fun rowBlockHeight(index: Int): Float {
+            val row = liveRows()?.getOrNull(index) as? SplitRow.Pick
+            return rowH() + (row?.values?.size ?: 0) * rowH()
+        }
+        override fun panelHeight(): Float = this@SplitView.bodyHeight()
+        override fun stopFling() = abortScroll()
+        override fun onPageSlide(slide: Float) = slideCustom()
+        override fun onPageChanged() = syncCustom()
+        override fun onTitle(title: String?) {
+            this@SplitView.onTitle?.invoke(title)
+        }
+    })
 
     // the finger: zone, slop, fling and settle all live in SplitGestures, which reports intents
     private val gestures = SplitGestures(context, object : SplitGestures.Host {
         override fun offset(): Float = scroll()
         override fun offsetTo(value: Float) = setScroll(value)
-        override fun maxOffset(): Float = liveRows()?.let { maxScroll(it, pickOpen) } ?: 0f
+        override fun maxOffset(): Float = liveMax()
         override fun rowHeight(): Float = rowH()
         override fun rowsPerScreen(): Int = SplitMath.rowsPerScreen(bodyHeight(), mu)
         override fun invalidate() = this@SplitView.invalidate()
@@ -106,9 +118,6 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
     })
 
     private val hits = ArrayList<Pair<RectF, Hit>>()
-    private var unroll: ValueAnimator? = null
-    private var slide: ValueAnimator? = null
-    private var pager: ValueAnimator? = null
 
     private val mu: Float get() = Scale.u
     private val palette: Palette get() = Theme.current
@@ -122,11 +131,7 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         active = 0
         page = 0
         panelScroll = 0f
-        pickRow = -1
-        pickOpen = 0f
-        sub = null
-        subSlide = 1f
-        subScroll = 0f
+        transitions.reset()
         syncCustom()
         onTitle?.invoke(null)
         invalidate()
@@ -139,12 +144,7 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
 
     /** drops any page over the split, so coming back to Setup starts at the split again */
     fun dismissPage() {
-        abortScroll()
-        slide?.cancel()
-        sub = null
-        subSlide = 1f
-        subScroll = 0f
-        closePickNow()
+        transitions.dropPage()
         syncCustom()
         invalidate()
     }
@@ -156,9 +156,7 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
 
     override fun onDetachedFromWindow() {
         Theme.removeListener(themeListener)
-        unroll?.cancel()
-        slide?.cancel()
-        pager?.cancel()
+        transitions.release()
         gestures.release()
         super.onDetachedFromWindow()
     }
@@ -167,6 +165,7 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
 
     private fun rowH(): Float = SplitMath.rowHeight(mu)
     private fun listWidth(): Float = metrics.panelLeft
+
     override fun presentModal(content: View, onTap: (() -> Unit)?): View {
         dismissModal()
         val layer = FrameLayout(context).apply {
@@ -199,20 +198,21 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
     private fun lastPage(): Int = SplitMath.lastPage(data.categories.size, perPage())
 
     private fun liveRows(): List<SplitRow>? =
-        sub?.let { data.pages[it]?.rows } ?: data.categories.getOrNull(active)?.panel?.rows
-
-    private fun contentHeight(rows: List<SplitRow>, open: Float): Float =
-        SplitMath.contentHeight(rows, open, pickRow, mu)
+        transitions.sub?.let { data.pages[it]?.rows } ?: data.categories.getOrNull(active)?.panel?.rows
 
     private fun maxScroll(rows: List<SplitRow>, open: Float): Float =
-        SplitMath.maxScroll(rows, open, pickRow, mu, bodyHeight())
+        SplitMath.maxScroll(rows, open, transitions.pickRow, mu, bodyHeight())
 
-    private fun scroll(): Float = if (sub != null) subScroll else panelScroll
+    /** the live content's travel, for the two seams that ask while they move */
+    private fun liveMax(): Float =
+        liveRows()?.let { SplitMath.maxScroll(it, transitions.pickOpen, transitions.pickRow, mu, bodyHeight()) } ?: 0f
+
+    private fun scroll(): Float = if (transitions.sub != null) transitions.subScroll else panelScroll
 
     private fun setScroll(value: Float) {
         val rows = liveRows() ?: return
-        val top = value.coerceIn(0f, maxScroll(rows, pickOpen))
-        if (sub != null) subScroll = top else panelScroll = top
+        val top = value.coerceIn(0f, maxScroll(rows, transitions.pickOpen))
+        if (transitions.sub != null) transitions.subScroll = top else panelScroll = top
     }
 
     // ---- drawing -------------------------------------------------------------------------
@@ -227,19 +227,19 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
 
         val listW = listWidth()
         val panelW = width - listW - scrollWidth()
-        val splitLive = sub == null
-        val splitOpen = if (splitLive) pickOpen else 0f
+        val splitLive = transitions.sub == null
+        val splitOpen = if (splitLive) transitions.pickOpen else 0f
         val splitRows = data.categories.getOrNull(active)?.panel?.rows.orEmpty()
         // the rail stays reachable while a page sits over the panel; only a page that is the whole
         // width covers it, and then its own targets must win
-        val railCovered = sub?.let { data.pages[it]?.full } == true
+        val railCovered = transitions.sub?.let { data.pages[it]?.full } == true
 
         screenPainter.rail(
-            canvas, data.categories, active, page, pageFrom, pageDir, pageSlide,
-            listW, bodyTop(), height.toFloat(), !railCovered, hits,
+            canvas, data.categories, active, page, transitions.pageFrom, transitions.pageDir,
+            transitions.pageSlide, listW, bodyTop(), height.toFloat(), !railCovered, hits,
         )
         rowPainter.paint(
-            canvas, splitRows, listW, panelW, panelScroll, splitOpen, pickRow,
+            canvas, splitRows, listW, panelW, panelScroll, splitOpen, transitions.pickRow,
             bodyTop(), height.toFloat(), splitLive, grantState, hits,
         )
 
@@ -247,43 +247,43 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         subScrollBar.unit = mu
         scrollBar.state = ScrollBarState(panelScroll, maxScroll(splitRows, splitOpen))
         scrollBar.visibility = VISIBLE
-        val subRows = sub?.let { data.pages[it]?.rows.orEmpty() }.orEmpty()
+        val subRows = transitions.sub?.let { data.pages[it]?.rows.orEmpty() }.orEmpty()
         subScrollBar.state = ScrollBarState(
-            subScroll, maxScroll(subRows, splitOpen),
-            back = true, plain = sub?.let { data.pages[it]?.view != null } == true,
+            transitions.subScroll, maxScroll(subRows, splitOpen),
+            back = true, plain = transitions.sub?.let { data.pages[it]?.view != null } == true,
         )
-        subScrollBar.translationX = subPageWidth() * (1f - subSlide)
-        subScrollBar.visibility = if (sub == null) INVISIBLE else VISIBLE
+        subScrollBar.translationX = subPageWidth() * (1f - transitions.subSlide)
+        subScrollBar.visibility = if (transitions.sub == null) INVISIBLE else VISIBLE
 
-        sub?.let { drawSub(canvas, it) }
+        drawSub(canvas)
 
-        if (sub == "clock") postInvalidateDelayed(1000)
+        if (transitions.sub == "clock") postInvalidateDelayed(1000)
         canvas.restoreToCount(save)
     }
 
     /** the page is the whole width for a sub page, and the panel when the scrollBar is showing */
     private fun pageBounds() {
-        val areaLeft = if (sub == null) metrics.contentLeft else subPageLeft()
+        val areaLeft = if (transitions.sub == null) metrics.contentLeft else subPageLeft()
         panelPage.bounds(areaLeft, metrics.top, metrics.right, metrics.bottom, metrics.scrollBarWidth)
     }
 
     /** where the open page starts: the panel's edge, or the screen's when the page is marked full */
     private fun subPageLeft(): Float =
-        if (sub?.let { data.pages[it]?.full } == true) metrics.fullPageLeft else metrics.panelPageLeft
+        if (transitions.sub?.let { data.pages[it]?.full } == true) metrics.fullPageLeft else metrics.panelPageLeft
 
     private fun subPageWidth(): Float = metrics.pageRight - subPageLeft()
 
-    private fun drawSub(canvas: Canvas, id: String) {
+    private fun drawSub(canvas: Canvas) {
+        val id = transitions.sub ?: return
         val panel = data.pages[id] ?: return
-        val hosted = panel.view != null
         canvas.save()
-        canvas.translate(subPageWidth() * (1f - subSlide), 0f)
+        canvas.translate(subPageWidth() * (1f - transitions.subSlide), 0f)
         screenPainter.wash(canvas, subPageLeft(), width.toFloat(), bodyTop(), height.toFloat())
-        if (!hosted) {
+        if (panel.view == null) {
             rowPainter.paint(
                 canvas, panel.rows, subPageLeft(), subPageWidth(),
-                subScroll, pickOpen, pickRow, bodyTop(), height.toFloat(), live = true,
-                grant = grantState, into = hits,
+                transitions.subScroll, transitions.pickOpen, transitions.pickRow,
+                bodyTop(), height.toFloat(), live = true, grant = grantState, into = hits,
             )
         }
         if (id == "clock") screenPainter.clock(canvas, panel, width - scrollWidth(), height.toFloat())
@@ -334,30 +334,17 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         closeSub()
         active = index
         page = index / perPage()
-        pageFrom = -1
+        transitions.endListSlide()
         panelScroll = 0f
-        closePickNow()
+        transitions.closePickNow()
         invalidate()
     }
 
     private fun pageList(direction: Int) {
         val next = (page + direction).coerceIn(0, lastPage())
         if (next == page) return
-        pager?.cancel()
-        pageFrom = page
-        pageDir = direction
+        transitions.slideList(page, direction)
         page = next
-        pageSlide = 0f
-        pager = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 260L
-            interpolator = DecelerateInterpolator()
-            addUpdateListener {
-                pageSlide = it.animatedValue as Float
-                if (pageSlide >= 1f) pageFrom = -1
-                invalidate()
-            }
-            start()
-        }
         invalidate()
     }
 
@@ -365,7 +352,8 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         val rows = liveRows() ?: return
         when (val row = rows.getOrNull(index)) {
             is SplitRow.Nav -> openSub(row.page)
-            is SplitRow.Pick -> if (pickRow == index) closePick() else openPick(index)
+            is SplitRow.Pick ->
+                if (transitions.pickRow == index) transitions.closePick() else transitions.openPick(index)
             is SplitRow.Toggle -> {
                 row.on = !row.on
                 invalidate()
@@ -375,113 +363,27 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         }
     }
 
+    private fun openSub(id: String) {
+        val panel = data.pages[id] ?: return
+        transitions.openSub(id, panel.title)
+    }
+
     private fun choose(rowIndex: Int, value: Int) {
         val rows = liveRows() ?: return
         val row = rows.getOrNull(rowIndex) as? SplitRow.Pick ?: return
         row.value = value
         if (row.theme) Theme.all.getOrNull(value)?.let { Theme.select(context, it) }
-        closePick()
-    }
-
-    private fun openPick(index: Int) {
-        unroll?.cancel()
-        pickRow = index
-        unroll = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 240L
-            interpolator = DecelerateInterpolator()
-            addUpdateListener {
-                pickOpen = it.animatedValue as Float
-                setScroll(scroll())
-                invalidate()
-                if (pickOpen >= 1f) revealPicker()
-            }
-            start()
-        }
-        invalidate()
-    }
-
-    /**
-     * A picker near the fold opens below it, so without this the press would show its choices
-     * off the edge of the panel. Matches the mockup, which pulls the block up once it unrolls.
-     */
-    private fun revealPicker() {
-        val rows = liveRows() ?: return
-        val row = rows.getOrNull(pickRow) as? SplitRow.Pick ?: return
-        val top = ROW_PAD * mu + pickRow * rowH()
-        val height = rowH() + row.values.size * rowH()
-        val target = Reveal.target(top, height, bodyHeight(), scroll())
-        if (abs(target - scroll()) < 0.5f) return
-        animateScrollTo(target.coerceIn(0f, maxScroll(rows, 1f)))
-    }
-
-    private fun closePick() {
-        unroll?.cancel()
-        unroll = ValueAnimator.ofFloat(pickOpen, 0f).apply {
-            duration = 200L
-            addUpdateListener {
-                pickOpen = it.animatedValue as Float
-                if (pickOpen <= 0f) pickRow = -1
-                setScroll(scroll())
-                invalidate()
-            }
-            start()
-        }
-    }
-
-    private fun closePickNow() {
-        unroll?.cancel()
-        pickRow = -1
-        pickOpen = 0f
-    }
-
-    private fun openSub(id: String) {
-        val panel = data.pages[id] ?: return
-        abortScroll()
-        closePickNow()
-        sub = id
-        subScroll = 0f
-        subSlide = 0f
-        syncCustom()
-        onTitle?.invoke(panel.title)
-        slide?.cancel()
-        slide = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 260L
-            interpolator = DecelerateInterpolator()
-            addUpdateListener {
-                subSlide = it.animatedValue as Float
-                slideCustom()
-                invalidate()
-            }
-            start()
-        }
-        invalidate()
+        transitions.closePick()
     }
 
     private fun closeSub() {
-        if (sub == null) return
-        abortScroll()
-        closePickNow()
-        onTitle?.invoke(null)
-        slide?.cancel()
-        slide = ValueAnimator.ofFloat(subSlide, 0f).apply {
-            duration = 240L
-            addUpdateListener {
-                subSlide = it.animatedValue as Float
-                slideCustom()
-                if (subSlide <= 0f) {
-                    sub = null
-                    syncCustom()
-                }
-                invalidate()
-            }
-            start()
-        }
+        transitions.closeSub()
     }
 
     // ---- hosted view ---------------------------------------------------------------------
 
     private fun syncCustom() {
-        val wanted = sub?.let { data.pages[it]?.view }
+        val wanted = transitions.sub?.let { data.pages[it]?.view }
         if (wanted == customId) return
 
         customChild?.let { removeView(it) }
@@ -501,8 +403,8 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
     /** the panel is the hosted view's frame; the slide is the same 260ms the rows get */
     private fun slideCustom() {
         val child = customChild ?: return
-        child.translationX = subPageWidth() * (1f - subSlide)
-        child.alpha = subSlide.coerceIn(0f, 1f)
+        child.translationX = subPageWidth() * (1f - transitions.subSlide)
+        child.alpha = transitions.subSlide.coerceIn(0f, 1f)
     }
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
