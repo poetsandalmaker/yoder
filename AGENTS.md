@@ -459,8 +459,10 @@ the framework shadows — the `SecurityException` above passed it happily. Treat
   implementation: one category, Source, and a panel with no rows yet. `MainActivity.newSplit`
   builds both pages, so what differs between Setup and Audio is the `SplitSet` and nothing else —
   `AudioDataTest` pins that shape. The scroll column is drawn only when the panel can scroll, so
-  an empty panel carries no chevrons; the mockup hides its column on the same rule. The mockup's
-  page is `?view=audio`, the Menu's Audio tile, and the dev bar's own button.
+  an empty panel carries no chevrons; the mockup hides its column on the same rule. **The column
+  keeps its 17u either way** — hiding its furniture hides glyphs, not space, so the panel never
+  widens into it (owner, 2026-12-26). The mockup's page is `?view=audio`, the Menu's Audio tile,
+  and the dev bar's own button.
 - **Two tests are red on `main`, and predate the Audio page.** `UpdateModalTest` and
   `UpdatePageHostTest` reflect into `SplitView.customChild`, which the hosted-page seam removed
   (7d7c2dc); `testDebugUnitTest` ends 55 tests / 2 failed on a clean `main` too. Fixing them is
