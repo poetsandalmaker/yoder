@@ -52,7 +52,7 @@ button {
 .topbar,
 .widget-grid,
 .menu-view,
-.setup {
+.split {
   --bh: min(var(--bar-h), 8.2cqw);
 }
 

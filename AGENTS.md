@@ -247,7 +247,7 @@ URL params for reviewing states: `?layout=clock-eco|navi|phone`, `?view=home|map
   rule — and is pinned to the bottom with `margin-top: auto`.
 - Landscape is the target; portrait only has to be sane. `--u` is 1% of height,
   which suits the fluid widget grid but not the fixed-proportion bar and menu
-  block, so those cap by width: `.topbar/.widget-grid/.menu-view { --bh }` and
+  block, so those cap by width: `.topbar/.widget-grid/.menu-view/.split { --bh }` and
   `.menu-view { --mu: min(--u, .586cqw) }`, with `.stage` as the `cqw` container.
   At 1024x600 and every wider aspect the caps equal the token, so landscape is
   untouched. Do NOT put `container-type` on the tiles: it re-resolves `--mu`'s
@@ -641,9 +641,9 @@ The Audio app was rebuilt from `design/reference/audio-app/`, six screenshots of
   that matches what is playing is the filled one.
 - **The rail is 30% of the width**, not Setup's 55u/42%: it holds short words, and 30% matches
   the reference and the Android split's 30/70.
-- **The Audio app never hides the map.** Rail and panel are both translucent over it (0.74 and
-  0.68, both blurred) where Setup is opaque. White on the day map is unreadable at lower opacity
-  — that was the rebuild's first mistake.
+- **The Audio app never hides the map.** Setup owns the screen; this one is glass on the map,
+  rail and panel both. See "The split view is one component" for why that is a dimmed map with
+  translucent columns rather than a tinted one.
 - Source names are **not translated**: AM/FM/SXM/USB are acronyms and Bluetooth is a brand. The
   category names, the bar titles, Reorder and (Hold Edit) are.
 
@@ -652,10 +652,35 @@ Station List, Options and Sound (they open an empty panel carrying only the cate
 second page of sources behind the disabled chevrons, USB and Bluetooth starting a source (both
 tiles are disabled), and Reorder's reorder mode. Add these from a screenshot, not from guesswork.
 
-The mockup's split chrome is written twice — Setup's and Audio's. SetupView owns paging,
-pickers and sub-pages; the Audio rail is a short fixed function of playback state. Sharing a
-shell now would mean guessing which of the two the shared one is, so the duplication stands
-until a third split view wants it.
+The Audio app is what made the split view shared: `views/split/Split.tsx` now holds the rail,
+the panel column, the row height and the surface for both apps, and Setup was moved onto it
+without changing how it behaves. Nothing about the two rails is shared — Setup's pages by
+flick and chevron, Audio's is a short fixed function of playback state — but the shell, the
+rows and the surfaces are.
+
+## The split view is one component
+
+`views/split/Split.tsx` is the split view both apps wear: the rail, the panel column, the row
+height and the surface. Setup and Audio supply data and panel content; they do not each render
+their own chrome. This is the same shape as the Android side (`ui/split/SplitView.kt` driven by
+`SplitSet`), and it is the reason Audio came next — the second user is what tells you where the
+seam is.
+
+- `Split` takes `rail` (a node: Setup passes its paged layers, Audio a list of items), the panel
+  column as `children`, and an optional `overlay` for a page that slides over both.
+- `SplitItem` is one category row, `SplitNav` a paging chevron that takes a row slot. Both read
+  `--row-h` from the split, so the two columns stay on one grid in either app.
+- `surface` is the only thing that differs: `opaque` (Setup, `--panel-bg`/`--list-bg`) and `map`
+  (Audio). Setup's rail width is the default; Audio passes `railWidth="30%"`.
+
+**The `map` surface dims the map once and puts glass on it.** It does not tint the map with a
+wash. The map is near-white by day, so a wash heavy enough to carry white type is opaque enough
+to be Setup's surface — which is the one thing it must not look like, and was the first attempt's
+mistake. Instead `.split[data-surface='map']` lays a dark shade with a 2px blur over the whole
+map, exactly as the Home grid shades it behind its tiles, and the rail (10% white) and panel (4%
+white) are translucent over that shade. The map stays visible through both, the rail reads a
+shade lighter than the panel, and the difference between the two columns is a change of surface,
+not a rule — same rule as Setup.
 
 ## Android app (2026-12-24)
 

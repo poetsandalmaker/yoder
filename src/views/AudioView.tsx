@@ -11,12 +11,14 @@ import {
   UsbIcon,
 } from '../components/icons';
 import { useT } from '../settings';
+import { Split, SplitItem } from './split/Split';
 import './AudioView.css';
 
 /**
- * The Audio app. It is the same split view the Setup app uses, but the rail depends on what is
- * playing: Source alone while nothing plays, and Source plus Presets, SXM Replay, Station List,
- * Options and Sound once a radio source runs — at which point the bar reads "Radio".
+ * The Audio app. It wears the same split view as the Setup app, with two differences: the rail
+ * is a function of what is playing — Source alone while nothing plays, and Source plus Presets,
+ * SXM Replay, Station List, Options and Sound once a radio source runs — and the whole thing
+ * sits on the map instead of owning the screen.
  *
  * Reference: design/reference/audio-app. Only Source and Presets are photographed, so the other
  * four categories open an empty panel rather than a guessed one, USB and Bluetooth do not start
@@ -100,7 +102,7 @@ export function AudioView({ onTitle }: Props) {
       { id: 'presets', label: t.audio.presets, icon: <MusicIcon /> },
       { id: 'replay', label: t.audio.sxmReplay, icon: <RefreshIcon /> },
       { id: 'stations', label: t.audio.stationList, icon: <RadioIcon /> },
-      { id: 'options', label: t.audio.options, icon: <span className="audio-rail-item__dots">···</span> },
+      { id: 'options', label: t.audio.options, icon: <span className="audio-dots">···</span> },
       { id: 'sound', label: t.audio.sound, icon: <SpeakerIcon /> },
     );
   }
@@ -128,153 +130,149 @@ export function AudioView({ onTitle }: Props) {
   };
 
   return (
-    <div className="audio">
-      <div className="audio__split">
+    <Split
+      surface="map"
+      railWidth="30%"
+      rail={
         <nav className="audio__rail" aria-label={t.nav.audio}>
           {rail.map(({ id, label, icon }) => (
-            <button
+            <SplitItem
               key={id}
-              type="button"
-              className="audio-rail-item"
-              data-on={category === id}
-              aria-current={category === id}
+              icon={icon}
+              label={label}
+              on={category === id}
               onClick={() => setCategory(id)}
-            >
-              {icon && <span className="audio-rail-item__art">{icon}</span>}
-              <span className="audio-rail-item__label">{label}</span>
-            </button>
+            />
           ))}
         </nav>
+      }
+    >
+      <div className="audio__panel">
+        {category === 'source' && (
+          <>
+            <p className="audio-panel__state">{now ? now.band : t.audio.off}</p>
 
-        <div className="audio__panel">
-          {category === 'source' && (
-            <>
-              <p className="audio-panel__state">{now ? now.band : t.audio.off}</p>
+            <div className="audio-pager">
+              <button
+                type="button"
+                className="audio-pager__chev"
+                data-dir="left"
+                disabled
+                aria-label={t.audio.source}
+              >
+                <ChevronIcon />
+              </button>
 
-              <div className="audio-pager">
-                <button
-                  type="button"
-                  className="audio-pager__chev"
-                  data-dir="left"
-                  disabled
-                  aria-label={t.audio.source}
-                >
-                  <ChevronIcon />
-                </button>
+              <div className="audio-sources">
+                {sources.map(({ id, label, icon, radio }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className="audio-tile"
+                    disabled={!radio}
+                    onClick={() => start(id)}
+                  >
+                    <span className="audio-tile__art">{icon}</span>
+                    <span className="audio-tile__label">{label}</span>
+                  </button>
+                ))}
+              </div>
 
-                <div className="audio-sources">
-                  {sources.map(({ id, label, icon, radio }) => (
+              <button
+                type="button"
+                className="audio-pager__chev"
+                data-dir="right"
+                disabled
+                aria-label={t.audio.source}
+              >
+                <ChevronIcon />
+              </button>
+            </div>
+
+            <button type="button" className="audio-reorder">
+              {t.audio.reorder}
+            </button>
+          </>
+        )}
+
+        {category === 'presets' && now && (
+          <>
+            <div className="audio-now">
+              <div className="audio-now__text">
+                <div className="audio-now__line">
+                  <span className="audio-now__band">{now.band}</span>
+                  <span className="audio-now__number">{now.number}</span>
+                  {now.channel && <span className="audio-now__channel">{now.channel}</span>}
+                </div>
+
+                {now.artist && (
+                  <div className="audio-now__row">
+                    <PersonIcon />
+                    <span>{now.artist}</span>
+                  </div>
+                )}
+
+                {now.title && (
+                  <div className="audio-now__row">
+                    <MusicIcon />
+                    <span>{now.title}</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="audio-now__art" data-art={now.genre ? 'art' : 'band'}>
+                {now.genre && <span className="audio-now__genre">{now.genre}</span>}
+                {!now.genre && <RadioIcon />}
+              </div>
+            </div>
+
+            <div className="audio-pager">
+              <button
+                type="button"
+                className="audio-pager__chev"
+                data-dir="left"
+                disabled={presetPage === 0}
+                onClick={() => setPresetPage((page) => Math.max(0, page - 1))}
+              >
+                <ChevronIcon />
+              </button>
+
+              <div className="audio-presets">
+                {presets
+                  .slice(presetPage * PER_PAGE, presetPage * PER_PAGE + PER_PAGE)
+                  .map(({ id, value, sxm, hold }) => (
                     <button
                       key={id}
                       type="button"
-                      className="audio-tile"
-                      disabled={!radio}
-                      onClick={() => start(id)}
+                      className="audio-preset"
+                      data-on={preset === id}
+                      disabled={hold}
+                      onClick={() => setPreset(id)}
                     >
-                      <span className="audio-tile__art">{icon}</span>
-                      <span className="audio-tile__label">{label}</span>
+                      <span className="audio-preset__n">{id}</span>
+                      <span className="audio-preset__v">{hold ? t.audio.holdEdit : value}</span>
+                      {sxm && <span className="audio-preset__sxm">sxm</span>}
                     </button>
                   ))}
-                </div>
-
-                <button
-                  type="button"
-                  className="audio-pager__chev"
-                  data-dir="right"
-                  disabled
-                  aria-label={t.audio.source}
-                >
-                  <ChevronIcon />
-                </button>
               </div>
 
-              <button type="button" className="audio-reorder">
-                {t.audio.reorder}
+              <button
+                type="button"
+                className="audio-pager__chev"
+                data-dir="right"
+                disabled={presetPage === LAST_PAGE}
+                onClick={() => setPresetPage((page) => Math.min(LAST_PAGE, page + 1))}
+              >
+                <ChevronIcon />
               </button>
-            </>
-          )}
+            </div>
+          </>
+        )}
 
-          {category === 'presets' && now && (
-            <>
-              <div className="audio-now">
-                <div className="audio-now__text">
-                  <div className="audio-now__line">
-                    <span className="audio-now__band">{now.band}</span>
-                    <span className="audio-now__number">{now.number}</span>
-                    {now.channel && <span className="audio-now__channel">{now.channel}</span>}
-                  </div>
-
-                  {now.artist && (
-                    <div className="audio-now__row">
-                      <PersonIcon />
-                      <span>{now.artist}</span>
-                    </div>
-                  )}
-
-                  {now.title && (
-                    <div className="audio-now__row">
-                      <MusicIcon />
-                      <span>{now.title}</span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="audio-now__art" data-art={now.genre ? 'art' : 'band'}>
-                  {now.genre && <span className="audio-now__genre">{now.genre}</span>}
-                  {!now.genre && <RadioIcon />}
-                </div>
-              </div>
-
-              <div className="audio-pager">
-                <button
-                  type="button"
-                  className="audio-pager__chev"
-                  data-dir="left"
-                  disabled={presetPage === 0}
-                  onClick={() => setPresetPage((page) => Math.max(0, page - 1))}
-                >
-                  <ChevronIcon />
-                </button>
-
-                <div className="audio-presets">
-                  {presets
-                    .slice(presetPage * PER_PAGE, presetPage * PER_PAGE + PER_PAGE)
-                    .map(({ id, value, sxm, hold }) => (
-                      <button
-                        key={id}
-                        type="button"
-                        className="audio-preset"
-                        data-on={preset === id}
-                        disabled={hold}
-                        onClick={() => setPreset(id)}
-                      >
-                        <span className="audio-preset__n">{id}</span>
-                        <span className="audio-preset__v">
-                          {hold ? t.audio.holdEdit : value}
-                        </span>
-                        {sxm && <span className="audio-preset__sxm">sxm</span>}
-                      </button>
-                    ))}
-                </div>
-
-                <button
-                  type="button"
-                  className="audio-pager__chev"
-                  data-dir="right"
-                  disabled={presetPage === LAST_PAGE}
-                  onClick={() => setPresetPage((page) => Math.min(LAST_PAGE, page + 1))}
-                >
-                  <ChevronIcon />
-                </button>
-              </div>
-            </>
-          )}
-
-          {category !== 'source' && category !== 'presets' && (
-            <p className="audio-panel__state">{rail.find((item) => item.id === category)?.label}</p>
-          )}
-        </div>
+        {category !== 'source' && category !== 'presets' && (
+          <p className="audio-panel__state">{rail.find((item) => item.id === category)?.label}</p>
+        )}
       </div>
-    </div>
+    </Split>
   );
 }
