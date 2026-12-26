@@ -184,6 +184,7 @@ export const esMX: Dict = {
       defaultHome: 'Aplicación de inicio predeterminada',
       location: 'Ubicación',
       installApps: 'Instalar aplicaciones',
+      notificationAccess: 'Acceso a notificaciones',
 
       timeZone: 'Zona horaria',
       daylightSaving: 'Horario de verano',

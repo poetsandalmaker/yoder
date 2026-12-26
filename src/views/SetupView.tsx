@@ -64,7 +64,7 @@ type Row =
       bind?: 'lang' | 'units';
     }
   | { kind: 'toggle'; label: string; on: boolean; bind?: 'motion'; id?: string }
-  | { kind: 'grant'; label: string; on: boolean; system: 'home' | 'location' | 'install' };
+  | { kind: 'grant'; label: string; on: boolean; system: 'home' | 'location' | 'install' | 'notifications' };
 
 type PanelView = 'software' | 'softwareDetail' | 'softwareTerms';
 
@@ -84,6 +84,7 @@ function buildPages(t: Dict): Record<string, Panel> {
         { kind: 'grant', label: r.defaultHome, on: false, system: 'home' },
         { kind: 'grant', label: r.location, on: false, system: 'location' },
         { kind: 'grant', label: r.installApps, on: false, system: 'install' },
+        { kind: 'grant', label: r.notificationAccess, on: false, system: 'notifications' },
       ],
     },
     clock: {
@@ -894,6 +895,13 @@ function sheetFor(row: Extract<Row, { kind: 'grant' }>): SheetSpec {
       kind: 'dialog',
       title: 'Allow Yoder to access this device\u2019s location?',
       body: 'While the app is in use',
+    };
+  }
+  if (row.system === 'notifications') {
+    return {
+      kind: 'dialog',
+      title: 'Allow notification access?',
+      body: 'Yoder will be able to read all notifications, including personal information such as sender names and message content.',
     };
   }
   return {

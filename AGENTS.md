@@ -824,10 +824,15 @@ Answered since (2026-12-24):
 - **Classic Views, not Compose.** The user asked for whichever is more native; Views is the
   leaner of the two and suits an absolutely-positioned, percentage-based layout.
 - **Package `yoder`, app name "Yoder".** Avoid "Toyota" in either.
-- **Permissions is a page, not a wizard** — a wizard may come later. It is three switches
-  (Default Home App, Location, Install Apps) that only mirror Android; tapping hands off to
-  the system screen that owns the grant. Mocked up, with the system screens drawn as
-  labelled stand-ins (`src/components/SystemSheet.tsx`).
+- **Permissions is a page, not a wizard** — a wizard may come later. It is four switches
+  (Default Home App, Location, Install Apps, Notification Access) that only mirror Android;
+  tapping hands off to the system screen that owns the grant. Mocked up, with the system
+  screens drawn as labelled stand-ins (`src/components/SystemSheet.tsx`).
+- **Notification Access exists so the Audio page can see what other apps are playing.** The rail
+  is meant to change with the source, and the launcher cannot know the source without reading
+  another app's media notification. It is a `grant` row whose system step is a dialog, Android 9's
+  wording and its Allow/Deny pair — the same shape as Location. Mocked up only: nothing is wired
+  to the Audio page yet.
 - **No CAN decoder box.** Eco will eventually read a Bluetooth OBD-II dongle. Not now.
 - **Map: MapLibre against their weekly planet file**, extracting scopes at chosen detail
   levels, imported by USB or downloaded. Not now — the map surface stays empty.

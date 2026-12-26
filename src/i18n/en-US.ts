@@ -189,6 +189,7 @@ export const enUS = {
       defaultHome: 'Default Home App',
       location: 'Location',
       installApps: 'Install Apps',
+      notificationAccess: 'Notification Access',
 
       timeZone: 'Time Zone',
       daylightSaving: 'Daylight Saving Time',
