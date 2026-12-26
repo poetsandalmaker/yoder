@@ -75,9 +75,6 @@ class MainActivity : Activity() {
     private var askedLocation = false
     private var screen = Screen.HOME
 
-    /** the title of the page over the split, or null while the split itself is showing */
-    private var subTitle: String? = null
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -143,10 +140,7 @@ class MainActivity : Activity() {
             contentTop = barHeight
             submit(data)
             // a page over the split takes the bar's title, the split itself is the screen's
-            onTitle = { page ->
-                subTitle = page
-                topBar.title = page ?: title
-            }
+            onTitle = { page -> topBar.title = page ?: title }
         }
 
     private fun show(next: Screen) {
@@ -264,8 +258,9 @@ class MainActivity : Activity() {
     private fun pressTitle() {
         when {
             screen == Screen.HOME -> show(Screen.MENU)
-            screen == Screen.SETUP && subTitle != null -> setup.dismissPage()
-            screen == Screen.SETUP || screen == Screen.AUDIO -> show(Screen.MENU)
+            // the split closes its page and retitles itself; with no page it goes to the Menu
+            screen == Screen.SETUP -> if (!setup.closePage()) show(Screen.MENU)
+            screen == Screen.AUDIO -> show(Screen.MENU)
             else -> show(Screen.HOME)
         }
     }

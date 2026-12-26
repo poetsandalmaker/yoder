@@ -62,6 +62,9 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         subScrollBar.onBack = { closeSub() }
         scrollBar.onScroll = { at -> abortScroll(); setScroll(at); invalidate() }
         subScrollBar.onScroll = { at -> abortScroll(); setScroll(at); invalidate() }
+        // a page's column is part of the page: it paints the panel's wash, so the page covers
+        // the panel instead of letting the panel's thumb show through under it
+        subScrollBar.surface = true
         addView(scrollBar, LayoutParams(0, 0))
         addView(subScrollBar, LayoutParams(0, 0))
     }
@@ -146,10 +149,21 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         invalidate()
     }
 
+    /**
+     * Closes the page over the panel the way its own return chip does — the slide out, and the
+     * bar's title back to the screen's. Says whether there was a page to close.
+     */
+    fun closePage(): Boolean {
+        if (transitions.sub == null) return false
+        closeSub()
+        return true
+    }
+
     /** drops any page over the split, so coming back to Setup starts at the split again */
     fun dismissPage() {
         transitions.dropPage()
         syncCustom()
+        onTitle?.invoke(null)
         invalidate()
     }
 
@@ -249,15 +263,10 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
 
         scrollBar.unit = mu
         subScrollBar.unit = mu
-        val splitMax = maxScroll(splitRows, splitOpen)
-        scrollBar.state = ScrollBarState(panelScroll, splitMax)
-        // the column exists to page the panel: a panel that cannot scroll draws no chevrons,
-        // and an empty one (Audio's, for now) draws no column at all
-        scrollBar.visibility = if (splitMax > 0f) VISIBLE else INVISIBLE
+        scrollBar.state = ScrollBarState(panelScroll, maxScroll(splitRows, splitOpen))
         val subRows = transitions.sub?.let { data.pages[it]?.rows.orEmpty() }.orEmpty()
         subScrollBar.state = ScrollBarState(
-            transitions.subScroll, maxScroll(subRows, splitOpen),
-            back = true, plain = transitions.sub?.let { data.pages[it]?.view != null } == true,
+            transitions.subScroll, maxScroll(subRows, splitOpen), back = true,
         )
         subScrollBar.translationX = subPageWidth() * (1f - transitions.subSlide)
         subScrollBar.visibility = if (transitions.sub == null) INVISIBLE else VISIBLE

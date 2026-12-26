@@ -3,8 +3,10 @@ package com.yoder.ui.split
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.Shader
 import android.view.MotionEvent
 import android.view.View
 import com.yoder.design.Glyph
@@ -16,19 +18,30 @@ import kotlin.math.abs
 data class ScrollBarState(
     val offset: Float = 0f,
     val max: Float = 0f,
+    /** a page's column carries the return chip in the top slot instead of an up chevron */
     val back: Boolean = false,
-    /** a view page has nothing to page, so the column carries the return chip and stops */
-    val plain: Boolean = false,
 )
 
 /**
- * The panel's scroll column: two chevrons and a thumb, or a view page's return chip. It owns its
- * own pixels and its own hit areas; the split decides what it wants drawn and performs the action.
+ * The panel's scroll column: two chevrons and a thumb on the panel's surface, or — on a page over
+ * the panel — the return chip. It owns its own pixels and its own hit areas; the split decides
+ * what it wants drawn and performs the action.
+ *
+ * A page's column is part of the page, so it paints the panel's own wash behind itself: the page
+ * is then an opaque panel-sized surface and covers the panel rather than letting the panel's
+ * thumb show through under its column.
  */
 class ScrollBar(context: Context) : View(context) {
 
     /** 1u, handed over by the host so the column measures exactly like the rest of the split */
     var unit = 1f
+
+    /** paints the panel's wash behind the furniture; on for a page's column, never the panel's */
+    var surface = false
+        set(value) {
+            field = value
+            invalidate()
+        }
 
     var state = ScrollBarState()
         set(value) {
@@ -51,6 +64,7 @@ class ScrollBar(context: Context) : View(context) {
         strokeJoin = Paint.Join.ROUND
     }
     private val solid = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val backdrop = Paint()
     private val hair = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
 
@@ -71,30 +85,42 @@ class ScrollBar(context: Context) : View(context) {
         val h = height.toFloat()
         val s = state
 
+        // the panel's wash, vertical and x-independent, so this is the same surface the panel
+        // already has under this strip — a page's column repaints it to cover what is behind
+        if (surface) {
+            backdrop.shader = LinearGradient(
+                0f, 0f, 0f, h, Theme.current.panelTop, Theme.current.panelBottom, Shader.TileMode.CLAMP,
+            )
+            canvas.drawRect(0f, 0f, w, h, backdrop)
+            backdrop.shader = null
+        }
+
         if (s.back) {
             val backH = 10.8f * unit
             rect.set(0.6f * unit, pad, w - 0.6f * unit, pad + backH)
             solid.color = alpha(Theme.current.accent, 0.62f)
             canvas.drawRect(rect, solid)
             glyph(canvas, Icons.back, rect.centerX(), rect.centerY(), 6f * unit, Color.WHITE)
-            if (s.plain) return
-        } else {
+        }
+
+        // nothing to page: the column keeps its surface and draws no furniture at all
+        if (s.max <= 0f) return
+
+        if (!s.back) {
             rect.set(0f, pad, w, pad + chip)
             chevron(canvas, rect, up = true, enabled = s.offset > 1f)
         }
 
         val bottomY = h - pad - chip
 
-        if (s.max > 0f) {
-            hair.color = TRACK
-            hair.strokeWidth = 2f
-            canvas.drawLine(w / 2f, trackTop(), w / 2f, trackBottom(), hair)
-            val at = thumbTop() ?: 0f
-            solid.color = Theme.current.accentLit
-            canvas.drawRoundRect(
-                RectF(w / 2f - unit, at, w / 2f + unit, at + thumbHeight()), unit, unit, solid,
-            )
-        }
+        hair.color = TRACK
+        hair.strokeWidth = 2f
+        canvas.drawLine(w / 2f, trackTop(), w / 2f, trackBottom(), hair)
+        val at = thumbTop() ?: 0f
+        solid.color = Theme.current.accentLit
+        canvas.drawRoundRect(
+            RectF(w / 2f - unit, at, w / 2f + unit, at + thumbHeight()), unit, unit, solid,
+        )
 
         rect.set(0f, bottomY, w, bottomY + chip)
         chevron(canvas, rect, up = false, enabled = s.offset < s.max - 1f)
@@ -164,6 +190,8 @@ class ScrollBar(context: Context) : View(context) {
         if (s.back) {
             return if (y in pad..(pad + 10.8f * unit)) onBack else null
         }
+        // nothing is drawn when there is nothing to page, so nothing here is pressable
+        if (s.max <= 0f) return null
         if (y in pad..(pad + chip)) return onUp
         val bottom = height - pad - chip
         if (y in bottom..(bottom + chip)) return onDown

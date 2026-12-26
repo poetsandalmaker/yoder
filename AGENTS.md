@@ -459,9 +459,10 @@ the framework shadows — the `SecurityException` above passed it happily. Treat
   implementation: one category, Source, and a panel with no rows yet. `MainActivity.newSplit`
   builds both pages, so what differs between Setup and Audio is the `SplitSet` and nothing else —
   `AudioDataTest` pins that shape. The scroll column is drawn only when the panel can scroll, so
-  an empty panel carries no chevrons; the mockup hides its column on the same rule. **The column
-  keeps its 17u either way** — hiding its furniture hides glyphs, not space, so the panel never
-  widens into it (owner, 2026-12-26). The mockup's page is `?view=audio`, the Menu's Audio tile,
+  an empty panel carries no chevrons; the mockup hides its column on the same rule. The column
+  draws no furniture at all — no chevrons, no thumb, and nothing pressable — when there is
+  nothing to page, but **it keeps its 17u either way**: hiding its furniture hides glyphs, not
+  space, so the panel never widens into it (owner, 2026-12-26). The mockup's page is `?view=audio`, the Menu's Audio tile,
   and the dev bar's own button.
 - **Two update tests were deleted, on the owner's call (2026-12-26).** `UpdateModalTest` and
   `UpdatePageHostTest` reached into `SplitView.customChild` by name, which the hosted-page seam
@@ -580,6 +581,17 @@ whether or not a page is hosted. Calling the column a rail has already cost a se
 hit-tests its own slots, and the split performs what it reports. The type is named `ScrollBar`
 on purpose, so nobody calls it a rail again.
 
+**The column is the panel's surface plus furniture, and a page is a surface of its own.** Both
+columns are laid out on the same rect, and both used to draw, so the panel's thumb hung under
+every page — the owner saw it under Clock, and saw it move when he scrolled General. A page's
+column now paints the same wash (`Theme.current.panelTop` → `panelBottom`, vertical and
+x-independent, so it is the very pixels the panel has under that strip) and the page covers the
+panel instead of sitting transparently on it. `ScrollColumnTest` pins it in pixels: no thumb in
+the strip after opening a page over a scrolled panel, no chevron on a page that fits, an empty
+panel is surface and nothing else. Take the surface away and two of its tests go red, which is
+how the fix was checked. `ScrollBarState.plain` meant the same thing by hand and is gone: `max`
+says whether there is anything to page.
+
 `SplitPage` owns the panel's rect, its surface (one gradient across panel *and* column) and the
 content rect a hosted page may fill.
 
@@ -641,8 +653,15 @@ always install over an earlier one.
   against the right edge — that order, not the other way round). The clock uses tabular
   figures and is right aligned, so its right edge is pinned and only the space for a dropped
   hour digit opens on the left. Clock options (seconds, 24 hour) will be settings later.
-  The title is a button: its target is the full bar height and runs 4u past the word. Tapping
-  it toggles Home and Menu, in the app and in the mockup (`TopBar`'s `onTitle`).
+  The title is a button: its target is the full bar height and runs 4u past the word. In the
+  mockup it toggles Home and Menu; in the app it is one step up — a page over the split closes to
+  the split, the split goes to the Menu, the Menu goes Home — and it closes a page through the
+  same animated exit as the column's return chip, so the bar's title comes back with the slide.
+  **The activity keeps no copy of which page is open.** `SplitView.closePage()` answers that and
+  retitles the bar through `onTitle`, so the two cannot disagree. They did: the title press used
+  the silent `dropPage` exit, left "Clock" in the bar, and then did nothing at all for the rest of
+  the session — including after leaving through the Home key and coming back. `TitleTest` walks
+  it (page → split → Menu, and the Home-key round trip).
 
 Navigation: pages slide in from the side they live on. Home is leftmost, so it always arrives
 from the left — from the Menu or from anywhere deeper — and the Menu and anything deeper arrive
