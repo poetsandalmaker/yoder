@@ -1,12 +1,11 @@
 # Project: Toyota-style launcher for an Android head unit
 
-## Working agreement — enforced
+## Working agreement
 
-**Read the first 20 lines of AGENTS.md before every command.** This is rule one because it is
-what keeps the other three alive: they were written after a session that produced nothing while
-the owner watched, and they decayed within one session because nothing put them in front of me
-at the moment they applied. Put the read at the front of the command chain, not in a call of its
-own, so it costs nothing and the owner can see it happened.
+**Read the first 30 lines of AGENTS.md before every command.** That is rule one, and it is first
+because it is what keeps the other seven alive: they were written after sessions that produced
+nothing while the owner watched, and they decayed because nothing put them in front of me at the
+moment they applied. Chain the read at the front of the command, not in a call of its own.
 
 1. **Hold.** When the owner says "hold", or says anything is taking too long: five lines of
    state, no tool calls, until directed. Do not infer "work faster" from impatience — that
@@ -15,15 +14,12 @@ own, so it costs nothing and the owner can see it happened.
    out loud, then switch. No third attempt.
 3. **Declare before shipping.** Before a build: what verifies it, and whether that has run.
    Before "I can't find it": what was searched.
+4. **Direct edits only.** Write the file; never script a transformation of it.
+5. **Read before writing.** Read the whole method, and copy the exact text before replacing it.
+6. **Measure, don't infer.** A failing test or a render diff beats a theory shipped to the unit.
+7. **Small steps.** One seam per PR; over ~150 lines, split it or ask first.
 
 Budgets count actions, not calls, or the read eats the budget.
-
-## Preferences — cheap to break, fix on the next edit
-
-1. **Direct edits only.** Write the file; never script a transformation of it.
-2. **Read before writing.** Read the whole method, and copy the exact text before replacing it.
-3. **Measure, don't infer.** A failing test or a render diff beats a theory shipped to the unit.
-4. **Small steps.** One seam per PR; over ~150 lines, split it or ask first.
 
 Web-based mockup first, Android launcher later. Target display 1024x600, but layout must be
 resolution independent (testing later on a phone with a much wider aspect ratio).
