@@ -12,12 +12,11 @@ import { HomeView } from './views/HomeView';
 import { MapView } from './views/MapView';
 import { MenuView, type MenuId } from './views/MenuView';
 import { SetupView } from './views/SetupView';
-import { AudioView } from './views/AudioView';
 import { isThemeId, type ThemeId } from './themes';
 import { layouts, type LayoutId } from './widgets/layouts';
 import { SettingsContext, useSettings, useSettingsState, useT } from './settings';
 
-export type View = 'home' | 'map' | 'menu' | 'setup' | 'audio';
+export type View = 'home' | 'map' | 'menu' | 'setup';
 
 export function App() {
   const controller = useMemo(() => new MapController(), []);
@@ -45,7 +44,7 @@ function Workbench() {
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
   const [view, setView] = useState<View>(() => {
     const id = params.get('view');
-    return id === 'map' || id === 'menu' || id === 'setup' || id === 'audio' ? id : 'home';
+    return id === 'map' || id === 'menu' || id === 'setup' ? id : 'home';
   });
   const [layout, setLayout] = useState<LayoutId>(() => {
     const id = params.get('layout');
@@ -100,7 +99,6 @@ function Workbench() {
       else if (e.key === 'm') setView((v) => (v === 'home' ? 'map' : 'home'));
       else if (e.key === 'n') setView((v) => (v === 'menu' ? 'home' : 'menu'));
       else if (e.key === 's') setView((v) => (v === 'setup' ? 'home' : 'setup'));
-      else if (e.key === 'a') setView((v) => (v === 'audio' ? 'home' : 'audio'));
       else if (e.key === 'Escape' || e.key === 'h') setView('home');
     };
     window.addEventListener('keydown', onKey);
@@ -112,19 +110,15 @@ function Workbench() {
   const pressHome = () => setView((v) => (v === 'home' ? 'menu' : 'home'));
 
   const openMenu = (id: MenuId) => {
-    // Destination, Audio and Setup have somewhere to go in the mockup; the rest are stubs
+    // Destination and Setup have somewhere to go in the mockup; the rest are stubs
     if (id === 'destination') setView('map');
-    else if (id === 'audio') setView('audio');
     else if (id === 'setup') setView('setup');
   };
 
   const screenNode = (
     <div className="stage" data-view={view} data-theme={theme}>
       <MapSurface mode={mode} />
-      <TopBar
-        title={((view === 'setup' || view === 'audio') ? subTitle : null) ?? t.nav[view]}
-        onTitle={pressHome}
-      />
+      <TopBar title={(view === 'setup' ? subTitle : null) ?? t.nav[view]} onTitle={pressHome} />
 
       {view === 'home' && (
         <div className="view-layer" data-enter={enterDir}>
@@ -135,12 +129,6 @@ function Workbench() {
       {view === 'menu' && (
         <div className="view-layer" data-enter={enterDir}>
           <MenuView onOpen={openMenu} />
-        </div>
-      )}
-
-      {view === 'audio' && (
-        <div className="view-layer" data-enter={enterDir}>
-          <AudioView onTitle={setSubTitle} />
         </div>
       )}
 
@@ -189,7 +177,7 @@ function Workbench() {
             onFont={settings.loadFont}
             onResetFont={settings.resetFont}
           />
-          <span className="bench__hint">d hide · n menu · a audio · s setup · m map · h home</span>
+          <span className="bench__hint">d hide · n menu · s setup · m map · h home</span>
         </div>
       )}
     </div>

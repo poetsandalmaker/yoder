@@ -12,7 +12,6 @@ import {
 import { splitTime, useNow } from '../components/useNow';
 import { Dialog } from '../components/Dialog';
 import { SystemSheet, type SheetSpec } from '../components/SystemSheet';
-import { Split, SplitItem, SplitNav } from './split/Split';
 import {
   SoftwareDetail,
   SoftwareDownload,
@@ -459,7 +458,7 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
     if (!el) return;
     const measure = () => {
       const pageEl = el.querySelector<HTMLElement>('.setup__page');
-      const row = el.querySelector<HTMLElement>('.split-item, .split-nav');
+      const row = el.querySelector<HTMLElement>('.setup-item, .setup__nav');
       if (!pageEl || !row || row.offsetHeight === 0) return;
       const pad = parseFloat(getComputedStyle(pageEl).paddingTop) || 0;
       setSlots(Math.max(2, Math.floor((pageEl.clientHeight - pad) / row.offsetHeight)));
@@ -670,25 +669,45 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
         }`}
         aria-hidden={kind === 'out' || undefined}
       >
-        {up && <SplitNav dir="up" label={t.sheet.previousPage} onClick={() => pageList(-1)} />}
+        {up && (
+          <button
+            type="button"
+            className="setup__nav setup__nav--up"
+            onClick={() => pageList(-1)}
+            aria-label={t.sheet.previousPage}
+          >
+            <ChevronIcon />
+          </button>
+        )}
 
         {items.map((cat, i) => {
           const index = at + i;
           return (
-            <SplitItem
+            <button
               key={cat.id}
-              icon={cat.icon}
-              label={cat.label}
-              on={index === active}
+              type="button"
+              className={`setup-item${index === active ? ' is-on' : ''}`}
               onClick={() => {
                 if (isFlick()) return;
                 select(index);
               }}
-            />
+            >
+              <span className="setup-item__art">{cat.icon}</span>
+              <span className="setup-item__label">{cat.label}</span>
+            </button>
           );
         })}
 
-        {down && <SplitNav dir="down" label={t.sheet.more} onClick={() => pageList(1)} />}
+        {down && (
+          <button
+            type="button"
+            className="setup__nav setup__nav--down"
+            onClick={() => pageList(1)}
+            aria-label={t.sheet.more}
+          >
+            <ChevronIcon />
+          </button>
+        )}
       </div>
     );
   };
@@ -722,16 +741,16 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
   );
 
   return (
-    <>
-      <Split
-        ariaHidden={!!subPanel}
-        railRef={listRef}
-        railProps={{
-          onPointerDown: (e) => {
+    <div className="setup">
+      <div className="setup__split" aria-hidden={!!subPanel}>
+        <div
+          className="setup__list"
+          ref={listRef}
+          onPointerDown={(e) => {
             drag.current = { y: e.clientY };
             flicked.current = false;
-          },
-          onPointerUp: (e) => {
+          }}
+          onPointerUp={(e) => {
             const start = drag.current;
             drag.current = null;
             if (!start) return;
@@ -739,40 +758,39 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
             if (Math.abs(dy) < FLICK) return;
             flicked.current = true;
             pageList(dy < 0 ? 1 : -1);
-          },
-        }}
-        rail={
-          <>
-            {leaving && renderPage(leaving.offset, 'out')}
-            {renderPage(offset, 'in')}
-          </>
-        }
-      >
-        <div className="setup__panel" ref={splitRef} onScroll={splitRead}>
-          {renderRows(splitRows, !subPanel)}
+          }}
+        >
+          {leaving && renderPage(leaving.offset, 'out')}
+          {renderPage(offset, 'in')}
         </div>
 
-        <ScrollColumn
-          info={splitScroll.info}
-          top={
-            <button
-              type="button"
-              className="setup__chip setup__chip--up"
-              onClick={() => scrollPanel(splitRef)(-1)}
-              disabled={splitScroll.info.top <= 1}
-              aria-label={t.sheet.previousPage}
-            >
-              <DoubleChevronIcon />
-            </button>
-          }
-          onPage={scrollPanel(splitRef)}
-          showTrack
-        />
-      </Split>
+        <div className="setup__panel-col">
+          <div className="setup__panel" ref={splitRef} onScroll={splitRead}>
+            {renderRows(splitRows, !subPanel)}
+          </div>
+
+          <ScrollColumn
+            info={splitScroll.info}
+            top={
+              <button
+                type="button"
+                className="setup__chip setup__chip--up"
+                onClick={() => scrollPanel(splitRef)(-1)}
+                disabled={splitScroll.info.top <= 1}
+                aria-label={t.sheet.previousPage}
+              >
+                <DoubleChevronIcon />
+              </button>
+            }
+            onPage={scrollPanel(splitRef)}
+            showTrack
+          />
+        </div>
+      </div>
 
       {subPanel && (
         <div className={`setup__sub${subPanel.full ? ' setup__sub--full' : ''}${pageId ? '' : ' is-closing'}`}>
-          <div className="split__panel-col">
+          <div className="setup__panel-col">
             <div
               className={`setup__panel${subPanel.view ? ' setup__panel--view' : ''}`}
               ref={pageRef}
@@ -851,7 +869,7 @@ export function SetupView({ onTitle, theme, onTheme }: Props) {
           />,
           document.querySelector('.stage') ?? document.body,
         )}
-    </>
+    </div>
   );
 }
 

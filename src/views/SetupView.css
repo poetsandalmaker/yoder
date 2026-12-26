@@ -1,19 +1,33 @@
 /*
-  Setup's half of the split view. The shell — rail, panel column, row height, surfaces — is
-  shared with the Audio app and lives in views/split/Split.css; what is here is the paged list's
-  layers, the rows, the pickers and the sub-page that slides over the panel.
+  Split view: a paged category list on the left, the settings panel on the right,
+  and a scroll column of its own on the panel's right edge.
+
+  Both columns run on the same row height, which is what makes the two halves
+  read as one grid. The list pages — one press or one flick moves a whole
+  screenful, and the chevrons take a row slot exactly like an item does.
 */
+.setup {
+  --row-h: calc(var(--u) * 12.6 * var(--k));
+
+  position: absolute;
+  inset: 0;
+  background: var(--panel-bg);
+}
 
 /*
   Two layers: the split view (list + panel) and, over it, a full page. The page
   is a layer rather than a replacement so it can slide in from the right over
   the split view and slide back out to it, instead of the screen cutting.
 */
+.setup__split,
 .setup__sub {
   position: absolute;
   inset: 0;
   display: flex;
   padding-top: var(--bh, var(--bar-h));
+}
+
+.setup__sub {
   /* a page is the panel's width by default: the rail stays where it is and keeps working */
   left: min(calc(var(--u) * 55), 42%);
   background: var(--panel-bg);
@@ -45,6 +59,17 @@
   to {
     transform: translateX(100%);
   }
+}
+
+.setup__list {
+  position: relative;
+  flex: none;
+  width: min(calc(var(--u) * 55), 42%);
+  overflow: hidden;
+  background: var(--list-bg);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 /*
@@ -122,6 +147,75 @@
   .setup-opts {
     animation: none;
   }
+}
+
+.setup-item,
+.setup__nav {
+  flex: none;
+  height: var(--row-h);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 2.4);
+  padding: 0 calc(var(--u) * 4.4);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--fs-head);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.setup-item__art {
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+.setup-item__art svg {
+  width: var(--glyph-xl);
+  height: var(--glyph-xl);
+}
+
+.setup-item__label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.setup-item.is-on {
+  background: var(--list-sel);
+  color: var(--list-sel-ink);
+}
+
+.setup-item:active:not(.is-on) {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.setup__nav {
+  justify-content: center;
+  padding: 0;
+  color: rgba(230, 235, 255, 0.72);
+}
+
+.setup__nav svg {
+  width: var(--glyph-md);
+  height: var(--glyph-md);
+}
+
+.setup__nav--up svg {
+  transform: rotate(180deg);
+}
+
+/* the fade belongs to the whole view, so it runs unbroken behind the column */
+.setup__panel-col {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
 }
 
 .setup__panel {
