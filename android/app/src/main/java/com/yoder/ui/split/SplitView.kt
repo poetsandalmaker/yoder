@@ -230,10 +230,13 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
         val splitLive = sub == null
         val splitOpen = if (splitLive) pickOpen else 0f
         val splitRows = data.categories.getOrNull(active)?.panel?.rows.orEmpty()
+        // the rail stays reachable while a page sits over the panel; only a page that is the whole
+        // width covers it, and then its own targets must win
+        val railCovered = sub?.let { data.pages[it]?.full } == true
 
         screenPainter.rail(
             canvas, data.categories, active, page, pageFrom, pageDir, pageSlide,
-            listW, bodyTop(), height.toFloat(), sub == null, hits,
+            listW, bodyTop(), height.toFloat(), !railCovered, hits,
         )
         rowPainter.paint(
             canvas, splitRows, listW, panelW, panelScroll, splitOpen, pickRow,
@@ -326,6 +329,9 @@ class SplitView(context: Context) : FrameLayout(context), ModalHost {
 
     private fun select(index: Int) {
         if (index !in data.categories.indices) return
+        // a page over the panel belongs to the category that opened it, so choosing another
+        // category returns to the panel rather than swapping what is behind the page
+        closeSub()
         active = index
         page = index / perPage()
         pageFrom = -1
