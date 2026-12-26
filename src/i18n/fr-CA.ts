@@ -184,6 +184,7 @@ export const frCA: Dict = {
       defaultHome: 'Application d’accueil par défaut',
       location: 'Localisation',
       installApps: 'Installer des applications',
+      notificationAccess: 'Accès aux notifications',
 
       timeZone: 'Fuseau horaire',
       daylightSaving: 'Heure d’été',
